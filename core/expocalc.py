@@ -5,7 +5,7 @@ from . import units
 
 
 def shutter_seconds(s):
-    return s.custom_shutter if s.use_custom_shutter else float(s.shutter)
+    return s.custom_shutter if s.use_custom_shutter else units.true_shutter(float(s.shutter))
 
 
 def filters(s):

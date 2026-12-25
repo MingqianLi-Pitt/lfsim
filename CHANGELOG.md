@@ -1,5 +1,12 @@
 # 更新记录 / Changelog
 
+## 1.2.3
+
+- 快门菜单改成 1/3 档（1/1000 到 60 秒），和测光表一样。Shutter menu in third stops (1/1000 to 60 s), as on light meters.
+- 修正：快门按真实时间计算（标 1/60 实际是 1/64，标 15 秒实际是 16 秒），以前有的档位差约 0.1 档；显示仍是快门上刻的数字。
+  Fix: marked speeds count as their true times (1/60 is 1/64 s, 15 s is 16 s); some speeds were off by about 0.1 stop. Display still shows the marked speed.
+- 修正：0.4、0.5、0.6、0.8 秒以前显示成「1/2」。Fix: 0.4–0.8 s showed as "1/2".
+
 ## 1.2.2
 
 - 修正：「出一张预览」渲染完 Blender 崩溃（渲染结束时在渲染线程里改了场景）。现在回到主线程再还原设置。

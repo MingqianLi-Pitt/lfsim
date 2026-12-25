@@ -653,8 +653,14 @@ def set_exposure(film=None, iso=None, f_number=None, shutter_s=None, filters=Non
     if f_number is not None and scene.camera is not None:
         scene.camera.data.lfsim.f_number = float(f_number)
     if shutter_s is not None:
-        es.use_custom_shutter = True
-        es.custom_shutter = float(shutter_s)
+        t = float(shutter_s)
+        marked = [v for v in units.SHUTTERS if abs(v - t) / t < 0.02]
+        if marked:      # a marked speed such as 1/60: use the menu, so it counts as 1/64 like a meter
+            es.use_custom_shutter = False
+            es.shutter = "%g" % marked[0]
+        else:
+            es.use_custom_shutter = True
+            es.custom_shutter = t
     if filters is not None:
         f = list(filters) + ["NONE", "NONE"]
         es.filter1, es.filter2 = f[0], f[1]
@@ -685,9 +691,13 @@ def meter(set_exposure_to_suggestion=False, keep="aperture"):
             scene.camera.data.lfsim.f_number = float(ob["lfsim_rec_n"])
         else:
             t = _shutter(es) * 2.0 ** (-dev)
-            es.use_custom_shutter = True
-            es.custom_shutter = min(units.THIRD_SHUTTERS, key=lambda v: abs(math.log2(v / t))) \
-                if t < 1.0 else round(t, 1)
+            best = min(units.SHUTTERS, key=lambda v: abs(math.log2(units.true_shutter(v) / t)))
+            if abs(math.log2(units.true_shutter(best) / t)) < 0.17:
+                es.use_custom_shutter = False
+                es.shutter = "%g" % best
+            else:   # beyond the marked speeds (very long exposures)
+                es.use_custom_shutter = True
+                es.custom_shutter = t
         M.measure_all(scene, pts, 128)
     return {"meters": status()["meters"], "exposure": status()["exposure"]}
 

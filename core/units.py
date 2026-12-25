@@ -42,10 +42,16 @@ def fraction_str(stops):
     return s
 
 
-def shutter_str(t):
-    if t >= 1.0:
+def _plain_shutter_str(t):
+    if t >= 0.39:       # 0.4, 0.5, 0.6, 0.8 s are marked as decimals
         return ("%g s" % round(t, 1))
     return "1/%d" % round(1.0 / t)
+
+
+def shutter_str(t):
+    """A time as it is marked on shutters and meters: 1/64 s shows as 1/60, 16 s as 15 s."""
+    m = marked_shutter(t, 0.02)     # only a marked speed's own true time; a typed 1/37 stays 1/37
+    return _plain_shutter_str(m if m is not None else t)
 
 
 # marked shutter speeds in third stops, as on light meters
@@ -55,15 +61,19 @@ THIRD_SHUTTERS = [1 / 1000, 1 / 800, 1 / 640, 1 / 500, 1 / 400, 1 / 320, 1 / 250
                   8, 10, 13, 15, 20, 25, 30, 40, 50, 60]
 
 
-def nominal_shutter_str(t):
-    """Nearest marked third-stop speed (1/38 s → 1/40)."""
+def marked_shutter(t, tolerance=0.17):
+    """The marked third-stop speed whose true time is t (within ~1/6 stop), else None."""
     import math
     if t <= 0:
-        return shutter_str(t)
-    best = min(THIRD_SHUTTERS, key=lambda s: abs(math.log2(s / t)))
-    if abs(math.log2(best / t)) > 0.2:
-        return shutter_str(t)
-    return shutter_str(best)
+        return None
+    best = min(THIRD_SHUTTERS, key=lambda m: abs(math.log2(true_shutter(m) / t)))
+    return best if abs(math.log2(true_shutter(best) / t)) <= tolerance else None
+
+
+def nominal_shutter_str(t):
+    """Nearest marked third-stop speed (1/38 s → 1/40)."""
+    m = marked_shutter(t, 0.2)
+    return _plain_shutter_str(m if m is not None else t) if t > 0 else _plain_shutter_str(t)
 
 
 def fstop_str(n):
@@ -289,6 +299,14 @@ def reciprocity_stops(film_id, t):
     return recip[-1][1]
 
 
-SHUTTERS = [1 / 500, 1 / 250, 1 / 125, 1 / 60, 1 / 30, 1 / 15, 1 / 8, 1 / 4, 1 / 2,
-            1.0, 2.0, 4.0, 8.0, 15.0, 30.0, 60.0]
+SHUTTERS = THIRD_SHUTTERS       # the shutter menu: marked speeds in third stops
+
+
+def true_shutter(marked):
+    """The time a marked speed really stands for: speeds are rounded labels of 2^(n/3) s
+    (1/60 is 1/64, 1/125 is 1/128, 15 s is 16 s), as light meters count them."""
+    import math
+    if marked <= 0:
+        return marked
+    return 2.0 ** (round(3.0 * math.log2(marked)) / 3.0)
 APERTURES = [4.5, 5.6, 8, 11, 16, 22, 32, 45, 64]
