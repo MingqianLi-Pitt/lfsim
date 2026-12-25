@@ -75,7 +75,7 @@ code{background:#f3f3f3;padding:1px 4px;border-radius:3px}</style></head><body><
 <li>Keys are written <strong>Ctrl + S</strong>, numpad <strong>0</strong>. The numpad is the block of number keys on the right of the keyboard.</li>
 <li>LFSim's sidebar panels are numbered in order: ① Location and people, ② Time and weather, ③ Camera, ④ Lights and shaping, ⑤ Exposure and metering, ⑥ Shots and export. At the top is the unnumbered <strong>LFSim Overview</strong>, at the bottom <strong>Project</strong>.</li>
 <li>Each panel has a <strong>?</strong> next to its title with two or three sentences on that step.</li>
-<li>Many panels have a folded <strong>Advanced</strong> section at the bottom for settings you rarely need. Click the small triangle to open it.</li>
+<li>A panel shows only what you need most. The rest is in folded sections (such as <strong>More settings</strong>, <strong>Lens values</strong>, <strong>More tools</strong>, <strong>Advanced</strong>); click the small triangle to open one.</li>
 </ul>
 <h2>1 Install Blender and LFSim</h2>
 <p><strong>Blender</strong>: download Blender 5.3 from blender.org and install it.</p>
@@ -114,7 +114,7 @@ code{background:#f3f3f3;padding:1px 4px;border-radius:3px}</style></head><body><
 <p>The overview also has four view buttons: <strong>Camera</strong> looks through the camera; <strong>People</strong> turns to a person (the selected one); <strong>Cursor</strong> centres on the 3D cursor; <strong>All</strong> shows the whole scene.</p>
 <p><strong>Selecting and moving</strong></p>
 <ul>
-<li>Select: left-click.  Clicking a real human's body, hair or clothes selects the whole person.</li>
+<li>Select: left-click. Clicking a real human's body, hair or clothes selects the whole person; clicking a light's head, softbox or stand selects the whole light.</li>
 <li>Move: select, press <strong>G</strong>, move the mouse, left-click to confirm, right-click to cancel.</li>
 <li>Along one direction only: after G press <strong>X</strong>, <strong>Y</strong> or <strong>Z</strong>.</li>
 <li>Turn: select, press <strong>R</strong> then <strong>Z</strong> to turn on the spot.</li>
@@ -131,6 +131,8 @@ code{background:#f3f3f3;padding:1px 4px;border-radius:3px}</style></head><body><
 <li>Save: <strong>Ctrl + S</strong>. Save before big changes.</li>
 <li>Undo: <strong>Ctrl + Z</strong>. Downloading a site can't be undone.</li>
 </ul>
+<p><strong>Not sure what to do next</strong></p>
+<p>Look at <strong>Next</strong> in the overview: from how far you've got, it says what to click next.</p>
 <p><strong>If the view is a mess</strong></p>
 <p>Click <strong>Restore view</strong> at the top of the overview: solid display, no wireframe or x-ray, nothing selected, looking at the person. Whatever you pressed by mistake, click this first.</p>
 <h2>3 Open the demo and play</h2>
@@ -163,7 +165,7 @@ code{background:#f3f3f3;padding:1px 4px;border-radius:3px}</style></head><body><
 <li>First location: <strong>Search an address / paste coordinates or a map link</strong>. For a place with no map, choose <strong>Empty location (flat)</strong> (see 7.3).</li>
 <li>Address or coordinates: the address or name of Location A. Most precise: right-click the spot in Google Maps, click the numbers on the first line, and paste them here.</li>
 <li>Location name: <code>Location A</code></li>
-<li>Body, lens: choose <strong>Decide later (change any time in ③ Camera)</strong> if unsure; you can change them in ③ any time.</li>
+<li>Format: 4×5. Lens: choose <strong>Decide later</strong> if unsure; you can change it in ③ any time.</li>
 <li>Film: Kodak Portra 400</li>
 <li>Subject: <code>Model A</code>, height <code>1.60</code></li>
 <li>Date: a week from now by default; change it to your shoot day; time 15:00</li>
@@ -192,8 +194,8 @@ code{background:#f3f3f3;padding:1px 4px;border-radius:3px}</style></head><body><
 <h3>4.5 Set up the camera and compose</h3>
 <p>A view camera is usually kept level, and you frame with rise/fall and shift instead of tilting the whole camera, so verticals stay straight. The add-on's camera works the same way.</p>
 <ol>
-<li>In ③ choose the body. If unsure: <strong>Generic 4×5 (any body)</strong>.</li>
-<li>Lens: <strong>210 mm · portrait</strong>. Choose your exact lens if it's listed.</li>
+<li>In ③ choose the format (e.g. 4×5) and the orientation. There are no camera bodies: each format brings generic bellows and movement limits.</li>
+<li>Lens: <strong>210 mm · portrait</strong>. The list holds generic lenses by focal length. If yours differs, open <strong>Lens values</strong>: focal length, maximum aperture, image circle and longest bellows can all be changed; an edited lens is called custom in the plan.</li>
 <li>Left-click the person, then <strong>Level and aim</strong>: the camera turns toward her but stays level.</li>
 <li><strong>Focus selected</strong>: focuses on her face.</li>
 <li>Press numpad <strong>0</strong> to look through the camera. The yellow frame is what the film really records (when <strong>True frame</strong> is on).</li>
@@ -201,7 +203,7 @@ code{background:#f3f3f3;padding:1px 4px;border-radius:3px}</style></head><body><
 <li>Move the camera: select it, G, drag, then click "Level and aim" and "Focus selected" again.</li>
 <li>Too high or low: <strong>front rise/fall</strong> in <strong>Movements</strong>, positive is up. Left/right: <strong>shift</strong>.</li>
 <li>To see the camera and person from above: numpad <strong>7</strong>.</li>
-<li>③'s grey box shows the lens's maximum aperture, the bellows draw, the depth of field, and the longest lens this body can focus. The aperture is set in ⑤, not here.</li>
+<li>③'s grey box shows the lens's maximum aperture, the bellows draw, the depth of field, and, from your longest bellows, the longest lens you can focus at this distance. The aperture is set in ⑤, not here. The movement limits are in ③ → Advanced; set them for your camera.</li>
 </ol>
 <p>You should see: she's where you want her in the frame, and verticals are straight.</p>
 <h3>4.6 Focus and movements</h3>
@@ -256,22 +258,24 @@ code{background:#f3f3f3;padding:1px 4px;border-radius:3px}</style></head><body><
 <h3>4.9 Lighting (skip on an overcast day without lights)</h3>
 <p><strong>Add a light</strong></p>
 <ol>
-<li>Select the person, click <strong>Add light</strong> in ④: choose the head, softbox or umbrella, stand, azimuth, elevation, distance and power. The light aims at her face.</li>
-<li>With the light selected, ④'s grey box lets you change the modifier, the power (in stops: 0 is full power, -1 half), and gels. Below it shows how far the light is from her, its height above the ground, and its colour temperature.</li>
-<li>To move it around her: select the light, click <strong>Drag around subject</strong>: mouse left/right goes around her, up/down changes the height, the wheel the distance; left-click confirms.</li>
+<li>Select the person, click <strong>Add light</strong> in ④: choose a preset (speedlight, pocket strobe, location strobe, studio strobe, COB light, LED panel, tube, tungsten fresnel…), a modifier (softbox, octa, beauty dish, umbrella, grid, snoot…), stand, azimuth, elevation and distance. The light aims at her face.</li>
+<li><strong>Select a light</strong>: click any part of it in the view, the head, the softbox or the stand, and the whole light is selected; or click its name in ④'s list of lights. Click <strong>×</strong> next to a name to delete a light.</li>
+<li><strong>The four you change most</strong> are on top: preset, modifier, power (in stops: 0 is full power, -1 half), colour temperature.</li>
+<li><strong>Everything else</strong> is under <strong>More settings</strong>, all editable: flash or continuous; for a flash the energy (Ws) and guide number (changing the energy updates the guide number); for a continuous light the watts and the illuminance at 1 m (changing the watts updates the illuminance); the CCT range and lowest power; without a modifier, the beam angle and the size of the emitting surface (panels and tubes light from their surface); gels, stand and measured reading. When a light is set up the way you like, <strong>Save as my light</strong> puts it in every preset list.</li>
+<li>To move it: select it and press <strong>G</strong>. To go around her: <strong>Drag around subject</strong>: mouse left/right goes around her, up/down changes the height, the wheel the distance; left-click confirms.</li>
 <li>For a classic portrait light: select the light, click <strong>Classic positions</strong> and pick butterfly, loop, Rembrandt, split, rim or clamshell, and the side. The distance stays the same.</li>
 </ol>
 <p><strong>Reflectors, silks and flags</strong></p>
 <ul>
-<li><strong>Add reflector</strong>: white, silver, gold and so on. Select it and click <strong>Aim reflection</strong>: it turns to bounce the sun (or the chosen light) onto her.</li>
-<li><strong>Add silk / flag</strong>: with a light selected, a silk goes between the light and her; with no light selected it goes beside her. A flag blocks light to make one side darker.</li>
+<li><strong>Add reflector</strong>: choose a size and a face (white, silver, gold, black, and mirrors for a hard patch of light). Select it and click <strong>Aim reflection</strong>: it turns to bounce the sun (or the chosen light) onto her.</li>
+<li><strong>Add silk / flag</strong> (in ④ → <strong>More tools</strong>): with a light selected, a silk goes between the light and her; with no light selected it goes beside her. A flag blocks light to make one side darker.</li>
 </ul>
 <p><strong>Setting the power</strong></p>
 <p>The easiest way is by ratio: meter first (4.10), select the light, then ⑤ → Metering → <strong>Set power by ratio</strong>, e.g. +1: at the meter point the light is then one stop brighter than the natural light.</p>
 <p><strong>Keep the lights out of the picture</strong></p>
 <ul>
-<li><strong>Frame check</strong> in ④ lists lights, stands and reflectors inside the frame.</li>
-<li>To see stands and softboxes in previews: <strong>Show stands in renders</strong>.</li>
+<li>④ → <strong>More tools</strong> → <strong>Frame check</strong> lists lights, stands and reflectors inside the frame.</li>
+<li>To see stands and softboxes in previews: <strong>Show stands in renders</strong> in the same place.</li>
 </ul>
 <h3>4.10 Metering and exposure</h3>
 <p>The add-on meters like an incident meter: the meter point is in front of her face, facing the camera, and measures the light falling on her.</p>
@@ -355,11 +359,11 @@ code{background:#f3f3f3;padding:1px 4px;border-radius:3px}</style></head><body><
 </ol>
 <p>You should see: <strong>Calibration factor</strong> in ② → Advanced is no longer 1. Click <strong>Meter</strong> again: the reading matches yours.</p>
 <p><strong>Calibrate your lights</strong></p>
-<p>Light data in the gear database are estimates (the grey box says "Specs are estimates"). Measure your own light once:</p>
+<p>Light presets are generic estimates. Measure your own light once:</p>
 <ol>
 <li>Light at full power, no gel, meter on axis at 1 m.</li>
-<li>Select the light and fill in <strong>Measured at 1 m</strong> in ④'s grey box: lux for a continuous light; for a flash, the f-number at ISO 100, e.g. 22.</li>
-<li>To use it in every future project: <strong>Project → My gear → Save measured values to the gear library</strong>.</li>
+<li>Select the light and fill in <strong>Measured at 1 m</strong> in ④ → <strong>More settings</strong>: lux for a continuous light; for a flash, the f-number at ISO 100, e.g. 22.</li>
+<li>To use it in every future project: <strong>Project → My gear → Save measured values to the gear library</strong>. You can also keep all of the light's values with <strong>Save as my light</strong>.</li>
 </ol>
 <h3>5.2 The shoot day</h3>
 <ol>
@@ -397,7 +401,7 @@ code{background:#f3f3f3;padding:1px 4px;border-radius:3px}</style></head><body><
 <h3>7.1 A second location</h3>
 <p>One location is one scene.</p>
 <ol>
-<li>In ① click <strong>Add another location</strong> and name it, e.g. <code>Location B</code>. Body, lens, film and date are copied.</li>
+<li>In ① click <strong>Add another location</strong> and name it, e.g. <code>Location B</code>. Format, lens, film and date are copied.</li>
 <li>Type the address in ①'s search box, click <strong>Find</strong>, then <strong>Import real site</strong>.</li>
 <li>If ③ has no camera, click <strong>New view camera</strong>; in ① <strong>Add person</strong>; in ⑤ <strong>Add meter point</strong>.</li>
 <li>Then repeat 4.3 to 4.11.</li>
@@ -443,7 +447,7 @@ code{background:#f3f3f3;padding:1px 4px;border-radius:3px}</style></head><body><
 <p>These only change how the pictures look, not the meter readings.</p>
 <h2>8 My settings and my gear</h2>
 <h3>8.1 My defaults</h3>
-<p>The add-on's own defaults are neutral. Your usual body, lens, film, person height and time can become your defaults:</p>
+<p>The add-on's own defaults are neutral. Your usual format, lens, film, person height and time can become your defaults:</p>
 <ol>
 <li>Set them up in a project.</li>
 <li>Open <strong>Project → My config and libraries</strong> and click <strong>Save current settings as default</strong>. Tick "Also save this location (lat/long)" to include the place.</li>
@@ -453,7 +457,7 @@ code{background:#f3f3f3;padding:1px 4px;border-radius:3px}</style></head><body><
 <h3>8.2 My gear</h3>
 <p>When your lights or lenses aren't in the database, add them:</p>
 <ul>
-<li><strong>My light</strong>: <strong>Project → My gear → Add my light</strong>: name, flash or continuous, guide number or 1 m illuminance, colour temperature.</li>
+<li><strong>My light</strong>: easiest is to set up a light in ④ and click <strong>More settings</strong> → <strong>Save as my light</strong>. Or fill one in under <strong>Project → My gear → Add my light</strong>: name, flash or continuous, guide number or 1 m illuminance, colour temperature.</li>
 <li><strong>My modifier</strong>: <strong>Add my modifier</strong>: softbox, umbrella, reflector or grid, with size and light loss.</li>
 <li><strong>Measured values</strong>: see "Calibrate your lights" in 5.1.</li>
 <li><strong>My lens</strong>: in ③ → Advanced enter focal length, maximum aperture and image circle, click <strong>Save as my lens</strong>. Later <strong>Use my lens</strong>; it's also in the new project lens list.</li>
@@ -522,7 +526,7 @@ code{background:#f3f3f3;padding:1px 4px;border-radius:3px}</style></head><body><
 </tr>
 <tr>
 <td>The lens won't focus</td>
-<td>See "longest lens about … mm" in ③; use a shorter lens; for convertibles untick "rear cell only".</td>
+<td>See "longest lens about … mm" in ③; use a shorter lens, or set your camera's longest bellows in <strong>Lens values</strong>; for convertibles untick "rear cell only".</td>
 </tr>
 <tr>
 <td>Sunrise and sunset are an hour off</td>
@@ -630,7 +634,7 @@ code{background:#f3f3f3;padding:1px 4px;border-radius:3px}</style></head><body><
 <tbody>
 <tr>
 <td>LFSim Overview</td>
-<td>Restore view, new, demo, manual, beginner setup; status; display; render a preview; views; keep on the ground; check everything</td>
+<td>Restore view, new, demo, manual, beginner setup; status; next step; display; render a preview; views; keep on the ground; check everything</td>
 <td>2, 4.8, 4.12</td>
 </tr>
 <tr>
@@ -650,12 +654,12 @@ code{background:#f3f3f3;padding:1px 4px;border-radius:3px}</style></head><body><
 </tr>
 <tr>
 <td>③ Camera</td>
-<td>Body, lens, focus, aim, plane of focus on the ground, three-point focus, movements, ground glass options; Advanced: my lenses, render long side</td>
+<td>Format, lens (all lens values editable), focus, aim, plane of focus on the ground, three-point focus, movements, ground glass options; Advanced: my lenses, render long side</td>
 <td>4.5, 4.6</td>
 </tr>
 <tr>
 <td>④ Lights and shaping</td>
-<td>Lights, reflectors, silks, flags, classic positions, orbit, frame check; a light's measured reading</td>
+<td>Add light, add reflector, list of lights; the selected light's preset, modifier, power, colour temperature and more settings; drag around subject, classic positions; more tools: silks, flags, frame check</td>
 <td>4.9, 5.1</td>
 </tr>
 <tr>

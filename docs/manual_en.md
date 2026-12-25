@@ -33,7 +33,7 @@ The whole manual uses one example: a full-length portrait of "Model A" at "Locat
 - Keys are written **Ctrl + S**, numpad **0**. The numpad is the block of number keys on the right of the keyboard.
 - LFSim's sidebar panels are numbered in order: ① Location and people, ② Time and weather, ③ Camera, ④ Lights and shaping, ⑤ Exposure and metering, ⑥ Shots and export. At the top is the unnumbered **LFSim Overview**, at the bottom **Project**.
 - Each panel has a **?** next to its title with two or three sentences on that step.
-- Many panels have a folded **Advanced** section at the bottom for settings you rarely need. Click the small triangle to open it.
+- A panel shows only what you need most. The rest is in folded sections (such as **More settings**, **Lens values**, **More tools**, **Advanced**); click the small triangle to open one.
 
 ## 1 Install Blender and LFSim
 
@@ -80,7 +80,7 @@ The overview also has four view buttons: **Camera** looks through the camera; **
 
 **Selecting and moving**
 
-- Select: left-click.  Clicking a real human's body, hair or clothes selects the whole person.
+- Select: left-click. Clicking a real human's body, hair or clothes selects the whole person; clicking a light's head, softbox or stand selects the whole light.
 - Move: select, press **G**, move the mouse, left-click to confirm, right-click to cancel.
 - Along one direction only: after G press **X**, **Y** or **Z**.
 - Turn: select, press **R** then **Z** to turn on the spot.
@@ -97,6 +97,10 @@ The small red-and-white ring on the ground. It's only a position and is never re
 
 - Save: **Ctrl + S**. Save before big changes.
 - Undo: **Ctrl + Z**. Downloading a site can't be undone.
+
+**Not sure what to do next**
+
+Look at **Next** in the overview: from how far you've got, it says what to click next.
 
 **If the view is a mess**
 
@@ -136,7 +140,7 @@ This chapter goes from an empty file to a shooting plan you can take on location
    - First location: **Search an address / paste coordinates or a map link**. For a place with no map, choose **Empty location (flat)** (see 7.3).
    - Address or coordinates: the address or name of Location A. Most precise: right-click the spot in Google Maps, click the numbers on the first line, and paste them here.
    - Location name: `Location A`
-   - Body, lens: choose **Decide later (change any time in ③ Camera)** if unsure; you can change them in ③ any time.
+   - Format: 4×5. Lens: choose **Decide later** if unsure; you can change it in ③ any time.
    - Film: Kodak Portra 400
    - Subject: `Model A`, height `1.60`
    - Date: a week from now by default; change it to your shoot day; time 15:00
@@ -172,8 +176,8 @@ You should see: the person stands on the ground, not floating or sunk.
 
 A view camera is usually kept level, and you frame with rise/fall and shift instead of tilting the whole camera, so verticals stay straight. The add-on's camera works the same way.
 
-1. In ③ choose the body. If unsure: **Generic 4×5 (any body)**.
-2. Lens: **210 mm · portrait**. Choose your exact lens if it's listed.
+1. In ③ choose the format (e.g. 4×5) and the orientation. There are no camera bodies: each format brings generic bellows and movement limits.
+2. Lens: **210 mm · portrait**. The list holds generic lenses by focal length. If yours differs, open **Lens values**: focal length, maximum aperture, image circle and longest bellows can all be changed; an edited lens is called custom in the plan.
 3. Left-click the person, then **Level and aim**: the camera turns toward her but stays level.
 4. **Focus selected**: focuses on her face.
 5. Press numpad **0** to look through the camera. The yellow frame is what the film really records (when **True frame** is on).
@@ -181,7 +185,7 @@ A view camera is usually kept level, and you frame with rise/fall and shift inst
    - Move the camera: select it, G, drag, then click "Level and aim" and "Focus selected" again.
    - Too high or low: **front rise/fall** in **Movements**, positive is up. Left/right: **shift**.
    - To see the camera and person from above: numpad **7**.
-7. ③'s grey box shows the lens's maximum aperture, the bellows draw, the depth of field, and the longest lens this body can focus. The aperture is set in ⑤, not here.
+7. ③'s grey box shows the lens's maximum aperture, the bellows draw, the depth of field, and, from your longest bellows, the longest lens you can focus at this distance. The aperture is set in ⑤, not here. The movement limits are in ③ → Advanced; set them for your camera.
 
 You should see: she's where you want her in the frame, and verticals are straight.
 
@@ -247,15 +251,17 @@ If previews are slow, lower **Render long side (px)** in ③ → Advanced.
 
 **Add a light**
 
-1. Select the person, click **Add light** in ④: choose the head, softbox or umbrella, stand, azimuth, elevation, distance and power. The light aims at her face.
-2. With the light selected, ④'s grey box lets you change the modifier, the power (in stops: 0 is full power, -1 half), and gels. Below it shows how far the light is from her, its height above the ground, and its colour temperature.
-3. To move it around her: select the light, click **Drag around subject**: mouse left/right goes around her, up/down changes the height, the wheel the distance; left-click confirms.
-4. For a classic portrait light: select the light, click **Classic positions** and pick butterfly, loop, Rembrandt, split, rim or clamshell, and the side. The distance stays the same.
+1. Select the person, click **Add light** in ④: choose a preset (speedlight, pocket strobe, location strobe, studio strobe, COB light, LED panel, tube, tungsten fresnel…), a modifier (softbox, octa, beauty dish, umbrella, grid, snoot…), stand, azimuth, elevation and distance. The light aims at her face.
+2. **Select a light**: click any part of it in the view, the head, the softbox or the stand, and the whole light is selected; or click its name in ④'s list of lights. Click **×** next to a name to delete a light.
+3. **The four you change most** are on top: preset, modifier, power (in stops: 0 is full power, -1 half), colour temperature.
+4. **Everything else** is under **More settings**, all editable: flash or continuous; for a flash the energy (Ws) and guide number (changing the energy updates the guide number); for a continuous light the watts and the illuminance at 1 m (changing the watts updates the illuminance); the CCT range and lowest power; without a modifier, the beam angle and the size of the emitting surface (panels and tubes light from their surface); gels, stand and measured reading. When a light is set up the way you like, **Save as my light** puts it in every preset list.
+5. To move it: select it and press **G**. To go around her: **Drag around subject**: mouse left/right goes around her, up/down changes the height, the wheel the distance; left-click confirms.
+6. For a classic portrait light: select the light, click **Classic positions** and pick butterfly, loop, Rembrandt, split, rim or clamshell, and the side. The distance stays the same.
 
 **Reflectors, silks and flags**
 
-- **Add reflector**: white, silver, gold and so on. Select it and click **Aim reflection**: it turns to bounce the sun (or the chosen light) onto her.
-- **Add silk / flag**: with a light selected, a silk goes between the light and her; with no light selected it goes beside her. A flag blocks light to make one side darker.
+- **Add reflector**: choose a size and a face (white, silver, gold, black, and mirrors for a hard patch of light). Select it and click **Aim reflection**: it turns to bounce the sun (or the chosen light) onto her.
+- **Add silk / flag** (in ④ → **More tools**): with a light selected, a silk goes between the light and her; with no light selected it goes beside her. A flag blocks light to make one side darker.
 
 **Setting the power**
 
@@ -263,8 +269,8 @@ The easiest way is by ratio: meter first (4.10), select the light, then ⑤ → 
 
 **Keep the lights out of the picture**
 
-- **Frame check** in ④ lists lights, stands and reflectors inside the frame.
-- To see stands and softboxes in previews: **Show stands in renders**.
+- ④ → **More tools** → **Frame check** lists lights, stands and reflectors inside the frame.
+- To see stands and softboxes in previews: **Show stands in renders** in the same place.
 
 ### 4.10 Metering and exposure
 
@@ -363,11 +369,11 @@ You should see: **Calibration factor** in ② → Advanced is no longer 1. Click
 
 **Calibrate your lights**
 
-Light data in the gear database are estimates (the grey box says "Specs are estimates"). Measure your own light once:
+Light presets are generic estimates. Measure your own light once:
 
 1. Light at full power, no gel, meter on axis at 1 m.
-2. Select the light and fill in **Measured at 1 m** in ④'s grey box: lux for a continuous light; for a flash, the f-number at ISO 100, e.g. 22.
-3. To use it in every future project: **Project → My gear → Save measured values to the gear library**.
+2. Select the light and fill in **Measured at 1 m** in ④ → **More settings**: lux for a continuous light; for a flash, the f-number at ISO 100, e.g. 22.
+3. To use it in every future project: **Project → My gear → Save measured values to the gear library**. You can also keep all of the light's values with **Save as my light**.
 
 ### 5.2 The shoot day
 
@@ -408,7 +414,7 @@ What changes afterwards:
 
 One location is one scene.
 
-1. In ① click **Add another location** and name it, e.g. `Location B`. Body, lens, film and date are copied.
+1. In ① click **Add another location** and name it, e.g. `Location B`. Format, lens, film and date are copied.
 2. Type the address in ①'s search box, click **Find**, then **Import real site**.
 3. If ③ has no camera, click **New view camera**; in ① **Add person**; in ⑤ **Add meter point**.
 4. Then repeat 4.3 to 4.11.
@@ -462,7 +468,7 @@ These only change how the pictures look, not the meter readings.
 
 ### 8.1 My defaults
 
-The add-on's own defaults are neutral. Your usual body, lens, film, person height and time can become your defaults:
+The add-on's own defaults are neutral. Your usual format, lens, film, person height and time can become your defaults:
 
 1. Set them up in a project.
 2. Open **Project → My config and libraries** and click **Save current settings as default**. Tick "Also save this location (lat/long)" to include the place.
@@ -474,7 +480,7 @@ To move to another computer or back up: **Export my config** writes a .json file
 
 When your lights or lenses aren't in the database, add them:
 
-- **My light**: **Project → My gear → Add my light**: name, flash or continuous, guide number or 1 m illuminance, colour temperature.
+- **My light**: easiest is to set up a light in ④ and click **More settings** → **Save as my light**. Or fill one in under **Project → My gear → Add my light**: name, flash or continuous, guide number or 1 m illuminance, colour temperature.
 - **My modifier**: **Add my modifier**: softbox, umbrella, reflector or grid, with size and light loss.
 - **Measured values**: see "Calibrate your lights" in 5.1.
 - **My lens**: in ③ → Advanced enter focal length, maximum aperture and image circle, click **Save as my lens**. Later **Use my lens**; it's also in the new project lens list.
@@ -497,7 +503,7 @@ When your lights or lenses aren't in the database, add them:
 | "Focus plane on the ground" says the camera is too close | The camera's height above the ground must be much more than the focal length. Raise the camera, or use three-point focus. |
 | "Three-point focus" wants three selected | Shift + left-click exactly three things; the camera doesn't count. |
 | Sculpture / Real human buttons are grey | MPFB isn't installed: Get Extensions, search MPFB, install. |
-| The lens won't focus | See "longest lens about … mm" in ③; use a shorter lens; for convertibles untick "rear cell only". |
+| The lens won't focus | See "longest lens about … mm" in ③; use a shorter lens, or set your camera's longest bellows in **Lens values**; for convertibles untick "rear cell only". |
 | Sunrise and sunset are an hour off | Check the time zone in ② → Advanced. It's filled in when you find a place; offline, type it, e.g. America/Los_Angeles. |
 | Location readings differ a lot from the plan | Use the plan's "If the reading on site differs"; afterwards do the sky calibration in 5.1 and the review in chapter 6. |
 | The interface is in Chinese | Blender's interface language is Chinese; change it and restart Blender. |
@@ -530,12 +536,12 @@ When your lights or lenses aren't in the database, add them:
 
 | Panel | What's there | Section |
 |---|---|---|
-| LFSim Overview | Restore view, new, demo, manual, beginner setup; status; display; render a preview; views; keep on the ground; check everything | 2, 4.8, 4.12 |
+| LFSim Overview | Restore view, new, demo, manual, beginner setup; status; next step; display; render a preview; views; keep on the ground; check everything | 2, 4.8, 4.12 |
 | Overview → Render settings | Quality, realistic materials, haze, wet ground, far environment bake | 7.5 |
 | ① Location and people | Find a place, import the site, people and their look, another location; scouting notes; Advanced: building height, winter, import from file, cursor coordinates | 4.3, 4.4, 5.1 |
 | ② Time and weather | Date, time, weather, sunrise and sunset, forecast; Advanced: time zone, calibration factor | 4.7, 5.1 |
-| ③ Camera | Body, lens, focus, aim, plane of focus on the ground, three-point focus, movements, ground glass options; Advanced: my lenses, render long side | 4.5, 4.6 |
-| ④ Lights and shaping | Lights, reflectors, silks, flags, classic positions, orbit, frame check; a light's measured reading | 4.9, 5.1 |
+| ③ Camera | Format, lens (all lens values editable), focus, aim, plane of focus on the ground, three-point focus, movements, ground glass options; Advanced: my lenses, render long side | 4.5, 4.6 |
+| ④ Lights and shaping | Add light, add reflector, list of lights; the selected light's preset, modifier, power, colour temperature and more settings; drag around subject, classic positions; more tools: silks, flags, frame check | 4.9, 5.1 |
 | ⑤ Exposure and metering | Film, aperture, shutter, filters, metering, ratios, place on zone, zone analysis; Advanced: calibrate sky | 4.10, 5.1 |
 | ⑥ Shots and export | Save and switch shots, time sweep, comparison renders, plan and shot sheet export | 4.7, 4.11, 4.13 |
 | Project | Brief, shot log and review, my settings and library, my gear | 5.2, 6, 8 |

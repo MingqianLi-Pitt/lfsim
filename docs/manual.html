@@ -75,7 +75,7 @@ code{background:#f3f3f3;padding:1px 4px;border-radius:3px}</style></head><body><
 <li>按键写成 <strong>Ctrl + S</strong>、小键盘 <strong>0</strong>。「小键盘」是键盘右边那块数字键。</li>
 <li>侧栏里 LFSim 的面板按顺序编了号：① 地点和人物、② 时间和天气、③ 相机、④ 灯光和控光、⑤ 曝光和测光、⑥ 镜头和导出。最上面是不带编号的 <strong>LFSim 总览</strong>，最下面是 <strong>项目</strong>。</li>
 <li>每个面板标题右边有一个 <strong>?</strong>，点开是这一步的两三句说明。</li>
-<li>很多面板最下面有折叠的 <strong>高级</strong>，放着不常用的设置。点标题左边的小三角展开。</li>
+<li>面板外面只放最常用的几项。其余的收在折叠的小节里（比如 <strong>更多参数</strong>、<strong>镜头参数</strong>、<strong>更多工具</strong>、<strong>高级</strong>），点标题左边的小三角展开。</li>
 </ul>
 <h2>1 装好 Blender 和 LFSim</h2>
 <p><strong>装 Blender</strong>：到 blender.org 下载 Blender 5.3，照提示装好。</p>
@@ -114,7 +114,7 @@ code{background:#f3f3f3;padding:1px 4px;border-radius:3px}</style></head><body><
 <p>总览里还有四个视角按钮：<strong>相机</strong> 回到取景；<strong>人物</strong> 转到人身上（选中了哪个人就看哪个）；<strong>游标</strong> 以 3D 游标为中心；<strong>全部</strong> 看到整个场景。</p>
 <p><strong>选中和移动</strong></p>
 <ul>
-<li>选中：左键点一下。点真人模型的身体、头发或衣服，选中的是整个人。</li>
+<li>选中：左键点一下。点真人模型的身体、头发或衣服，选中的是整个人；点灯头、柔光箱或灯架，选中的是整盏灯。</li>
 <li>移动：选中后按 <strong>G</strong>，动鼠标，左键确认，右键取消。</li>
 <li>只沿一个方向：按 G 之后再按 <strong>X</strong>、<strong>Y</strong> 或 <strong>Z</strong>。</li>
 <li>转身：选中后按 <strong>R</strong>，再按 <strong>Z</strong>，原地水平转。</li>
@@ -131,6 +131,8 @@ code{background:#f3f3f3;padding:1px 4px;border-radius:3px}</style></head><body><
 <li>保存：<strong>Ctrl + S</strong>。改大东西前先存一次。</li>
 <li>撤销：<strong>Ctrl + Z</strong>。下载场地这一步不能撤销。</li>
 </ul>
+<p><strong>不知道下一步做什么</strong></p>
+<p>看总览里的 <strong>下一步</strong>：它按你做到哪了，提示接下来点哪里。</p>
 <p><strong>画面乱了</strong></p>
 <p>点总览最上面的 <strong>恢复正常</strong>：回到实体显示，关掉线框和透视，取消选中，视角回到人物。不管按错了什么，先点它。</p>
 <h2>3 打开示例，先玩一下</h2>
@@ -163,7 +165,7 @@ code{background:#f3f3f3;padding:1px 4px;border-radius:3px}</style></head><body><
 <li>第一个地点：选 <strong>搜索地址 / 粘贴坐标或地图链接</strong>。没有地图的地方选 <strong>空白地点 (平地)</strong>（见 7.3）。</li>
 <li>地址或坐标：填地点 A 的地址或地名。最准的办法：在 Google 地图上右键那个位置，点最上面那行数字，粘贴进来。</li>
 <li>地点名：<code>地点 A</code></li>
-<li>机身、镜头：不确定就选 <strong>先不定</strong>，之后在 ③ 里随时换。</li>
+<li>画幅：4×5。镜头：不确定就选 <strong>先不定</strong>，之后在 ③ 里随时换。</li>
 <li>胶片：Kodak Portra 400</li>
 <li>被摄者：<code>模特 A</code>，身高 <code>1.60</code></li>
 <li>日期：默认是一周后，改成你要拍的那天；时间 15 点</li>
@@ -192,8 +194,8 @@ code{background:#f3f3f3;padding:1px 4px;border-radius:3px}</style></head><body><
 <h3>4.5 架相机、构图</h3>
 <p>大画幅相机通常放平，靠升降和横移来构图，不抬头低头，这样竖线才不会歪。插件里的相机也是这样用的。</p>
 <ol>
-<li>③ 里选机身。不知道就选 <strong>通用 4×5 (不限机身)</strong>。</li>
-<li>选镜头：<strong>焦段 210 mm · 人像</strong>。手里有具体型号就选型号。</li>
+<li>③ 里选画幅（比如 4×5）和横竖。插件不分机身，每种画幅带一套通用的最长皮腔和移轴极限。</li>
+<li>选镜头：<strong>210 mm · 人像</strong>。列表是按焦段排的通用镜头。和你手上的镜头不完全一样时，点开 <strong>镜头参数</strong>，焦距、最大光圈、像场、最长皮腔都能改成你的；改过的镜头在方案里写作"自定义"。</li>
 <li>左键点人选中她，点 <strong>水平对准</strong>：相机转向她，但保持水平。</li>
 <li>点 <strong>对焦选中</strong>：对焦到她的脸。</li>
 <li>按小键盘 <strong>0</strong> 看取景。黄色框是底片实际拍到的范围（<strong>真实画框</strong> 勾着时显示）。</li>
@@ -201,7 +203,7 @@ code{background:#f3f3f3;padding:1px 4px;border-radius:3px}</style></head><body><
 <li>换机位：选中相机按 G 拖，拖完再点一次「水平对准」「对焦选中」。</li>
 <li>画面上下不对：在 <strong>移轴</strong> 里调 <strong>前组升降</strong>，正数是往上。左右不对调 <strong>横移</strong>。</li>
 <li>想看俯视图上相机和人的位置：小键盘 <strong>7</strong>。</li>
-<li>③ 的灰框里写着镜头最大光圈、皮腔长度、景深，以及「这台机身最长能用约 xxx mm 的镜头」。光圈不在这里改，在 ⑤ 里改。</li>
+<li>③ 的灰框里写着镜头最大光圈、皮腔长度、景深，以及按你的最长皮腔「这个距离最长能用约 xxx mm 的镜头」。光圈不在这里改，在 ⑤ 里改。移轴极限在 ③ → 高级里，可以改成你相机的数。</li>
 </ol>
 <p>做对了应该看到：取景里她在你想要的位置，楼的竖线是直的。</p>
 <h3>4.6 对焦和移轴</h3>
@@ -256,22 +258,24 @@ code{background:#f3f3f3;padding:1px 4px;border-radius:3px}</style></head><body><
 <h3>4.9 布光（阴天不打灯就跳过）</h3>
 <p><strong>加一盏灯</strong></p>
 <ol>
-<li>选中人，④ 里点 <strong>添加灯</strong>：选灯头、柔光箱或伞、灯架、方位角、高度角、距离、功率。灯会自动对着她的脸。</li>
-<li>选中灯，④ 的灰框里可以改附件、功率（按档，0 是满功率，-1 是一半）、色片。下面写着灯离她多远、离地多高、色温多少。</li>
-<li>想换个位置：选中灯，点 <strong>绕主体拖动</strong>：鼠标左右是绕着她转，上下是升降，滚轮是远近，左键确认。</li>
+<li>选中人，④ 里点 <strong>添加灯</strong>：选一个预设（机顶闪、口袋灯、外拍灯、影室灯、COB 灯、LED 平板、光管、钨丝灯等）、附件（柔光箱、八角、雷达罩、伞、蜂巢、束光筒……）、灯架、方位角、高度角、距离。灯会自动对着她的脸。</li>
+<li><strong>选中灯</strong>：在视图里点灯头、柔光箱或灯架的任何一部分都行，选中的是整盏灯；也可以在 ④ 的「场景里的灯」列表里点灯的名字。不要的灯点名字右边的 <strong>×</strong> 删掉。</li>
+<li><strong>常用的四项</strong>就在外面：预设、附件、功率（按档，0 是满功率，-1 是一半）、色温。</li>
+<li><strong>其他参数</strong>点开 <strong>更多参数</strong>，全都能改：闪光灯还是常亮灯；闪光灯的能量（Ws）和闪光指数，改能量时闪光指数会跟着变；常亮灯的瓦数和 1 米照度，改瓦数时照度会跟着变；色温范围、最低功率；没装附件时的光束角和发光面大小（平板灯、光管就是靠发光面出光）；色片、灯架、实测读数。调好一盏灯，点 <strong>存为我的灯</strong>，以后在预设里直接选。</li>
+<li>移动：选中灯按 <strong>G</strong>。想绕着她转：点 <strong>绕主体拖动</strong>，鼠标左右是绕着她转，上下是升降，滚轮是远近，左键确认。</li>
 <li>想要经典的人像光：选中灯，点 <strong>经典布光位</strong>，选蝴蝶光、环形光、伦勃朗光、侧光、轮廓光或蚌壳光，再选左右。距离不变，只换位置。</li>
 </ol>
 <p><strong>反光板、柔光布、黑旗</strong></p>
 <ul>
-<li><strong>添加反光板</strong>：选白面、银面、金面等。选中反光板，点 <strong>对准反射</strong>，它会转到把太阳（或选的那盏灯）反射到她身上的角度。</li>
-<li><strong>加柔光布 / 黑旗</strong>：选中一盏灯再加，柔光布会放在灯和人之间；没选灯时放在人旁边。黑旗用来挡光、让一边更暗。</li>
+<li><strong>添加反光板</strong>：选大小和面（白、银、金、黑，也有镜子和镜面，用来打一块硬光）。选中反光板，点 <strong>对准反射</strong>，它会转到把太阳（或选的那盏灯）反射到她身上的角度。</li>
+<li><strong>加柔光布 / 黑旗</strong>（在 ④ 的 <strong>更多工具</strong> 里）：选中一盏灯再加，柔光布会放在灯和人之间；没选灯时放在人旁边。黑旗用来挡光、让一边更暗。</li>
 </ul>
 <p><strong>定灯的功率</strong></p>
 <p>最省事的办法是让插件按光比算：先做 4.10 的测光，再选中灯，⑤ → 测光 → <strong>按光比设功率</strong>，比如填 +1，灯在测光点的亮度就比自然光亮 1 档。</p>
 <p><strong>别把灯拍进画面</strong></p>
 <ul>
-<li>④ 里点 <strong>入镜检查</strong>，会列出哪些灯、灯架、反光板在画面里。</li>
-<li>想在预览里看到灯架和柔光箱：点 <strong>渲染里显示灯架</strong>。</li>
+<li>④ → <strong>更多工具</strong> → <strong>入镜检查</strong>，会列出哪些灯、灯架、反光板在画面里。</li>
+<li>想在预览里看到灯架和柔光箱：同一处点 <strong>渲染里显示灯架</strong>。</li>
 </ul>
 <h3>4.10 测光和曝光</h3>
 <p>插件的测光跟拿入射式测光表一样：测光点放在她脸前，朝着相机，量照到她身上的光。</p>
@@ -355,11 +359,11 @@ code{background:#f3f3f3;padding:1px 4px;border-radius:3px}</style></head><body><
 </ol>
 <p>做对了应该看到：② → 高级里的 <strong>校准系数</strong> 不再是 1。再点 <strong>测光</strong>，读数跟你现场测的一样。</p>
 <p><strong>校准你的灯</strong></p>
-<p>器材库里的灯参数是估计值（灰框里写着「参数为估计值」）。用你自己的灯测一次：</p>
+<p>灯的预设是通用的估计值。用你自己的灯测一次：</p>
 <ol>
 <li>灯满功率、不加色片，测光表放在灯正前方 1 米。</li>
-<li>选中这盏灯，在 ④ 的灰框里填 <strong>实测 1 米读数</strong>：常亮灯填 lux；闪光灯填 ISO 100 时的光圈值，比如 22。</li>
-<li>想以后每个项目都用这个值：<strong>项目 → 我的器材 → 把实测值存进器材库</strong>。</li>
+<li>选中这盏灯，在 ④ → <strong>更多参数</strong> 里填 <strong>实测 1 米读数</strong>：常亮灯填 lux；闪光灯填 ISO 100 时的光圈值，比如 22。</li>
+<li>想以后每个项目都用这个值：<strong>项目 → 我的器材 → 把实测值存进器材库</strong>。也可以把这盏灯的全部参数 <strong>存为我的灯</strong>。</li>
 </ol>
 <h3>5.2 拍摄当天</h3>
 <ol>
@@ -397,7 +401,7 @@ code{background:#f3f3f3;padding:1px 4px;border-radius:3px}</style></head><body><
 <h3>7.1 加第二个拍摄地点</h3>
 <p>一个地点就是一个场景。</p>
 <ol>
-<li>① 里点 <strong>再加一个拍摄地点</strong>，起名字，比如 <code>地点 B</code>。机身、镜头、胶片和日期会带过来。</li>
+<li>① 里点 <strong>再加一个拍摄地点</strong>，起名字，比如 <code>地点 B</code>。画幅、镜头、胶片和日期会带过来。</li>
 <li>在 ① 搜索框填地址，点 <strong>找</strong>，再点 <strong>导入真实场地</strong>。</li>
 <li>③ 里如果没有相机，点 <strong>新建大画幅相机</strong>；① 里 <strong>添加人物</strong>；⑤ 里 <strong>放测光点</strong>。</li>
 <li>之后照 4.3 到 4.11 再做一遍。</li>
@@ -443,7 +447,7 @@ code{background:#f3f3f3;padding:1px 4px;border-radius:3px}</style></head><body><
 <p>这些只影响画面好不好看，不影响测光的读数。</p>
 <h2>8 我的配置和我的器材</h2>
 <h3>8.1 我的默认值</h3>
-<p>插件自带的默认值是通用的。你常用的机身、镜头、胶片、人物身高、时间，可以存成自己的默认值：</p>
+<p>插件自带的默认值是通用的。你常用的画幅、镜头、胶片、人物身高、时间，可以存成自己的默认值：</p>
 <ol>
 <li>在一个项目里把这些设好。</li>
 <li>打开 <strong>项目 → 我的配置与资料库</strong>，点 <strong>把当前设置存为默认</strong>。想连地点一起存，勾上「也存这个地点」。</li>
@@ -453,7 +457,7 @@ code{background:#f3f3f3;padding:1px 4px;border-radius:3px}</style></head><body><
 <h3>8.2 我的器材</h3>
 <p>器材库里没有你的灯或镜头时，自己加：</p>
 <ul>
-<li><strong>我的灯</strong>：<strong>项目 → 我的器材 → 添加我的灯</strong>，填名字、闪光还是常亮、闪光指数或 1 米照度、色温。</li>
+<li><strong>我的灯</strong>：最方便的是在 ④ 里把一盏灯调好，点 <strong>更多参数</strong> → <strong>存为我的灯</strong>。也可以在 <strong>项目 → 我的器材 → 添加我的灯</strong> 里直接填。</li>
 <li><strong>我的附件</strong>：<strong>添加我的附件</strong>，柔光箱、伞、反光板、蜂巢，填尺寸和光损失。</li>
 <li><strong>实测值</strong>：见 5.1「校准你的灯」。</li>
 <li><strong>我的镜头</strong>：在 ③ → 高级里填焦距、最大光圈、像场，点 <strong>存为我的镜头</strong>。以后 <strong>用我的镜头</strong>，新建项目时镜头列表里也有。</li>
@@ -522,7 +526,7 @@ code{background:#f3f3f3;padding:1px 4px;border-radius:3px}</style></head><body><
 </tr>
 <tr>
 <td>镜头装上后对不上焦</td>
-<td>看 ③ 里「最长能用约 xxx mm」，焦距超过它就换短一点的；可拆镜头去掉「只用后组」。</td>
+<td>看 ③ 里「最长能用约 xxx mm」，焦距超过它就换短一点的，或在 <strong>镜头参数</strong> 里把最长皮腔改成你相机的；可拆镜头去掉「只用后组」。</td>
 </tr>
 <tr>
 <td>日出日落时间差一小时</td>
@@ -630,7 +634,7 @@ code{background:#f3f3f3;padding:1px 4px;border-radius:3px}</style></head><body><
 <tbody>
 <tr>
 <td>LFSim 总览</td>
-<td>恢复正常、新建、示例、说明书、新手设置；现在的状态；画面显示；出一张预览；视角；移动时贴地；一键检查</td>
+<td>恢复正常、新建、示例、说明书、新手设置；现在的状态；下一步；画面显示；出一张预览；视角；移动时贴地；一键检查</td>
 <td>2、4.8、4.12</td>
 </tr>
 <tr>
@@ -650,12 +654,12 @@ code{background:#f3f3f3;padding:1px 4px;border-radius:3px}</style></head><body><
 </tr>
 <tr>
 <td>③ 相机</td>
-<td>机身、镜头、对焦、对准、焦平面贴地、三点对焦、移轴、毛玻璃预览的选项；高级里有我的镜头、渲染长边</td>
+<td>画幅、镜头（镜头参数都能改）、对焦、对准、焦平面贴地、三点对焦、移轴、毛玻璃预览的选项；高级里有移轴极限、我的镜头、渲染长边</td>
 <td>4.5、4.6</td>
 </tr>
 <tr>
 <td>④ 灯光和控光</td>
-<td>加灯、反光板、柔光布、黑旗、经典布光位、绕主体拖动、入镜检查；灯的实测读数</td>
+<td>加灯、加反光板、场景里的灯列表；选中灯的预设、附件、功率、色温和更多参数；绕主体拖动、经典布光位；更多工具里有柔光布、黑旗、入镜检查</td>
 <td>4.9、5.1</td>
 </tr>
 <tr>

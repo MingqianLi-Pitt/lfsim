@@ -2,6 +2,20 @@
 
 ## 1.1.1
 
+**通用、可改的器材 / Generic, editable gear**
+- 不选机身，只选画幅；最长皮腔和移轴极限按画幅给通用值，都能改。
+  No camera bodies: choose a format; its generic bellows and movement limits are editable.
+- 46 个通用镜头预设；焦距、最大光圈、像场都能改，改过的写作自定义。
+  46 generic lens presets; focal length, maximum aperture and image circle are editable.
+- 灯分闪光灯和常亮灯，32 个预设、46 种附件；能量/瓦数、闪光指数/照度、色温范围、光束角、发光面都能改；可存为我的灯。
+  Lights are flash or continuous, 32 presets and 46 modifiers; every value is editable; save as my light.
+- 点灯头、柔光箱或灯架就选中整盏灯；④ 里列出所有灯，可选中、删除。
+  Clicking any part of a light selects it; ④ lists every light to select or delete.
+- 面板先放常用项，其余收在折叠小节里；总览里有「下一步」提示。
+  Panels show the common settings first, the rest folded; the overview shows the next step.
+- 胶片预览加了暗部、亮部色调。Film previews get shadow and highlight tones.
+- 修正：③ 相机面板折叠「高级」时报错。Fix: ③ Camera errored while "Advanced" was folded.
+
 **代码整理，功能和界面不变 / Code restructured; features and UI unchanged**
 - 分成 `core/`（纯计算，不用 Blender）、`scene/`、`export/`、`ui/` 四层，去掉了所有循环引用。
   Split into four layers: `core/` (pure calculation, no Blender), `scene/`, `export/`, `ui/`; no import cycles.
