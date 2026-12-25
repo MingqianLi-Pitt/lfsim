@@ -179,7 +179,7 @@ def build(scene):
     """Start the demo in the current (new) scene."""
     from . import site
     r = bpy.ops.lfsim.new_project(
-        title=DEMO["title"], location="EMPTY", loc_name=DEMO["place"], body="GENERIC_45", lens="GEN_150",
+        title=DEMO["title"], location="EMPTY", loc_name=DEMO["place"], body="4X5", lens="GEN_150",
         film="PORTRA400", person="模特 A", height=1.68, year=DEMO["date"][0], month=DEMO["date"][1],
         day=DEMO["date"][2], hour=16.0)
     if 'FINISHED' not in r:
