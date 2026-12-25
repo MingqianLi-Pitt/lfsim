@@ -1,6 +1,6 @@
 # LFSim manual
 
-For LFSim 1.2.3 and Blender 5.3.
+For LFSim 1.2.4 and Blender 5.3.
 
 ## What this manual gets you
 
@@ -43,7 +43,7 @@ The whole manual uses one example: a full-length portrait of "Model A" at "Locat
 
 1. Open Blender, menu **Edit → Preferences**.
 2. Choose **Get Extensions** on the left, click the small arrow **⌄** at the top right, choose **Install from Disk…**.
-3. Pick `lfsim-1.2.3.zip` and click **Install from Disk**. Don't unzip it.
+3. Pick `lfsim-1.2.4.zip` and click **Install from Disk**. Don't unzip it.
 4. For the "sculpture" and "real human" people you also need MPFB: type `MPFB` in the search box at the top of the same page and click **Install**. Without it people are mannequins.
 5. Close Preferences, quit Blender and open it again.
 
@@ -276,7 +276,7 @@ The easiest way is by ratio: meter first (4.10), select the light, then ⑤ → 
 
 The add-on meters like an incident meter: the meter point is in front of her face, facing the camera, and measures the light falling on her.
 
-1. In ⑤ choose film, ISO, shutter, aperture and filters. The aperture is only set here; the lens's maximum aperture is shown next to it.
+1. In ⑤ choose film, ISO, shutter, aperture and filters. The aperture is only set here: ◀ ▶ beside it move a third of a stop and never go wider than the lens; the shutter menu is in third stops too. Both count the way light meters do (f/11 as 11.3, 1/60 as 1/64) and show the numbers marked on the lens and shutter.
 2. Meter points: a new project already has one in front of her face. For more: select a person and click **Add meter point**; to meter somewhere else, select nothing, click **Add meter point** and click in the scene.
 3. Click **Meter**. After a few seconds each meter point shows:
    - the ambient light in lux and EV;
@@ -522,6 +522,7 @@ When your lights or lenses aren't in the database, add them:
 
 | Problem | What to do |
 |---|---|
+| The preview looks washed out, as if foggy; the person is hard to see | Most likely overexposed: not metered yet, or aperture and shutter far from the suggestion. Click Meter in ⑤, set the suggestion, render again. |
 | The view is a mess, can't find things | **Restore view** at the top of the overview. |
 | Blender shows "Not responding" | Wait a minute or two. If the status bar shows a download or time sweep, press Esc. If nothing moves, quit Blender and open `_lfsim备份.blend` next to your file. |
 | Dragging is slow | Use **Place**; switch people to mannequin or sculpture. |

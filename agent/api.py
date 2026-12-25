@@ -688,7 +688,7 @@ def meter(set_exposure_to_suggestion=False, keep="aperture"):
         dev = float(ob.get("lfsim_dev_stops", 0.0))
         es = scene.lfsim_exp
         if keep == "shutter" and scene.camera is not None:
-            scene.camera.data.lfsim.f_number = float(ob["lfsim_rec_n"])
+            scene.camera.data.lfsim.f_number = units.snap_aperture(float(ob["lfsim_rec_n"]))
         else:
             t = _shutter(es) * 2.0 ** (-dev)
             best = min(units.SHUTTERS, key=lambda v: abs(math.log2(units.true_shutter(v) / t)))
@@ -725,7 +725,12 @@ def render(look="FILM", long_side=1200, file_name=None):
     path = os.path.join(folder, name if name.endswith(".png") else name + ".png")
     with open(path, "wb") as fh:
         fh.write(data)
-    return {"path": path, "look": look, "long_side": int(long_side)}
+    out = {"path": path, "look": look, "long_side": int(long_side)}
+    from ..ui.overview import exposure_warning
+    w = exposure_warning(scene)
+    if w:
+        out["exposure_warning"] = w + " (用 meter(set_exposure_to_suggestion=true))"
+    return out
 
 
 # ---------------------------------------------------------------------------

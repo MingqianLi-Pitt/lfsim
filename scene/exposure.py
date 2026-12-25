@@ -73,7 +73,12 @@ def settings(scene):
 
 
 def aperture(scene):
-    """Marked f-number and bellows factor (>= 1) for the scene camera."""
+    """True f-number (the marked one's real value: f/11 is 11.3) and bellows factor (>= 1)."""
+    n, bf = _marked_aperture(scene)
+    return units.true_aperture(n), bf
+
+
+def _marked_aperture(scene):
     s = settings(scene)
     cam_obj = scene.camera
     if cam_obj is not None and cam_obj.type == 'CAMERA':

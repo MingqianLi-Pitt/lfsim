@@ -198,6 +198,21 @@ def _restore_handler(scene, *_a):
         bpy.app.timers.register(later, first_interval=0.0)
 
 
+def exposure_warning(scene):
+    """Plain words when the exposure is unmeasured or off by a stop or more (the picture will look washed out or dark)."""
+    from ..scene import meter
+    pts = meter.meter_points(scene)
+    if not pts:
+        return None
+    ob = pts[0]
+    if "lfsim_amb_lux" not in ob or not meter.is_fresh(scene, ob.get("lfsim_key")):
+        return "还没测光：图可能太亮 (发白、像起雾) 或太暗。先到 ⑤ 点「测光」，按建议改光圈或快门"
+    dev = float(ob.get("lfsim_dev_stops", 0.0))
+    if abs(dev) >= 1.0:
+        return "曝光差 %.1f 档，图会%s。⑤ 里按建议改光圈或快门" % (abs(dev), "发白、像起雾" if dev > 0 else "偏暗")
+    return None
+
+
 class LFSIM_OT_preview_render(bpy.types.Operator):
     """Render one picture of the camera view in its own window. Blender stays usable; Esc stops it"""
     bl_idname = "lfsim.preview_render"
@@ -214,6 +229,9 @@ class LFSIM_OT_preview_render(bpy.types.Operator):
         if bpy.app.is_job_running('RENDER'):
             i18n.report(self, {'WARNING'}, "上一张还在渲染：等它出来，或者在渲染窗口里按 Esc 停掉")
             return {'CANCELLED'}
+        warn = exposure_warning(scene)
+        if warn:
+            i18n.report(self, {'WARNING'}, warn)
         from ..scene import farenv
         r = scene.render
         _RESTORE[scene.name] = {"pct": r.resolution_percentage, "look": scene.lfsim_preview}

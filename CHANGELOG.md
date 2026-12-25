@@ -1,5 +1,14 @@
 # 更新记录 / Changelog
 
+## 1.2.4
+
+- 光圈按 1/3 档：⑤ 里光圈两边有 ◀ ▶，每次 1/3 档，不超过镜头最大光圈；测光建议、点测也落到 1/3 档刻度上。
+  Aperture in third stops: ◀ ▶ beside it in ⑤, never wider than the lens; meter suggestions land on the third-stop scale.
+- 修正：光圈按真实数值计算（f/11 实际是 11.3，f/22 是 22.6），显示仍是镜头上刻的数字。
+  Fix: marked f-numbers count as their true values (f/11 is 11.3); display still shows the marked number.
+- 「出一张预览」前，如果还没测光或曝光差 1 档以上会提醒（过曝的胶片预览看起来发白、像起雾）。
+  "Render a preview" warns when the exposure is unmetered or off by a stop or more (overexposed film previews look washed out, like fog).
+
 ## 1.2.3
 
 - 快门菜单改成 1/3 档（1/1000 到 60 秒），和测光表一样。Shutter menu in third stops (1/1000 to 60 s), as on light meters.

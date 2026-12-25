@@ -682,7 +682,7 @@ class LFSIM_OT_place_zone(bpy.types.Operator):
         else:
             cam = scene.camera.data
             n0, _bf = exposure.aperture(scene)
-            n = n0 * 2.0 ** (-delta / 2.0)
+            n = units.snap_aperture(n0 * 2.0 ** (-delta / 2.0))
             from . import camera as lfcam
             if lfcam.is_lfsim(cam):
                 cam.lfsim.f_number = n

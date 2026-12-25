@@ -75,3 +75,29 @@ t(not r3.get("isError") and '"facing_bearing": 90' in r3["content"][0]["text"], 
 t("模特 A" in replies.get(4, {}).get("result", {}).get("content", [{}])[0].get("text", ""), "status through MCP")
 bridge.stop()
 t(not os.path.exists(bridge.config_path()), "bridge off removes its token file")
+
+# third-stop aperture and shutter, true values, the unmetered warning
+units = importlib.import_module("bl_ext.user_default.lfsim.core.units")
+expo = importlib.import_module("bl_ext.user_default.lfsim.scene.exposure")
+ov = importlib.import_module("bl_ext.user_default.lfsim.ui.overview")
+sc = bpy.context.scene
+s = sc.camera.data.lfsim
+s.max_aperture = 5.6
+s.f_number = 5.6
+bpy.ops.lfsim.aperture_step(step=1)
+t(abs(s.f_number - 6.3) < 1e-6, "aperture +1/3 stop: 5.6 -> 6.3", s.f_number)
+for _ in range(5):
+    bpy.ops.lfsim.aperture_step(step=1)
+t(abs(s.f_number - 11) < 1e-6, "five more thirds -> f/11", s.f_number)
+t(abs(expo.aperture(sc)[0] - 11.314) < 0.01, "f/11 counts as 11.31", expo.aperture(sc)[0])
+for _ in range(10):
+    bpy.ops.lfsim.aperture_step(step=-1)
+t(abs(s.f_number - 5.6) < 1e-6, "never wider than the lens maximum", s.f_number)
+sc.lfsim_exp.use_custom_shutter = False
+sc.lfsim_exp.shutter = "%g" % (1 / 60)
+t(abs(expo.shutter_seconds(sc.lfsim_exp) - 1 / 64) < 1e-9 and units.shutter_str(expo.shutter_seconds(sc.lfsim_exp)) == "1/60",
+  "1/60 counts as 1/64, shows 1/60")
+t(len(sc.lfsim_exp.bl_rna.properties["shutter"].enum_items) == 49, "shutter menu in third stops")
+api.add_person(name="模特 C", position={"x": 5, "y": 5})
+bpy.ops.lfsim.add_meter()
+t(ov.exposure_warning(sc) is not None and "测光" in ov.exposure_warning(sc), "unmetered warning", ov.exposure_warning(sc))

@@ -77,7 +77,10 @@ def nominal_shutter_str(t):
 
 
 def fstop_str(n):
-    return "f/%.1f" % n if n < 10 else "f/%.0f" % n
+    """As marked on the lens: true 11.31 shows as f/11; a value off the scale shows as it is."""
+    m = marked_aperture(n, 0.02)
+    v = m if m is not None else n
+    return "f/%g" % v if m is not None else ("f/%.1f" % v if v < 10 else "f/%.0f" % v)
 
 
 # ---------------------------------------------------------------------------
@@ -309,4 +312,35 @@ def true_shutter(marked):
     if marked <= 0:
         return marked
     return 2.0 ** (round(3.0 * math.log2(marked)) / 3.0)
-APERTURES = [4.5, 5.6, 8, 11, 16, 22, 32, 45, 64]
+# marked f-numbers in third stops, as on lenses and light meters; true value = 2^(k/6)
+APERTURES = [1.0, 1.1, 1.2, 1.4, 1.6, 1.8, 2, 2.2, 2.5, 2.8, 3.2, 3.5, 4, 4.5, 5, 5.6, 6.3, 7.1, 8, 9, 10,
+             11, 13, 14, 16, 18, 20, 22, 25, 29, 32, 36, 40, 45, 51, 57, 64, 72, 80, 90, 101, 114, 128,
+             144, 161, 180, 203, 228, 256]
+
+
+def _true_marked_aperture(m):
+    import math
+    return 2.0 ** (round(6.0 * math.log2(m)) / 6.0)
+
+
+def true_aperture(n):
+    """The f-number a marked one stands for (f/11 is 11.3, f/22 is 22.6); any other value is kept."""
+    for m in APERTURES:
+        if abs(n - m) <= 0.006 * m:
+            return _true_marked_aperture(m)
+    return n
+
+
+def marked_aperture(n, tolerance=0.17):
+    """The marked third-stop f-number whose true value is n (within tolerance stops), else None."""
+    import math
+    if n <= 0:
+        return None
+    best = min(APERTURES, key=lambda m: abs(math.log2(_true_marked_aperture(m) / n)))
+    return best if 2.0 * abs(math.log2(_true_marked_aperture(best) / n)) <= tolerance else None
+
+
+def snap_aperture(n):
+    """Nearest marked third stop, for setting the lens."""
+    m = marked_aperture(n, 1.0)
+    return float(m) if m is not None else n

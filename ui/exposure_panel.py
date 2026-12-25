@@ -43,8 +43,10 @@ class LFSIM_PT_exposure(bpy.types.Panel):
         from ..scene import camera as lfcam
         if cam_obj and cam_obj.type == 'CAMERA' and lfcam.is_lfsim(cam_obj.data):
             row = col.row(align=True)
+            row.operator("lfsim.aperture_step", text="", icon='TRIA_LEFT').step = -1
             row.prop(cam_obj.data.lfsim, "f_number", text="光圈 f/")
-            row.label(text="镜头最大 f/%.1f" % cam_obj.data.lfsim.max_aperture)
+            row.operator("lfsim.aperture_step", text="", icon='TRIA_RIGHT').step = 1
+            col.label(text="◀ ▶ 每次 1/3 档 · 镜头最大 f/%g" % cam_obj.data.lfsim.max_aperture)
         else:
             col.prop(s, "fallback_aperture")
         col = lay.column(align=True)
@@ -200,7 +202,30 @@ class LFSIM_PT_film(bpy.types.Panel):
         box.label(text="曲线为近似拟合，用于预览", icon='INFO')
 
 
+class LFSIM_OT_aperture_step(bpy.types.Operator):
+    """Open up or stop down by a third of a stop, on the marked scale"""
+    bl_idname = "lfsim.aperture_step"
+    bl_label = "光圈 1/3 档"
+    bl_options = {'REGISTER', 'UNDO'}
+
+    step: bpy.props.IntProperty(default=1)
+
+    def execute(self, context):
+        cam = context.scene.camera
+        if cam is None or cam.type != 'CAMERA' or not hasattr(cam.data, "lfsim"):
+            return {'CANCELLED'}
+        s = cam.data.lfsim
+        n = units.true_aperture(s.f_number)
+        k = round(6.0 * math.log2(n)) + self.step      # f-number scale: 1/3 stop = factor 2^(1/6)
+        new = units.snap_aperture(2.0 ** (k / 6.0))
+        if new < s.max_aperture - 1e-6:
+            new = s.max_aperture
+        s.f_number = min(new, 256.0)
+        return {'FINISHED'}
+
+
 classes = (
+    LFSIM_OT_aperture_step,
     LFSIM_PT_exposure,
     LFSIM_PT_exposure_advanced,
     LFSIM_PT_meter,
