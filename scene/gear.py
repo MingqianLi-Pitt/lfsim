@@ -224,8 +224,11 @@ def update_light(ld, scene):
             calibrate(ld)
     kind, out = current_output(ld, scene)
     if kind == "lxs":
+        # The render is lit for the whole shutter time and then darkened for reciprocity failure.
+        # A flash lasts ~1/1000 s and has no reciprocity failure, so give that loss back to it:
+        # changing the shutter, or a long exposure for the ambient light, leaves the flash as it is.
         t = expocalc.shutter_seconds(scene.lfsim_exp)
-        lux = out / t
+        lux = out / t * 2.0 ** expocalc.reciprocity(scene.lfsim_exp)
     else:
         lux = out
     calib = ls.calib if ls.calib > 0 else 1.0 / (4.0 * math.pi)

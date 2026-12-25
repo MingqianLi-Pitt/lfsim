@@ -101,3 +101,24 @@ t(len(sc.lfsim_exp.bl_rna.properties["shutter"].enum_items) == 49, "shutter menu
 api.add_person(name="模特 C", position={"x": 5, "y": 5})
 bpy.ops.lfsim.add_meter()
 t(ov.exposure_warning(sc) is not None and "测光" in ov.exposure_warning(sc), "unmetered warning", ov.exposure_warning(sc))
+
+# a flash is a flash: its part of the exposure ignores the shutter and reciprocity failure
+gear = importlib.import_module("bl_ext.user_default.lfsim.scene.gear")
+expocalc = importlib.import_module("bl_ext.user_default.lfsim.core.expocalc")
+F = api.add_light(preset="studio_500", modifier="octa_120", subject="模特 A", azimuth=30, distance=2.0)
+fl = bpy.data.objects[F["name"]]
+es = sc.lfsim_exp
+es.include_reciprocity = True
+es.film = "PORTRA400"
+vals = []
+for t_ in (1 / 125, 1 / 8, 4.0):
+    es.use_custom_shutter = True
+    es.custom_shutter = t_
+    gear.update_light(fl.data, sc)
+    # what reaches the film from the flash: render energy × shutter × reciprocity loss
+    vals.append(fl.data.energy * t_ * 2.0 ** -expocalc.reciprocity(es))
+t(max(vals) / min(vals) < 1.001, "flash on film is the same at 1/125, 1/8 and 4 s", [round(v, 4) for v in vals])
+n_fast = expo.recommended_aperture(sc, 0.0, 50.0)
+es.custom_shutter = 1 / 125
+n_slow = expo.recommended_aperture(sc, 0.0, 50.0)
+t(abs(n_fast - n_slow) < 1e-6, "flash-only suggestion ignores the shutter", n_fast, n_slow)

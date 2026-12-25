@@ -1,6 +1,6 @@
 # LFSim manual
 
-For LFSim 1.2.4 and Blender 5.3.
+For LFSim 1.2.5 and Blender 5.3.
 
 ## What this manual gets you
 
@@ -43,7 +43,7 @@ The whole manual uses one example: a full-length portrait of "Model A" at "Locat
 
 1. Open Blender, menu **Edit → Preferences**.
 2. Choose **Get Extensions** on the left, click the small arrow **⌄** at the top right, choose **Install from Disk…**.
-3. Pick `lfsim-1.2.4.zip` and click **Install from Disk**. Don't unzip it.
+3. Pick `lfsim-1.2.5.zip` and click **Install from Disk**. Don't unzip it.
 4. For the "sculpture" and "real human" people you also need MPFB: type `MPFB` in the search box at the top of the same page and click **Install**. Without it people are mannequins.
 5. Close Preferences, quit Blender and open it again.
 

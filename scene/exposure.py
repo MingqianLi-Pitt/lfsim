@@ -125,8 +125,8 @@ def recommended_aperture(scene, ambient_lux, flash_lux_s=0.0):
     s = settings(scene)
     t = shutter_seconds(s)
     _n, bf = aperture(scene)
-    h = ambient_lux * t + flash_lux_s
-    h *= 2.0 ** (-filter_loss_stops(s) - reciprocity(s) + s.exposure_comp + personal_bias(s))
+    h = ambient_lux * t * 2.0 ** (-reciprocity(s)) + flash_lux_s     # a flash has no reciprocity failure
+    h *= 2.0 ** (-filter_loss_stops(s) + s.exposure_comp + personal_bias(s))
     n_eff = math.sqrt(max(h, 1e-12) * s.iso / s.meter_c)
     return n_eff / math.sqrt(bf)
 

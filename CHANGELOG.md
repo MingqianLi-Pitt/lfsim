@@ -1,5 +1,10 @@
 # 更新记录 / Changelog
 
+## 1.2.5
+
+- 修正：倒易律补偿只算在环境光上。闪光只亮约 1/1000 秒，没有倒易律失效；以前长曝光时闪光部分在渲染和测光建议里都被多扣了。
+  Fix: reciprocity failure applies to the ambient light only; a flash (~1/1000 s) has none. Long exposures used to darken the flash part in renders and meter suggestions.
+
 ## 1.2.4
 
 - 光圈按 1/3 档：⑤ 里光圈两边有 ◀ ▶，每次 1/3 档，不超过镜头最大光圈；测光建议、点测也落到 1/3 档刻度上。
