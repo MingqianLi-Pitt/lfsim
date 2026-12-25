@@ -1,5 +1,10 @@
 # 更新记录 / Changelog
 
+## 1.2.2
+
+- 修正：「出一张预览」渲染完 Blender 崩溃（渲染结束时在渲染线程里改了场景）。现在回到主线程再还原设置。
+  Fix: Blender crashed after "Render a preview" (scene data was changed on the render thread); settings are now restored on the main thread.
+
 ## 1.2.1
 
 - AI 控制在 Windows 上遇到中文名字不再断开；加了 `--check` 测试能不能连上。

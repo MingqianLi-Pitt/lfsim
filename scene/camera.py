@@ -159,9 +159,18 @@ def _render_pre(scene, *_a):
 def _render_post(scene, *_a):
     global RENDERING
     RENDERING = False
-    cam = scene.camera
+    if bpy.app.background:
+        _push_after_render(scene.name)
+    else:   # on the render thread: change camera data on the main thread instead
+        bpy.app.timers.register(lambda n=scene.name: _push_after_render(n), first_interval=0.0)
+
+
+def _push_after_render(name):
+    scene = bpy.data.scenes.get(name)
+    cam = scene.camera if scene is not None else None
     if cam is not None and cam.type == 'CAMERA' and is_lfsim(cam.data):
         push_params(cam.data)
+    return None
 
 
 def set_render_resolution(scene, s):

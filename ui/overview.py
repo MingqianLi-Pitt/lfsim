@@ -184,7 +184,18 @@ def _restore_after_render(scene, *_a):
 
 @bpy.app.handlers.persistent
 def _restore_handler(scene, *_a):
-    _restore_after_render(scene)
+    # Called on the render thread: changing scene data here crashes Blender. Do it on the main thread.
+    name = scene.name
+
+    def later():
+        sc = bpy.data.scenes.get(name)
+        if sc is not None:
+            _restore_after_render(sc)
+        return None
+    if bpy.app.background:
+        _restore_after_render(scene)
+    else:
+        bpy.app.timers.register(later, first_interval=0.0)
 
 
 class LFSIM_OT_preview_render(bpy.types.Operator):
