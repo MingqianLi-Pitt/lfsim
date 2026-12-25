@@ -470,10 +470,18 @@ Describe the picture you want to an AI app that supports MCP (Claude Desktop, Cu
 
 **First time only**
 
+Use an AI app installed on your computer (such as Claude Desktop); a web page cannot reach the Blender on your computer.
+
 1. Save your file. The AI changes the open scene directly.
 2. LFSim sidebar → overview → "AI control" → tick "Allow AI control".
-3. Click "Copy MCP config" and paste it into the AI app's MCP settings (Claude Desktop: Settings → Developer → Edit config).
-4. Restart the AI app.
+3. Click "Copy MCP config". It copies a short piece of text with the path of Blender's own Python and of `mcp/lfsim_mcp.py` in the add-on; no need to change it.
+4. Paste it into the AI app's MCP settings. Claude Desktop: Settings → Developer → Edit Config opens `claude_desktop_config.json` (Windows: `%APPDATA%\Claude\`, Mac: `~/Library/Application Support/Claude/`).
+   - If the file is empty or just `{}`: replace it with the whole text.
+   - If it already has `"mcpServers"`: add only the `"lfsim": {…}` entry, with a comma after the entry before it.
+5. Quit the AI app completely and open it again (on Windows, right-click its tray icon → Quit; closing the window is not enough).
+6. In a new chat, ask "What's in the LFSim scene now?". If it answers, you're connected.
+
+To test it yourself: with Blender open and "Allow AI control" ticked, run the two paths from the config in a terminal with `--check` after them; "OK" means it works.
 
 **Every time after that**
 
@@ -484,7 +492,7 @@ Describe the picture you want to an AI app that supports MCP (Claude Desktop, Cu
 
 **What it can do**: new project, find a place, download the real site, set date, time and weather; add people; move and turn anything (people, camera, lights, reflectors, meter points), including relative positions such as "2 m in front of her, to her left"; set lens, format, movements, focus, focus plane on the ground; add lights and change any light setting, add reflectors and silks; meter and apply the suggested exposure; render four looks (film, photo, false colour, ground glass); save shots and export plans.
 
-**Safety**: off by default. It only accepts connections from this computer, with a password that changes every time you switch it on; untick to disconnect. The AI cannot reach anything outside Blender.
+**Safety**: off by default. It only accepts connections from this computer, with a password that changes every time you switch it on; untick to disconnect. The AI can only use the operations LFSim gives it (saving the file and exporting plans included), nothing else on your computer.
 
 **Problems**: if the AI says it can't connect, check that "Allow AI control" is still ticked and Blender is open. Renders are slow; ask it to start small (long side 600–1000).
 

@@ -38,7 +38,7 @@ def _bridge_conf():
             return json.load(fh)
     except FileNotFoundError:
         raise BridgeError("Blender 里还没打开 LFSim 的「允许 AI 控制」。请让用户：打开 Blender → 侧边栏 LFSim → "
-                          "概览下面的「AI 控制」→ 勾上「允许 AI 控制」。")
+                          "总览下面的「AI 控制」→ 勾上「允许 AI 控制」。")
 
 
 def send(command, args=None, timeout=600):
@@ -212,8 +212,8 @@ def _reply(id_, result=None, error=None):
         msg["error"] = error
     else:
         msg["result"] = result
-    sys.stdout.write(json.dumps(msg, ensure_ascii=False) + "\n")
-    sys.stdout.flush()
+    _OUT.write((json.dumps(msg, ensure_ascii=False) + "\n").encode("utf-8"))
+    _OUT.flush()
 
 
 def handle(msg):
@@ -246,12 +246,22 @@ def handle(msg):
         _reply(id_, error={"code": -32601, "message": "method not found: %s" % method})
 
 
+# raw bytes, always UTF-8: on Windows the text streams use the local code page and break on Chinese names
+_OUT = sys.stdout.buffer
+
+
 def main():
     if len(sys.argv) > 1 and sys.argv[1] == "--check":
-        print(json.dumps(send("ping"), ensure_ascii=False))
+        try:
+            r = send("ping")
+            msg = "OK: 连上了 Blender %s 里的 LFSim" % r.get("blender", "")
+        except BridgeError as ex:
+            msg = "连不上：%s" % ex
+        _OUT.write((msg + "\n").encode("utf-8"))
+        _OUT.flush()
         return
-    for line in sys.stdin:
-        line = line.strip()
+    for raw in sys.stdin.buffer:
+        line = raw.decode("utf-8", "replace").strip()
         if not line:
             continue
         try:
