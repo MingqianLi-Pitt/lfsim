@@ -1,5 +1,11 @@
 # 更新记录 / Changelog
 
+## 1.2.1
+
+- AI 控制在 Windows 上遇到中文名字不再断开；加了 `--check` 测试能不能连上。
+  AI control no longer drops on Windows with Chinese names; `--check` tests the connection.
+- 说明书 7.6 写清楚了怎么连接（配置文件位置、彻底退出再开）。Manual 7.6 explains how to connect.
+
 ## 1.2.0
 
 **AI 控制 / AI control (MCP)**
