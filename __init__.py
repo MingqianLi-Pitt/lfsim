@@ -9,6 +9,8 @@ Layers (each imports only from the layers above it in this list):
   export/  shooting plan, shot sheets, contact sheets, time sweep
   ui/      sidebar panels (one module per numbered panel), overview,
            new-project wizard, newcomer help
+  agent/   commands for an AI or a script (api) and the local bridge the
+           LFSim MCP server talks to (off until the user switches it on)
 
 Root modules used by every layer: i18n (Chinese UI, English translation)
 and paths (where the add-on's files are).
@@ -56,13 +58,15 @@ from .ui import (
     shots_panel,
     project_panel,
 )
+from .agent import bridge
 i18n.unpatch_props()
 
 SCENE = (perf, demo, config, gravity, farenv, realism, humans, camera, exposure, sky, gear, shaping, meter, film, groundglass,
          site, scenekit, project, library, recipes, shots, forecast)
 EXPORT = (sweep, plan, shotsheet, compare)
 UI = (overview, onboard, wizard, site_panel, sky_panel, camera_panel, lights_panel, exposure_panel, shots_panel, project_panel)
-MODULES = SCENE + EXPORT + UI
+AGENT = (bridge,)
+MODULES = SCENE + EXPORT + UI + AGENT
 
 
 @bpy.app.handlers.persistent

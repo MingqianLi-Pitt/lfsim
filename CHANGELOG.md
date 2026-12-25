@@ -1,5 +1,13 @@
 # 更新记录 / Changelog
 
+## 1.2.0
+
+**AI 控制 / AI control (MCP)**
+- 新的「AI 控制」小节：勾上后，支持 MCP 的 AI 应用可以在你的 Blender 里新建项目、找地点、下载场地、放人、摆相机和灯、测光、出图并看图、存镜头、导出方案。
+  New "AI control" section: once ticked, an MCP-capable AI app can create projects, find places, download sites, place people, the camera and lights, meter, render and see the renders, save shots and export plans in your Blender.
+- 位置可以用坐标，也可以相对某人或相机说（距离、角度、离地高度）。Positions by coordinates or relative to a person or the camera.
+- 默认关；只听本机，要每次重新生成的口令。Off by default; local connections only, with a token that changes each time.
+
 ## 1.1.1
 
 **通用、可改的器材 / Generic, editable gear**

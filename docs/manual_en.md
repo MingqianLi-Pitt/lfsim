@@ -464,6 +464,30 @@ Overview → **Render settings** (folded by default):
 
 These only change how the pictures look, not the meter readings.
 
+### 7.6 Let an AI set up the scene and render
+
+Describe the picture you want to an AI app that supports MCP (Claude Desktop, Cursor and others). It places people, the camera and lights in your Blender, meters, renders, looks at the result and keeps adjusting.
+
+**First time only**
+
+1. Save your file. The AI changes the open scene directly.
+2. LFSim sidebar → overview → "AI control" → tick "Allow AI control".
+3. Click "Copy MCP config" and paste it into the AI app's MCP settings (Claude Desktop: Settings → Developer → Edit config).
+4. Restart the AI app.
+
+**Every time after that**
+
+1. Open Blender and your file, and tick "Allow AI control".
+2. Tell the AI what you want, for example: "Palace of Fine Arts, late afternoon, Model A in front of the colonnade, 210 mm portrait orientation, side-back light; show me three film previews from different angles."
+3. The AI looks at every render and then changes positions, lights or exposure. You can watch in Blender, change things yourself, or tell it to stop.
+4. When you like it, ask it to save the shot and export the shooting plan.
+
+**What it can do**: new project, find a place, download the real site, set date, time and weather; add people; move and turn anything (people, camera, lights, reflectors, meter points), including relative positions such as "2 m in front of her, to her left"; set lens, format, movements, focus, focus plane on the ground; add lights and change any light setting, add reflectors and silks; meter and apply the suggested exposure; render four looks (film, photo, false colour, ground glass); save shots and export plans.
+
+**Safety**: off by default. It only accepts connections from this computer, with a password that changes every time you switch it on; untick to disconnect. The AI cannot reach anything outside Blender.
+
+**Problems**: if the AI says it can't connect, check that "Allow AI control" is still ticked and Blender is open. Renders are slow; ask it to start small (long side 600–1000).
+
 ## 8 My settings and my gear
 
 ### 8.1 My defaults
@@ -538,6 +562,7 @@ When your lights or lenses aren't in the database, add them:
 |---|---|---|
 | LFSim Overview | Restore view, new, demo, manual, beginner setup; status; next step; display; render a preview; views; keep on the ground; check everything | 2, 4.8, 4.12 |
 | Overview → Render settings | Quality, realistic materials, haze, wet ground, far environment bake | 7.5 |
+| Overview → AI control | Allow AI control, Copy MCP config | 7.6 |
 | ① Location and people | Find a place, import the site, people and their look, another location; scouting notes; Advanced: building height, winter, import from file, cursor coordinates | 4.3, 4.4, 5.1 |
 | ② Time and weather | Date, time, weather, sunrise and sunset, forecast; Advanced: time zone, calibration factor | 4.7, 5.1 |
 | ③ Camera | Format, lens (all lens values editable), focus, aim, plane of focus on the ground, three-point focus, movements, ground glass options; Advanced: my lenses, render long side | 4.5, 4.6 |

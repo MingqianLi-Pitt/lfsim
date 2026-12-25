@@ -166,6 +166,15 @@ Edit → Preferences → Get Extensions → 右上角 ⌄ → Install from Disk 
 - **把当前设置存为默认**：以后新建项目自动填上。
 - **导出我的配置 / 导入配置**：存成一个 .json 文件，可以备份，或者拿到另一台电脑。导入时可以选合并或替换。
 
+## AI 控制 (MCP) / AI control
+
+在 LFSim 侧边栏「AI 控制」里勾上「允许 AI 控制」，点「复制 MCP 配置」贴到支持 MCP 的 AI 应用里，AI 就能在你的 Blender 里搭场景、测光、出图并看图。见说明书 7.6。
+Tick "Allow AI control" in the LFSim sidebar, click "Copy MCP config" and paste it into any MCP-capable AI app; the AI can then build the scene, meter, render and see the renders. See manual 7.6.
+
+- `mcp/lfsim_mcp.py`：独立的 MCP 服务，只用 Python 标准库。Standalone MCP server, standard library only.
+- `agent/bridge.py`：Blender 里的接收端，只听本机，要口令，默认关。The receiver in Blender: local only, token, off by default.
+- `agent/api.py`：所有命令，也可以在 Blender 的 Python 里直接用。Every command; also usable from Blender's Python.
+
 ## 代码结构 / Code layout
 
 分四层，每层只用它上面几层的东西，没有循环引用。

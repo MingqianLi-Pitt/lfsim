@@ -1,0 +1,77 @@
+"""AI control: the command API builds a shot, and a request goes MCP server -> bridge -> LFSim."""
+import json
+import os
+import subprocess
+import sys
+import threading
+import time
+import _env
+import bpy
+bpy.ops.wm.read_homefile(use_factory_startup=True)
+bpy.ops.extensions.package_install_files(filepath=_env.ZIP, repo="user_default", enable_on_install=True)
+import importlib
+api = importlib.import_module("bl_ext.user_default.lfsim.agent.api")
+bridge = importlib.import_module("bl_ext.user_default.lfsim.agent.bridge")
+paths = importlib.import_module("bl_ext.user_default.lfsim.paths")
+
+
+def t(ok, *a):
+    print("TEST", "ok  " if ok else "FAIL", *a)
+
+
+api.new_project(title="T", person="模特 A", height=1.6, format="4X5", lens="GEN_210", hour=16.0)
+st = api.status()
+t(st["people"] and st["people"][0]["name"].startswith("模特 A"), "project with a person", [p["name"] for p in st["people"]])
+p = st["people"][0]["name"]
+cam = api.set_camera(position={"relative_to": p, "distance": 4, "angle": 0, "height": 1.4}, aim_at=p, focus_on=p)
+t(abs(cam["height_above_ground"] - 1.4) < 0.05 and 3.0 < cam["focus_distance"] < 4.5, "camera 4 m in front, 1.4 m up",
+  cam["height_above_ground"], cam["focus_distance"])
+b = api.add_person(name="模特 B", position={"relative_to": p, "distance": 1.0, "angle": 90}, face_toward="camera")
+t(abs(b["z"]) < 0.05, "second person on the ground", b)
+L = api.add_light(preset="cob_300", modifier="softbox_60x90", subject=p, azimuth=45, distance=1.8)
+t(L["type"] == "continuous" and L["preset"] == "cob_300", "light added", L["name"])
+L2 = api.set_light(L["name"], watts=150, cct=4500)
+t(abs(L2["watts"] - 150) < 1e-6 and abs(L2["cct"] - 4500) < 1, "light edited", L2["watts"], L2["cct"])
+api.move(L["name"], {"relative_to": p, "distance": 2.0, "angle": -45, "angle_from": "camera", "height": 2.0})
+t(abs(api.light_info(L["name"])["height_above_ground"] - 2.0) < 0.1, "light moved to camera-left, 2 m up")
+for bad, args in (("move", {"name": "nobody", "position": {"x": 0, "y": 0}}), ("add_light", {"preset": "nope"})):
+    try:
+        api.call(bad, args)
+        t(False, "bad request should fail", bad)
+    except api.Error as ex:
+        t(True, "plain error:", ex)
+pr = api.list_presets("lenses")
+t(len(pr["lenses"]) > 30, "presets listed", len(pr["lenses"]))
+
+# MCP server -> bridge -> api, with timers pumped by hand (no event loop here)
+port = bridge.start()
+mcp = os.path.join(paths.ROOT, "mcp", "lfsim_mcp.py")
+msgs = [{"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-06-18"}},
+        {"jsonrpc": "2.0", "method": "notifications/initialized"},
+        {"jsonrpc": "2.0", "id": 2, "method": "tools/list"},
+        {"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "turn", "arguments": {"name": "模特 B", "bearing": 90}}},
+        {"jsonrpc": "2.0", "id": 4, "method": "tools/call", "params": {"name": "status", "arguments": {}}}]
+out = {}
+
+
+def client():
+    r = subprocess.run([sys.executable if "python" in os.path.basename(sys.executable) else "python3", mcp],
+                       input="\n".join(json.dumps(m, ensure_ascii=False) for m in msgs) + "\n",
+                       capture_output=True, text=True, timeout=60)
+    out["stdout"], out["stderr"] = r.stdout, r.stderr
+
+
+th = threading.Thread(target=client)
+th.start()
+t0 = time.time()
+while th.is_alive() and time.time() - t0 < 60:
+    bridge._pump()
+    time.sleep(0.02)
+replies = {r["id"]: r for r in map(json.loads, out.get("stdout", "").splitlines())}
+t(replies.get(1, {}).get("result", {}).get("serverInfo", {}).get("name") == "lfsim", "MCP initialize", out.get("stderr", "")[-300:])
+t(len(replies.get(2, {}).get("result", {}).get("tools", [])) > 20, "MCP tools listed")
+r3 = replies.get(3, {}).get("result", {})
+t(not r3.get("isError") and '"facing_bearing": 90' in r3["content"][0]["text"], "MCP call reached Blender", r3)
+t("模特 A" in replies.get(4, {}).get("result", {}).get("content", [{}])[0].get("text", ""), "status through MCP")
+bridge.stop()
+t(not os.path.exists(bridge.config_path()), "bridge off removes its token file")

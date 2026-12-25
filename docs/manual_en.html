@@ -445,6 +445,25 @@ code{background:#f3f3f3;padding:1px 4px;border-radius:3px}</style></head><body><
 <li><strong>Far environment</strong>: the parts far from the person are rendered once into an environment image, which makes metering and rendering faster. It is redone automatically when the time, weather or the person's position changes; you normally don't need to touch it.</li>
 </ul>
 <p>These only change how the pictures look, not the meter readings.</p>
+<h3>7.6 Let an AI set up the scene and render</h3>
+<p>Describe the picture you want to an AI app that supports MCP (Claude Desktop, Cursor and others). It places people, the camera and lights in your Blender, meters, renders, looks at the result and keeps adjusting.</p>
+<p><strong>First time only</strong></p>
+<ol>
+<li>Save your file. The AI changes the open scene directly.</li>
+<li>LFSim sidebar → overview → "AI control" → tick "Allow AI control".</li>
+<li>Click "Copy MCP config" and paste it into the AI app's MCP settings (Claude Desktop: Settings → Developer → Edit config).</li>
+<li>Restart the AI app.</li>
+</ol>
+<p><strong>Every time after that</strong></p>
+<ol>
+<li>Open Blender and your file, and tick "Allow AI control".</li>
+<li>Tell the AI what you want, for example: "Palace of Fine Arts, late afternoon, Model A in front of the colonnade, 210 mm portrait orientation, side-back light; show me three film previews from different angles."</li>
+<li>The AI looks at every render and then changes positions, lights or exposure. You can watch in Blender, change things yourself, or tell it to stop.</li>
+<li>When you like it, ask it to save the shot and export the shooting plan.</li>
+</ol>
+<p><strong>What it can do</strong>: new project, find a place, download the real site, set date, time and weather; add people; move and turn anything (people, camera, lights, reflectors, meter points), including relative positions such as "2 m in front of her, to her left"; set lens, format, movements, focus, focus plane on the ground; add lights and change any light setting, add reflectors and silks; meter and apply the suggested exposure; render four looks (film, photo, false colour, ground glass); save shots and export plans.</p>
+<p><strong>Safety</strong>: off by default. It only accepts connections from this computer, with a password that changes every time you switch it on; untick to disconnect. The AI cannot reach anything outside Blender.</p>
+<p><strong>Problems</strong>: if the AI says it can't connect, check that "Allow AI control" is still ticked and Blender is open. Renders are slow; ask it to start small (long side 600–1000).</p>
 <h2>8 My settings and my gear</h2>
 <h3>8.1 My defaults</h3>
 <p>The add-on's own defaults are neutral. Your usual format, lens, film, person height and time can become your defaults:</p>
@@ -641,6 +660,11 @@ code{background:#f3f3f3;padding:1px 4px;border-radius:3px}</style></head><body><
 <td>Overview → Render settings</td>
 <td>Quality, realistic materials, haze, wet ground, far environment bake</td>
 <td>7.5</td>
+</tr>
+<tr>
+<td>Overview → AI control</td>
+<td>Allow AI control, Copy MCP config</td>
+<td>7.6</td>
 </tr>
 <tr>
 <td>① Location and people</td>
