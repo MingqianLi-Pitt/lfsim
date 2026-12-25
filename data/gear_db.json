@@ -1,0 +1,1111 @@
+{
+ "_comment": "LFSim gear database: generic presets, all estimates. Choosing one only fills in the light's own values, which you can change in ④. Flash: gn_m = guide number in metres at ISO 100 with a standard reflector (what you actually get, not the zoomed marketing number); ws = energy. Continuous: lux_1m with a standard reflector, watts = power draw. emit_w/emit_h = size of the light-emitting surface for panels and tubes. Modifier loss_stops is relative to the standard reflector.",
+ "heads": {
+  "custom_flash": {
+   "name": "自定义闪光灯",
+   "kind": "flash",
+   "ws": 200,
+   "gn_m": 50.9,
+   "beam_deg": 55,
+   "cct": 5600,
+   "source_size_m": 0.08,
+   "power_min_stops": -7,
+   "flash_duration_s": 0.002,
+   "recycle_s": 1.5,
+   "mount": "bowens",
+   "estimate": true
+  },
+  "custom_continuous": {
+   "name": "自定义常亮灯",
+   "kind": "continuous",
+   "watts": 200,
+   "lux_per_w": 30,
+   "lux_1m": 6000,
+   "beam_deg": 55,
+   "cct": 5600,
+   "source_size_m": 0.12,
+   "power_min_stops": -6.6,
+   "mount": "bowens",
+   "estimate": true
+  },
+  "speedlight_gn38": {
+   "name": "机顶闪 (标称 GN60 级)",
+   "kind": "flash",
+   "ws": 76,
+   "gn_m": 38,
+   "beam_deg": 45,
+   "cct": 5600,
+   "source_size_m": 0.06,
+   "power_min_stops": -7,
+   "flash_duration_s": 0.001,
+   "recycle_s": 2.5,
+   "mount": "speedlight",
+   "estimate": true
+  },
+  "speedlight_small": {
+   "name": "小机顶闪 (标称 GN30 级)",
+   "kind": "flash",
+   "ws": 30,
+   "gn_m": 22,
+   "beam_deg": 50,
+   "cct": 5600,
+   "source_size_m": 0.05,
+   "power_min_stops": -6,
+   "flash_duration_s": 0.001,
+   "recycle_s": 3,
+   "mount": "speedlight",
+   "estimate": true
+  },
+  "speedlight_round": {
+   "name": "圆灯头机顶闪 76Ws",
+   "kind": "flash",
+   "ws": 76,
+   "gn_m": 30,
+   "beam_deg": 90,
+   "cct": 5600,
+   "source_size_m": 0.07,
+   "power_min_stops": -7,
+   "flash_duration_s": 0.001,
+   "recycle_s": 1.5,
+   "mount": "speedlight",
+   "estimate": true
+  },
+  "pocket_100": {
+   "name": "口袋闪光灯 100Ws",
+   "kind": "flash",
+   "ws": 100,
+   "gn_m": 36.0,
+   "beam_deg": 60,
+   "cct": 5600,
+   "source_size_m": 0.06,
+   "power_min_stops": -7,
+   "flash_duration_s": 0.001,
+   "recycle_s": 1.0,
+   "mount": "bowens",
+   "estimate": true
+  },
+  "pocket_200": {
+   "name": "口袋闪光灯 200Ws",
+   "kind": "flash",
+   "ws": 200,
+   "gn_m": 50.9,
+   "beam_deg": 60,
+   "cct": 5600,
+   "source_size_m": 0.06,
+   "power_min_stops": -8,
+   "flash_duration_s": 0.001,
+   "recycle_s": 1.8,
+   "mount": "bowens",
+   "estimate": true
+  },
+  "outdoor_300": {
+   "name": "外拍闪光灯 300Ws",
+   "kind": "flash",
+   "ws": 300,
+   "gn_m": 62.4,
+   "beam_deg": 55,
+   "cct": 5600,
+   "source_size_m": 0.09,
+   "power_min_stops": -8,
+   "flash_duration_s": 0.002,
+   "recycle_s": 1.5,
+   "mount": "bowens",
+   "estimate": true
+  },
+  "outdoor_400": {
+   "name": "外拍闪光灯 400Ws",
+   "kind": "flash",
+   "ws": 400,
+   "gn_m": 72.0,
+   "beam_deg": 55,
+   "cct": 5600,
+   "source_size_m": 0.09,
+   "power_min_stops": -9,
+   "flash_duration_s": 0.002,
+   "recycle_s": 1.5,
+   "mount": "bowens",
+   "estimate": true
+  },
+  "outdoor_600": {
+   "name": "外拍闪光灯 600Ws",
+   "kind": "flash",
+   "ws": 600,
+   "gn_m": 88.2,
+   "beam_deg": 55,
+   "cct": 5600,
+   "source_size_m": 0.1,
+   "power_min_stops": -9,
+   "flash_duration_s": 0.002,
+   "recycle_s": 2.0,
+   "mount": "bowens",
+   "estimate": true
+  },
+  "outdoor_1200": {
+   "name": "外拍闪光灯 1200Ws",
+   "kind": "flash",
+   "ws": 1200,
+   "gn_m": 124.7,
+   "beam_deg": 55,
+   "cct": 5600,
+   "source_size_m": 0.12,
+   "power_min_stops": -9,
+   "flash_duration_s": 0.002,
+   "recycle_s": 3.0,
+   "mount": "bowens",
+   "estimate": true
+  },
+  "studio_250": {
+   "name": "影室闪光灯 250Ws",
+   "kind": "flash",
+   "ws": 250,
+   "gn_m": 56.9,
+   "beam_deg": 55,
+   "cct": 5600,
+   "source_size_m": 0.09,
+   "power_min_stops": -5,
+   "flash_duration_s": 0.002,
+   "recycle_s": 1.0,
+   "mount": "bowens",
+   "estimate": true
+  },
+  "studio_500": {
+   "name": "影室闪光灯 500Ws",
+   "kind": "flash",
+   "ws": 500,
+   "gn_m": 80.5,
+   "beam_deg": 55,
+   "cct": 5600,
+   "source_size_m": 0.1,
+   "power_min_stops": -5,
+   "flash_duration_s": 0.002,
+   "recycle_s": 1.2,
+   "mount": "bowens",
+   "estimate": true
+  },
+  "studio_1000": {
+   "name": "影室闪光灯 1000Ws",
+   "kind": "flash",
+   "ws": 1000,
+   "gn_m": 113.8,
+   "beam_deg": 55,
+   "cct": 5600,
+   "source_size_m": 0.11,
+   "power_min_stops": -6,
+   "flash_duration_s": 0.002,
+   "recycle_s": 1.8,
+   "mount": "bowens",
+   "estimate": true
+  },
+  "pack_2400": {
+   "name": "电箱闪光灯 2400Ws",
+   "kind": "flash",
+   "ws": 2400,
+   "gn_m": 176.4,
+   "beam_deg": 55,
+   "cct": 5600,
+   "source_size_m": 0.12,
+   "power_min_stops": -7,
+   "flash_duration_s": 0.002,
+   "recycle_s": 2.5,
+   "mount": "bowens",
+   "estimate": true
+  },
+  "cob_60": {
+   "name": "COB 常亮灯 60W",
+   "kind": "continuous",
+   "watts": 60,
+   "lux_per_w": 30,
+   "lux_1m": 1800,
+   "beam_deg": 55,
+   "cct": 5600,
+   "source_size_m": 0.12,
+   "power_min_stops": -6.6,
+   "mount": "bowens",
+   "estimate": true,
+   "cct_min": 2700,
+   "cct_max": 6500
+  },
+  "cob_100": {
+   "name": "COB 常亮灯 100W",
+   "kind": "continuous",
+   "watts": 100,
+   "lux_per_w": 30,
+   "lux_1m": 3000,
+   "beam_deg": 55,
+   "cct": 5600,
+   "source_size_m": 0.12,
+   "power_min_stops": -6.6,
+   "mount": "bowens",
+   "estimate": true,
+   "cct_min": 2700,
+   "cct_max": 6500
+  },
+  "cob_200": {
+   "name": "COB 常亮灯 200W",
+   "kind": "continuous",
+   "watts": 200,
+   "lux_per_w": 30,
+   "lux_1m": 6000,
+   "beam_deg": 55,
+   "cct": 5600,
+   "source_size_m": 0.12,
+   "power_min_stops": -6.6,
+   "mount": "bowens",
+   "estimate": true,
+   "cct_min": 2700,
+   "cct_max": 6500
+  },
+  "cob_300": {
+   "name": "COB 常亮灯 300W",
+   "kind": "continuous",
+   "watts": 300,
+   "lux_per_w": 32,
+   "lux_1m": 9600,
+   "beam_deg": 55,
+   "cct": 5600,
+   "source_size_m": 0.12,
+   "power_min_stops": -6.6,
+   "mount": "bowens",
+   "estimate": true
+  },
+  "cob_600": {
+   "name": "COB 常亮灯 600W",
+   "kind": "continuous",
+   "watts": 600,
+   "lux_per_w": 32,
+   "lux_1m": 19200,
+   "beam_deg": 55,
+   "cct": 5600,
+   "source_size_m": 0.15,
+   "power_min_stops": -6.6,
+   "mount": "bowens",
+   "estimate": true
+  },
+  "cob_1200": {
+   "name": "COB 常亮灯 1200W",
+   "kind": "continuous",
+   "watts": 1200,
+   "lux_per_w": 30,
+   "lux_1m": 36000,
+   "beam_deg": 55,
+   "cct": 5600,
+   "source_size_m": 0.2,
+   "power_min_stops": -6.6,
+   "mount": "bowens",
+   "estimate": true
+  },
+  "panel_1x1": {
+   "name": "LED 平板灯 30×30",
+   "kind": "continuous",
+   "watts": 100,
+   "lux_per_w": 18,
+   "lux_1m": 1800,
+   "beam_deg": 50,
+   "cct": 5600,
+   "source_size_m": 0.3,
+   "power_min_stops": -6.6,
+   "mount": "yoke",
+   "estimate": true,
+   "cct_min": 3200,
+   "cct_max": 5600,
+   "emit_w": 0.3,
+   "emit_h": 0.3
+  },
+  "panel_2x1": {
+   "name": "LED 平板灯 60×30",
+   "kind": "continuous",
+   "watts": 200,
+   "lux_per_w": 18,
+   "lux_1m": 3600,
+   "beam_deg": 50,
+   "cct": 5600,
+   "source_size_m": 0.6,
+   "power_min_stops": -6.6,
+   "mount": "yoke",
+   "estimate": true,
+   "cct_min": 3200,
+   "cct_max": 5600,
+   "emit_w": 0.6,
+   "emit_h": 0.3
+  },
+  "panel_small": {
+   "name": "小 LED 平板 (机顶)",
+   "kind": "continuous",
+   "watts": 12,
+   "lux_per_w": 15,
+   "lux_1m": 180,
+   "beam_deg": 60,
+   "cct": 5600,
+   "source_size_m": 0.15,
+   "power_min_stops": -5,
+   "mount": "cold shoe",
+   "estimate": true,
+   "cct_min": 3200,
+   "cct_max": 5600,
+   "emit_w": 0.15,
+   "emit_h": 0.1
+  },
+  "flex_2x2": {
+   "name": "柔性布灯 60×60",
+   "kind": "continuous",
+   "watts": 200,
+   "lux_per_w": 12,
+   "lux_1m": 2400,
+   "beam_deg": 110,
+   "cct": 5600,
+   "source_size_m": 0.6,
+   "power_min_stops": -6.6,
+   "mount": "yoke",
+   "estimate": true,
+   "cct_min": 3000,
+   "cct_max": 6500,
+   "emit_w": 0.6,
+   "emit_h": 0.6
+  },
+  "tube_2ft": {
+   "name": "光管 / 光棒 60 cm",
+   "kind": "continuous",
+   "watts": 25,
+   "lux_per_w": 12,
+   "lux_1m": 300,
+   "beam_deg": 180,
+   "cct": 5600,
+   "source_size_m": 0.6,
+   "power_min_stops": -6,
+   "mount": "clip",
+   "estimate": true,
+   "cct_min": 2700,
+   "cct_max": 7500,
+   "emit_w": 0.6,
+   "emit_h": 0.03
+  },
+  "tube_4ft": {
+   "name": "光管 / 光棒 120 cm",
+   "kind": "continuous",
+   "watts": 50,
+   "lux_per_w": 12,
+   "lux_1m": 600,
+   "beam_deg": 180,
+   "cct": 5600,
+   "source_size_m": 1.2,
+   "power_min_stops": -6,
+   "mount": "clip",
+   "estimate": true,
+   "cct_min": 2700,
+   "cct_max": 7500,
+   "emit_w": 1.2,
+   "emit_h": 0.035
+  },
+  "fresnel_650": {
+   "name": "钨丝聚光灯 650W",
+   "kind": "continuous",
+   "watts": 650,
+   "lux_per_w": 4,
+   "lux_1m": 2600,
+   "beam_deg": 40,
+   "cct": 3200,
+   "source_size_m": 0.15,
+   "power_min_stops": -3,
+   "mount": "spigot",
+   "estimate": true
+  },
+  "fresnel_1k": {
+   "name": "钨丝聚光灯 1000W",
+   "kind": "continuous",
+   "watts": 1000,
+   "lux_per_w": 4,
+   "lux_1m": 4000,
+   "beam_deg": 40,
+   "cct": 3200,
+   "source_size_m": 0.18,
+   "power_min_stops": -3,
+   "mount": "spigot",
+   "estimate": true
+  },
+  "fresnel_2k": {
+   "name": "钨丝聚光灯 2000W",
+   "kind": "continuous",
+   "watts": 2000,
+   "lux_per_w": 4,
+   "lux_1m": 8000,
+   "beam_deg": 40,
+   "cct": 3200,
+   "source_size_m": 0.25,
+   "power_min_stops": -3,
+   "mount": "spigot",
+   "estimate": true
+  },
+  "hmi_1200": {
+   "name": "镝灯 1200W",
+   "kind": "continuous",
+   "watts": 1200,
+   "lux_per_w": 25,
+   "lux_1m": 30000,
+   "beam_deg": 40,
+   "cct": 5600,
+   "source_size_m": 0.25,
+   "power_min_stops": -1.5,
+   "mount": "spigot",
+   "estimate": true
+  },
+  "practical_60": {
+   "name": "家用灯泡 60W 白炽",
+   "kind": "continuous",
+   "watts": 60,
+   "lux_per_w": 1.5,
+   "lux_1m": 90,
+   "beam_deg": 300,
+   "cct": 2700,
+   "source_size_m": 0.06,
+   "power_min_stops": -4,
+   "mount": "lamp",
+   "estimate": true
+  }
+ },
+ "modifiers": {
+  "none": {
+   "name": "裸灯 / 自带灯头",
+   "kind": "spot",
+   "loss_stops": 0.0,
+   "proxy": "none"
+  },
+  "std_reflector": {
+   "name": "标准反光罩 55°",
+   "kind": "spot",
+   "beam_deg": 55,
+   "loss_stops": 0.0,
+   "proxy": "cone",
+   "size_m": 0.18,
+   "depth_m": 0.12
+  },
+  "wide_reflector": {
+   "name": "广角反光罩 90°",
+   "kind": "spot",
+   "beam_deg": 90,
+   "loss_stops": 0.5,
+   "proxy": "cone",
+   "size_m": 0.22,
+   "depth_m": 0.08
+  },
+  "tele_reflector": {
+   "name": "长焦反光罩 30°",
+   "kind": "spot",
+   "beam_deg": 30,
+   "loss_stops": -0.7,
+   "proxy": "cone",
+   "size_m": 0.25,
+   "depth_m": 0.25
+  },
+  "reflector_grid10": {
+   "name": "反光罩 + 10° 蜂巢",
+   "kind": "spot",
+   "beam_deg": 10,
+   "loss_stops": 1.2,
+   "proxy": "cone",
+   "size_m": 0.18,
+   "depth_m": 0.15
+  },
+  "reflector_grid20": {
+   "name": "反光罩 + 20° 蜂巢",
+   "kind": "spot",
+   "beam_deg": 20,
+   "loss_stops": 0.4,
+   "proxy": "cone",
+   "size_m": 0.18,
+   "depth_m": 0.14
+  },
+  "reflector_grid30": {
+   "name": "反光罩 + 30° 蜂巢",
+   "kind": "spot",
+   "beam_deg": 30,
+   "loss_stops": 0.3,
+   "proxy": "cone",
+   "size_m": 0.18,
+   "depth_m": 0.14
+  },
+  "reflector_grid40": {
+   "name": "反光罩 + 40° 蜂巢",
+   "kind": "spot",
+   "beam_deg": 40,
+   "loss_stops": 0.2,
+   "proxy": "cone",
+   "size_m": 0.18,
+   "depth_m": 0.14
+  },
+  "snoot": {
+   "name": "束光筒 约 12°",
+   "kind": "spot",
+   "beam_deg": 12,
+   "loss_stops": 0.8,
+   "proxy": "cone",
+   "size_m": 0.08,
+   "depth_m": 0.25
+  },
+  "fresnel_15": {
+   "name": "聚光镜头 (调到 15°)",
+   "kind": "spot",
+   "beam_deg": 15,
+   "loss_stops": -1.0,
+   "proxy": "cone",
+   "size_m": 0.15,
+   "depth_m": 0.2
+  },
+  "fresnel_45": {
+   "name": "聚光镜头 (调到 45°)",
+   "kind": "spot",
+   "beam_deg": 45,
+   "loss_stops": -0.3,
+   "proxy": "cone",
+   "size_m": 0.15,
+   "depth_m": 0.2
+  },
+  "projector": {
+   "name": "聚光筒 / 成像镜头 (硬光斑)",
+   "kind": "spot",
+   "beam_deg": 20,
+   "loss_stops": 1.0,
+   "proxy": "cone",
+   "size_m": 0.12,
+   "depth_m": 0.35
+  },
+  "barn_doors": {
+   "name": "挡光板 (四叶)",
+   "kind": "spot",
+   "beam_deg": 50,
+   "loss_stops": 0.1,
+   "proxy": "cone",
+   "size_m": 0.2,
+   "depth_m": 0.1
+  },
+  "bare_dome": {
+   "name": "裸灯 + 柔光罩 (全向)",
+   "kind": "spot",
+   "beam_deg": 300,
+   "loss_stops": 0.8,
+   "proxy": "none",
+   "size_m": 0.18,
+   "depth_m": 0.12
+  },
+  "softbox_30x30": {
+   "name": "小柔光箱 30×30 (机顶闪)",
+   "kind": "area",
+   "shape": "SQUARE",
+   "size_x": 0.3,
+   "size_y": 0.3,
+   "spread_deg": 140,
+   "loss_stops": 1.5,
+   "proxy": "box",
+   "depth_m": 0.25
+  },
+  "softbox_40x40": {
+   "name": "柔光箱 40×40",
+   "kind": "area",
+   "shape": "SQUARE",
+   "size_x": 0.4,
+   "size_y": 0.4,
+   "spread_deg": 140,
+   "loss_stops": 1.6,
+   "proxy": "box",
+   "depth_m": 0.3
+  },
+  "softbox_60x60": {
+   "name": "柔光箱 60×60",
+   "kind": "area",
+   "shape": "SQUARE",
+   "size_x": 0.6,
+   "size_y": 0.6,
+   "spread_deg": 140,
+   "loss_stops": 1.8,
+   "proxy": "box",
+   "depth_m": 0.4
+  },
+  "softbox_60x90": {
+   "name": "柔光箱 60×90",
+   "kind": "area",
+   "shape": "RECTANGLE",
+   "size_x": 0.6,
+   "size_y": 0.9,
+   "spread_deg": 140,
+   "loss_stops": 2.0,
+   "proxy": "box",
+   "depth_m": 0.45
+  },
+  "softbox_90x120": {
+   "name": "柔光箱 90×120",
+   "kind": "area",
+   "shape": "RECTANGLE",
+   "size_x": 0.9,
+   "size_y": 1.2,
+   "spread_deg": 140,
+   "loss_stops": 2.2,
+   "proxy": "box",
+   "depth_m": 0.5
+  },
+  "softbox_120x180": {
+   "name": "大柔光箱 120×180",
+   "kind": "area",
+   "shape": "RECTANGLE",
+   "size_x": 1.2,
+   "size_y": 1.8,
+   "spread_deg": 140,
+   "loss_stops": 2.5,
+   "proxy": "box",
+   "depth_m": 0.6
+  },
+  "strip_30x90": {
+   "name": "长条柔光箱 30×90",
+   "kind": "area",
+   "shape": "RECTANGLE",
+   "size_x": 0.3,
+   "size_y": 0.9,
+   "spread_deg": 140,
+   "loss_stops": 1.9,
+   "proxy": "box",
+   "depth_m": 0.3
+  },
+  "strip_30x120": {
+   "name": "长条柔光箱 30×120",
+   "kind": "area",
+   "shape": "RECTANGLE",
+   "size_x": 0.3,
+   "size_y": 1.2,
+   "spread_deg": 140,
+   "loss_stops": 2.0,
+   "proxy": "box",
+   "depth_m": 0.35
+  },
+  "strip_30x140_grid": {
+   "name": "长条 30×140 + 网格",
+   "kind": "area",
+   "shape": "RECTANGLE",
+   "size_x": 0.3,
+   "size_y": 1.4,
+   "spread_deg": 50,
+   "loss_stops": 2.6,
+   "proxy": "box",
+   "depth_m": 0.35
+  },
+  "octa_65": {
+   "name": "八角柔光箱 Ø65",
+   "kind": "area",
+   "shape": "DISK",
+   "size_x": 0.65,
+   "size_y": 0.65,
+   "spread_deg": 140,
+   "loss_stops": 1.8,
+   "proxy": "box",
+   "depth_m": 0.4
+  },
+  "octa_90": {
+   "name": "八角柔光箱 Ø90",
+   "kind": "area",
+   "shape": "DISK",
+   "size_x": 0.9,
+   "size_y": 0.9,
+   "spread_deg": 140,
+   "loss_stops": 2.0,
+   "proxy": "box",
+   "depth_m": 0.5
+  },
+  "octa_120": {
+   "name": "八角柔光箱 Ø120",
+   "kind": "area",
+   "shape": "DISK",
+   "size_x": 1.2,
+   "size_y": 1.2,
+   "spread_deg": 140,
+   "loss_stops": 2.3,
+   "proxy": "box",
+   "depth_m": 0.6
+  },
+  "octa_150": {
+   "name": "八角柔光箱 Ø150",
+   "kind": "area",
+   "shape": "DISK",
+   "size_x": 1.5,
+   "size_y": 1.5,
+   "spread_deg": 140,
+   "loss_stops": 2.5,
+   "proxy": "box",
+   "depth_m": 0.7
+  },
+  "octa_180": {
+   "name": "八角柔光箱 Ø180",
+   "kind": "area",
+   "shape": "DISK",
+   "size_x": 1.8,
+   "size_y": 1.8,
+   "spread_deg": 140,
+   "loss_stops": 2.7,
+   "proxy": "box",
+   "depth_m": 0.8
+  },
+  "octa_90_grid40": {
+   "name": "八角 Ø90 + 40° 网格",
+   "kind": "area",
+   "shape": "DISK",
+   "size_x": 0.9,
+   "size_y": 0.9,
+   "spread_deg": 40,
+   "loss_stops": 2.5,
+   "proxy": "box",
+   "depth_m": 0.5
+  },
+  "para_90": {
+   "name": "深口抛物线罩 Ø90",
+   "kind": "area",
+   "shape": "DISK",
+   "size_x": 0.9,
+   "size_y": 0.9,
+   "spread_deg": 70,
+   "loss_stops": 1.2,
+   "proxy": "dish",
+   "depth_m": 0.6
+  },
+  "para_120": {
+   "name": "深口抛物线罩 Ø120",
+   "kind": "area",
+   "shape": "DISK",
+   "size_x": 1.2,
+   "size_y": 1.2,
+   "spread_deg": 70,
+   "loss_stops": 1.4,
+   "proxy": "dish",
+   "depth_m": 0.8
+  },
+  "para_150": {
+   "name": "深口抛物线罩 Ø150",
+   "kind": "area",
+   "shape": "DISK",
+   "size_x": 1.5,
+   "size_y": 1.5,
+   "spread_deg": 70,
+   "loss_stops": 1.6,
+   "proxy": "dish",
+   "depth_m": 1.0
+  },
+  "beauty_dish_42": {
+   "name": "雷达罩 Ø42",
+   "kind": "area",
+   "shape": "DISK",
+   "size_x": 0.42,
+   "size_y": 0.42,
+   "spread_deg": 90,
+   "loss_stops": 0.9,
+   "proxy": "dish",
+   "depth_m": 0.15
+  },
+  "beauty_dish_55": {
+   "name": "雷达罩 Ø55",
+   "kind": "area",
+   "shape": "DISK",
+   "size_x": 0.55,
+   "size_y": 0.55,
+   "spread_deg": 90,
+   "loss_stops": 1.0,
+   "proxy": "dish",
+   "depth_m": 0.18
+  },
+  "beauty_dish_70": {
+   "name": "雷达罩 Ø70",
+   "kind": "area",
+   "shape": "DISK",
+   "size_x": 0.7,
+   "size_y": 0.7,
+   "spread_deg": 90,
+   "loss_stops": 1.1,
+   "proxy": "dish",
+   "depth_m": 0.22
+  },
+  "beauty_dish_55_grid": {
+   "name": "雷达罩 Ø55 + 蜂巢",
+   "kind": "area",
+   "shape": "DISK",
+   "size_x": 0.55,
+   "size_y": 0.55,
+   "spread_deg": 40,
+   "loss_stops": 1.6,
+   "proxy": "dish",
+   "depth_m": 0.2
+  },
+  "beauty_dish_55_sock": {
+   "name": "雷达罩 Ø55 + 柔光布",
+   "kind": "area",
+   "shape": "DISK",
+   "size_x": 0.55,
+   "size_y": 0.55,
+   "spread_deg": 110,
+   "loss_stops": 1.6,
+   "proxy": "dish",
+   "depth_m": 0.18
+  },
+  "umbrella_shoot_85": {
+   "name": "透射伞 Ø85",
+   "kind": "area",
+   "shape": "DISK",
+   "size_x": 0.85,
+   "size_y": 0.85,
+   "spread_deg": 170,
+   "loss_stops": 1.6,
+   "proxy": "umbrella",
+   "depth_m": 0.3
+  },
+  "umbrella_shoot_100": {
+   "name": "透射伞 Ø100",
+   "kind": "area",
+   "shape": "DISK",
+   "size_x": 1.0,
+   "size_y": 1.0,
+   "spread_deg": 170,
+   "loss_stops": 1.7,
+   "proxy": "umbrella",
+   "depth_m": 0.35
+  },
+  "umbrella_shoot_150": {
+   "name": "透射伞 Ø150",
+   "kind": "area",
+   "shape": "DISK",
+   "size_x": 1.5,
+   "size_y": 1.5,
+   "spread_deg": 170,
+   "loss_stops": 2.0,
+   "proxy": "umbrella",
+   "depth_m": 0.5
+  },
+  "umbrella_reflect_100": {
+   "name": "反射伞 Ø100 (白/银)",
+   "kind": "area",
+   "shape": "DISK",
+   "size_x": 1.0,
+   "size_y": 1.0,
+   "spread_deg": 120,
+   "loss_stops": 1.5,
+   "proxy": "umbrella",
+   "depth_m": 0.4
+  },
+  "umbrella_reflect_150": {
+   "name": "反射伞 Ø150",
+   "kind": "area",
+   "shape": "DISK",
+   "size_x": 1.5,
+   "size_y": 1.5,
+   "spread_deg": 120,
+   "loss_stops": 1.7,
+   "proxy": "umbrella",
+   "depth_m": 0.55
+  },
+  "umbrella_para_180": {
+   "name": "抛物线伞 Ø180",
+   "kind": "area",
+   "shape": "DISK",
+   "size_x": 1.8,
+   "size_y": 1.8,
+   "spread_deg": 100,
+   "loss_stops": 1.8,
+   "proxy": "umbrella",
+   "depth_m": 0.8
+  },
+  "lantern_65": {
+   "name": "球形灯笼 Ø65 (全向)",
+   "kind": "area",
+   "shape": "DISK",
+   "size_x": 0.65,
+   "size_y": 0.65,
+   "spread_deg": 180,
+   "loss_stops": 1.5,
+   "proxy": "box",
+   "depth_m": 0.65
+  },
+  "lantern_85": {
+   "name": "球形灯笼 Ø85 (全向)",
+   "kind": "area",
+   "shape": "DISK",
+   "size_x": 0.85,
+   "size_y": 0.85,
+   "spread_deg": 180,
+   "loss_stops": 1.7,
+   "proxy": "box",
+   "depth_m": 0.85
+  },
+  "frame_diff_120": {
+   "name": "灯前柔光框 120×120 (离灯 1 m)",
+   "kind": "area",
+   "shape": "SQUARE",
+   "size_x": 1.2,
+   "size_y": 1.2,
+   "spread_deg": 160,
+   "loss_stops": 1.5,
+   "proxy": "box",
+   "depth_m": 1.0
+  }
+ },
+ "reflectors": {
+  "reflector_5in1_110": {
+   "name": "五合一反光板 Ø110",
+   "shape": "DISK",
+   "size_x": 1.1,
+   "size_y": 1.1
+  },
+  "reflector_80x120": {
+   "name": "反光板 80×120",
+   "shape": "RECTANGLE",
+   "size_x": 0.8,
+   "size_y": 1.2
+  },
+  "reflector_60": {
+   "name": "小反光板 Ø60",
+   "shape": "DISK",
+   "size_x": 0.6,
+   "size_y": 0.6
+  },
+  "reflector_5in1_80": {
+   "name": "五合一反光板 Ø80",
+   "shape": "DISK",
+   "size_x": 0.8,
+   "size_y": 0.8
+  },
+  "reflector_150x200": {
+   "name": "大反光板 150×200",
+   "shape": "RECTANGLE",
+   "size_x": 1.5,
+   "size_y": 2.0
+  },
+  "foam_board_100x70": {
+   "name": "泡沫板 100×70",
+   "shape": "RECTANGLE",
+   "size_x": 1.0,
+   "size_y": 0.7
+  },
+  "mirror_30": {
+   "name": "小镜子 30×30",
+   "shape": "SQUARE",
+   "size_x": 0.3,
+   "size_y": 0.3
+  },
+  "mirror_60x120": {
+   "name": "镜子 60×120",
+   "shape": "RECTANGLE",
+   "size_x": 0.6,
+   "size_y": 1.2
+  }
+ },
+ "reflector_faces": {
+  "WHITE": {
+   "name": "白面",
+   "albedo": 0.85,
+   "metallic": 0.0,
+   "roughness": 1.0,
+   "color": [
+    1,
+    1,
+    1
+   ]
+  },
+  "SILVER": {
+   "name": "银面",
+   "albedo": 0.9,
+   "metallic": 1.0,
+   "roughness": 0.3,
+   "color": [
+    0.92,
+    0.92,
+    0.92
+   ]
+  },
+  "GOLD": {
+   "name": "金面",
+   "albedo": 0.85,
+   "metallic": 1.0,
+   "roughness": 0.3,
+   "color": [
+    1.0,
+    0.76,
+    0.42
+   ]
+  },
+  "SOFT_GOLD": {
+   "name": "柔金 (金银混)",
+   "albedo": 0.85,
+   "metallic": 1.0,
+   "roughness": 0.35,
+   "color": [
+    0.97,
+    0.86,
+    0.66
+   ]
+  },
+  "BLACK": {
+   "name": "黑面 (减光)",
+   "albedo": 0.03,
+   "metallic": 0.0,
+   "roughness": 1.0,
+   "color": [
+    1,
+    1,
+    1
+   ]
+  },
+  "MIRROR": {
+   "name": "镜面 (硬反射)",
+   "albedo": 0.95,
+   "metallic": 1.0,
+   "roughness": 0.02,
+   "color": [
+    1,
+    1,
+    1
+   ]
+  }
+ },
+ "stands": {
+  "stand_260": {
+   "name": "灯架 2.6 m",
+   "min_m": 0.95,
+   "max_m": 2.6,
+   "footprint_m": 1.0,
+   "weight_kg": 1.3
+  },
+  "stand_c_300": {
+   "name": "C 型架 3.0 m",
+   "min_m": 1.2,
+   "max_m": 3.0,
+   "footprint_m": 1.1,
+   "weight_kg": 8.0
+  },
+  "stand_mini": {
+   "name": "矮灯架 1.0 m",
+   "min_m": 0.4,
+   "max_m": 1.0,
+   "footprint_m": 0.6,
+   "weight_kg": 0.6
+  },
+  "handheld": {
+   "name": "手持 (助手)",
+   "min_m": 0.5,
+   "max_m": 2.1,
+   "footprint_m": 0.0,
+   "weight_kg": 0.0
+  },
+  "stand_boom": {
+   "name": "横臂灯架 (顶光)",
+   "min_m": 1.5,
+   "max_m": 3.5,
+   "footprint_m": 1.2,
+   "weight_kg": 6.0
+  },
+  "stand_roller": {
+   "name": "滑轮影室灯架 4 m",
+   "min_m": 1.6,
+   "max_m": 4.0,
+   "footprint_m": 1.4,
+   "weight_kg": 15.0
+  },
+  "floor": {
+   "name": "放地上 / 地灯座",
+   "min_m": 0.0,
+   "max_m": 0.4,
+   "footprint_m": 0.4,
+   "weight_kg": 0.5
+  }
+ }
+}

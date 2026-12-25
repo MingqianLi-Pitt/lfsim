@@ -1,0 +1,130 @@
+/*
+ * LFSim view camera for Cycles (Blender 4.5+ custom camera).
+ *
+ * Thin-lens model with independent front and rear standards:
+ *   rear standard  = film plane (rise, shift, tilt, swing, bellows)
+ *   front standard = lens plane (rise, shift, tilt, swing)
+ * Every ray is traced through a real aperture on the tilted lens plane,
+ * so the Scheimpflug plane of focus, depth of field, image circle
+ * vignetting and bellows falloff all come out of the geometry.
+ *
+ * Units: millimetres and degrees. Camera space: +Z toward the subject,
+ * +Y up, +X to the photographer's right (seen from behind the camera).
+ * The rendered image is the corrected (upright) ground glass view.
+ *
+ * Sign conventions (photographer's point of view):
+ *   front_rise / rear_rise   > 0 : standard moves up
+ *   front_shift / rear_shift > 0 : standard moves to the right
+ *   front_tilt > 0 : top of the lens leans forward (toward the subject)
+ *   front_swing > 0: lens turns to the right
+ *   rear_tilt > 0  : top of the back leans backward (away from the lens)
+ *   rear_swing > 0 : right side of the back moves backward
+ */
+
+vector rot_tilt_swing(vector v, float tilt_deg, float swing_deg)
+{
+    float a = radians(tilt_deg);
+    float b = radians(swing_deg);
+    /* tilt about the horizontal (X) axis */
+    vector t = vector(v[0],
+                      v[1] * cos(a) - v[2] * sin(a),
+                      v[1] * sin(a) + v[2] * cos(a));
+    /* then swing about the vertical (Y) axis */
+    return vector(t[0] * cos(b) + t[2] * sin(b),
+                  t[1],
+                  -t[0] * sin(b) + t[2] * cos(b));
+}
+
+shader lfsim_view_camera(
+    float focal_length = 210.0 [[ float min = 1.0, string unit = "mm" ]],
+    float f_number = 5.6 [[ float min = 0.5 ]],
+    float focus_distance = 5.0 [[ float min = 0.05, string unit = "m" ]],
+    float bellows_override = 0.0 [[ float min = 0.0, string unit = "mm" ]],
+    float film_width = 120.0 [[ float min = 1.0, string unit = "mm" ]],
+    float film_height = 95.0 [[ float min = 1.0, string unit = "mm" ]],
+    float image_circle = 300.0 [[ float min = 1.0, string unit = "mm" ]],
+    float front_rise = 0.0 [[ string unit = "mm" ]],
+    float front_shift = 0.0 [[ string unit = "mm" ]],
+    float front_tilt = 0.0,
+    float front_swing = 0.0,
+    float rear_rise = 0.0 [[ string unit = "mm" ]],
+    float rear_shift = 0.0 [[ string unit = "mm" ]],
+    float rear_tilt = 0.0,
+    float rear_swing = 0.0,
+    int use_dof = 1 [[ string widget = "boolean" ]],
+    int natural_vignetting = 1 [[ string widget = "boolean" ]],
+    int bellows_falloff = 0 [[ string widget = "boolean" ]],
+    float circle_softness = 0.6,
+    output point position = 0.0,
+    output vector direction = 0.0,
+    output color throughput = 1.0)
+{
+    float f = focal_length;
+
+    /* Bellows draw (lens plane to film centre along the axis). */
+    float e;
+    if (bellows_override > 0.0) {
+        e = bellows_override;
+    }
+    else {
+        float d = max(focus_distance * 1000.0, f * 1.001);
+        e = 1.0 / (1.0 / f - 1.0 / d);
+    }
+
+    /* Film point. The image on the film is inverted, so an upright
+     * raster position maps to the opposite physical film position. */
+    point r = camera_shader_raster_position();
+    float fx = -(r[0] - 0.5) * film_width;
+    float fy = -(r[1] - 0.5) * film_height;
+
+    vector film_local = rot_tilt_swing(vector(fx, fy, 0.0), -rear_tilt, rear_swing);
+    point S = point(rear_shift, rear_rise, -e) + film_local;
+
+    /* Lens plane. */
+    point L = point(front_shift, front_rise, 0.0);
+    vector n = rot_tilt_swing(vector(0.0, 0.0, 1.0), front_tilt, front_swing);
+    vector lu = rot_tilt_swing(vector(1.0, 0.0, 0.0), front_tilt, front_swing);
+    vector lv = rot_tilt_swing(vector(0.0, 1.0, 0.0), front_tilt, front_swing);
+
+    vector chief = L - S;
+    float si = dot(chief, n); /* image distance of this film point */
+    if (si <= 0.0) {
+        throughput = color(0.0);
+        direction = vector(0.0, 0.0, 1.0);
+        position = point(0.0);
+        return;
+    }
+    vector cdir = normalize(chief);
+    float cos_t = clamp(dot(cdir, n), -1.0, 1.0);
+    float theta = acos(cos_t);
+
+    /* Image circle: the lens covers a cone of half angle alpha. */
+    float alpha = atan(0.5 * image_circle / f);
+    float soft = radians(circle_softness);
+    float tp = 1.0 - smoothstep(alpha - soft, alpha, theta);
+    if (natural_vignetting) {
+        tp *= pow(cos_t, 4.0);
+    }
+    if (bellows_falloff) {
+        tp *= (f / e) * (f / e);
+    }
+
+    point org = L;
+    vector dir = cdir;
+    if (use_dof && f_number > 0.0 && si > f * 1.0005) {
+        /* Conjugate object point of S through the thin lens. */
+        float so = 1.0 / (1.0 / f - 1.0 / si);
+        point P = L + chief * (so / si);
+        /* Sample the aperture disc on the (possibly tilted) lens plane. */
+        vector rs = camera_shader_random_sample();
+        float R = 0.5 * f / f_number;
+        float rr = R * sqrt(rs[0]);
+        float ph = M_2PI * rs[1];
+        org = L + rr * (cos(ph) * lu + sin(ph) * lv);
+        dir = normalize(P - org);
+    }
+
+    position = org * 0.001; /* mm -> metres (scene units) */
+    direction = dir;
+    throughput = color(tp);
+}

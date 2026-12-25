@@ -1,0 +1,697 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LFSim manual</title><style>body{font-family:-apple-system,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;max-width:820px;margin:24px auto;padding:0 16px;line-height:1.65;color:#222}
+h1{font-size:26px}h2{margin-top:36px;border-bottom:1px solid #ddd;padding-bottom:4px}h3{margin-top:24px}
+table{border-collapse:collapse;width:100%}td,th{border:1px solid #ddd;padding:6px 8px;vertical-align:top}th{background:#f5f5f5;text-align:left}
+code{background:#f3f3f3;padding:1px 4px;border-radius:3px}</style></head><body><h1>LFSim manual</h1>
+<p>For LFSim 1.1.1 and Blender 5.3.</p>
+<h2>What this manual gets you</h2>
+<p>Work through chapters 1 to 6 and you will have prepared, shot and reviewed one real large format location shoot:</p>
+<ul>
+<li>before the shoot, you build the place, the person, the camera, the light and the exposure on the computer, pick the time, and export a shooting plan to take with you;</li>
+<li>on the day, you shoot from the plan and know what to change when your meter disagrees with it;</li>
+<li>afterwards, you record how the sheets came out, so the add-on is more accurate next time.</li>
+</ul>
+<p>You don't need to know Blender. Every step says what to click and what you should see when it worked.</p>
+<table>
+<thead>
+<tr>
+<th>Chapter</th>
+<th>What you do</th>
+<th>About</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Install Blender and LFSim</td>
+<td>10 min</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Learn to look around and move things in Blender</td>
+<td>15 min</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Open the demo and play</td>
+<td>10 min</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Prepare a shoot on the computer</td>
+<td>1–2 hours</td>
+</tr>
+<tr>
+<td>5</td>
+<td>On location: scouting, calibration, the day</td>
+<td>as needed</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Review afterwards, so next time is more accurate</td>
+<td>20 min</td>
+</tr>
+<tr>
+<td>7</td>
+<td>A second location, indoors, maps that won't download, and more</td>
+<td>when needed</td>
+</tr>
+<tr>
+<td>8</td>
+<td>My settings and my gear</td>
+<td>when needed</td>
+</tr>
+<tr>
+<td>9–11</td>
+<td>Questions, quick reference, glossary</td>
+<td>any time</td>
+</tr>
+</tbody>
+</table>
+<p>The whole manual uses one example: a full-length portrait of "Model A" at "Location A", 4×5, 210 mm lens, Kodak Portra 400, one sheet on an overcast afternoon and one after sunset in the blue hour. Use your own place, person and gear instead.</p>
+<p><strong>How this manual is written</strong></p>
+<ul>
+<li><strong>Bold</strong> is a button or menu to click, named as on screen.</li>
+<li>"→" means click through, e.g. <strong>Edit → Preferences</strong>.</li>
+<li>Keys are written <strong>Ctrl + S</strong>, numpad <strong>0</strong>. The numpad is the block of number keys on the right of the keyboard.</li>
+<li>LFSim's sidebar panels are numbered in order: ① Location and people, ② Time and weather, ③ Camera, ④ Lights and shaping, ⑤ Exposure and metering, ⑥ Shots and export. At the top is the unnumbered <strong>LFSim Overview</strong>, at the bottom <strong>Project</strong>.</li>
+<li>Each panel has a <strong>?</strong> next to its title with two or three sentences on that step.</li>
+<li>Many panels have a folded <strong>Advanced</strong> section at the bottom for settings you rarely need. Click the small triangle to open it.</li>
+</ul>
+<h2>1 Install Blender and LFSim</h2>
+<p><strong>Blender</strong>: download Blender 5.3 from blender.org and install it.</p>
+<p><strong>LFSim</strong>: do this once, and again for each new version (it replaces the old one).</p>
+<ol>
+<li>Open Blender, menu <strong>Edit → Preferences</strong>.</li>
+<li>Choose <strong>Get Extensions</strong> on the left, click the small arrow <strong>⌄</strong> at the top right, choose <strong>Install from Disk…</strong>.</li>
+<li>Pick <code>lfsim-1.1.1.zip</code> and click <strong>Install from Disk</strong>. Don't unzip it.</li>
+<li>For the "sculpture" and "real human" people you also need MPFB: type <code>MPFB</code> in the search box at the top of the same page and click <strong>Install</strong>. Without it people are mannequins.</li>
+<li>Close Preferences, quit Blender and open it again.</li>
+</ol>
+<p>You should see: "Welcome to LFSim" when Blender opens. Click <strong>Beginner setup</strong>, tick what you need and click <strong>OK</strong>:</p>
+<ul>
+<li>Emulate numpad: tick it on a laptop without a numpad; the number keys along the top then work as the numpad.</li>
+<li>Emulate 3-button mouse: tick it without a mouse wheel; <strong>Alt + left drag</strong> then works like a middle-button drag.</li>
+<li>Zoom toward the mouse: the wheel zooms toward where the mouse points.</li>
+<li>Render on the NVIDIA card: tick it if you have one; rendering is much faster.</li>
+<li>Allow online access: off by default. Downloading sites, terrain, forecasts and realistic materials needs it; tick it only if you agree.</li>
+</ul>
+<p>The interface language follows Blender: Chinese if Blender is in Chinese, English otherwise. Restart Blender after changing its language.</p>
+<h2>2 Look around and move things in Blender</h2>
+<p>Keys only work while the mouse is over the 3D view in the middle. Try each item in a new file; you'll use them all the time.</p>
+<p><strong>Open LFSim</strong></p>
+<p>With the mouse over the 3D view press <strong>N</strong>: a sidebar opens on the right. Click the vertical <strong>LFSim</strong> tab.</p>
+<p><strong>Looking around</strong></p>
+<ul>
+<li>Orbit: hold the middle mouse button (wheel) and drag.</li>
+<li>Zoom: the wheel. Slower: hold <strong>Ctrl</strong> and drag up/down with the middle button.</li>
+<li>Pan: hold <strong>Shift</strong> and drag with the middle button.</li>
+<li>Zoom to something: left-click it, press numpad <strong>.</strong> (period).</li>
+<li>See the whole scene: <strong>Home</strong>.</li>
+<li>Look through the camera: numpad <strong>0</strong>, again to leave. In the camera view the wheel only enlarges the picture, it doesn't change the focal length.</li>
+<li>Without a keyboard: at the top right of the 3D view, drag the coloured axis ball to orbit, the magnifier up/down to zoom, the hand to pan; the camera icon looks through the camera.</li>
+<li>Laptop touchpad: pinch to zoom. After the beginner setup, <strong>Alt + left drag</strong> works like a middle drag.</li>
+</ul>
+<p>The overview also has four view buttons: <strong>Camera</strong> looks through the camera; <strong>People</strong> turns to a person (the selected one); <strong>Cursor</strong> centres on the 3D cursor; <strong>All</strong> shows the whole scene.</p>
+<p><strong>Selecting and moving</strong></p>
+<ul>
+<li>Select: left-click.  Clicking a real human's body, hair or clothes selects the whole person.</li>
+<li>Move: select, press <strong>G</strong>, move the mouse, left-click to confirm, right-click to cancel.</li>
+<li>Along one direction only: after G press <strong>X</strong>, <strong>Y</strong> or <strong>Z</strong>.</li>
+<li>Turn: select, press <strong>R</strong> then <strong>Z</strong> to turn on the spot.</li>
+<li><strong>Keep on ground</strong> in the overview is on by default: people stay on the surface under their feet and step onto stairs and low walls; lights, reflectors and the camera keep their height above the ground (press G then Z to raise or lower them). If something floats or sinks, select it and click <strong>Put on ground</strong>.</li>
+</ul>
+<p><strong>The 3D cursor</strong></p>
+<p>The small red-and-white ring on the ground. It's only a position and is never rendered; it tells the add-on "put it here".</p>
+<ul>
+<li>Move it: <strong>Shift + right-click</strong> where you want it.</li>
+<li>Back to the origin: <strong>Shift + C</strong> (the view also zooms out).</li>
+</ul>
+<p><strong>Save and undo</strong></p>
+<ul>
+<li>Save: <strong>Ctrl + S</strong>. Save before big changes.</li>
+<li>Undo: <strong>Ctrl + Z</strong>. Downloading a site can't be undone.</li>
+</ul>
+<p><strong>If the view is a mess</strong></p>
+<p>Click <strong>Restore view</strong> at the top of the overview: solid display, no wireframe or x-ray, nothing selected, looking at the person. Whatever you pressed by mistake, click this first.</p>
+<h2>3 Open the demo and play</h2>
+<p>The demo is a portrait in front of the Palace of Fine Arts in San Francisco, with a person, a camera, a light, a reflector and two shots already set up. Seeing a finished project first tells you where chapter 4 is heading.</p>
+<ol>
+<li>Click <strong>Demo</strong> in the overview and confirm. It opens a new file; unsaved changes in the current file are lost, so save first.</li>
+<li>The first time, it downloads the buildings, trees and terrain around the Palace. The status bar shows progress; it takes from tens of seconds to a few minutes. The interface is slower while downloading but still works.</li>
+<li>When it's done press <strong>Ctrl + S</strong>, so it doesn't download again next time.</li>
+</ol>
+<p>You should see: a dome (an approximate model), "Model A" in front of it, a light with a softbox and a reflector beside her; two saved shots in ⑥.</p>
+<p>Try:</p>
+<ul>
+<li>Click <strong>Light</strong> in the overview and drag the light (select it, press G): the picture follows at once.</li>
+<li>Click <strong>Render a preview</strong>, choose <strong>Film</strong> from the small arrow next to it: a window renders slowly. Blender stays usable meanwhile; Esc stops it.</li>
+<li>In ⑥ pick "Blue hour · fill" and click <strong>Switch to selected</strong>: the time and the lights change to that shot.</li>
+<li>In ⑥ click <strong>This location's plan</strong>: a finished plan opens in the browser. You'll export your own at the end of chapter 4.</li>
+</ul>
+<h2>4 Prepare a shoot on the computer</h2>
+<p>This chapter goes from an empty file to a shooting plan you can take on location. The order is the order of real preparation: decide what to shoot, then build the place, place the person, set up the camera, choose the time, light, meter, and export.</p>
+<h3>4.1 New file</h3>
+<ol>
+<li>Menu <strong>File → New → General</strong>. The grey cube, light and camera of a new file are removed when you start a project.</li>
+<li><strong>Ctrl + S</strong>, e.g. as <code>ModelA_location.blend</code>. Exported plans go into the <code>lfsim_shots</code> folder next to it, and before each export the add-on saves <code>_lfsim备份.blend</code> (a backup) beside it.</li>
+</ol>
+<h3>4.2 New project</h3>
+<ol>
+<li>Click <strong>New</strong> in the overview. A form opens:</li>
+<li>Project name: <code>Model A location</code></li>
+<li>Client, purpose, style, deliverables: fill in what you know; they're printed at the top of the plan. Leave them empty for now if you like.</li>
+<li>First location: <strong>Search an address / paste coordinates or a map link</strong>. For a place with no map, choose <strong>Empty location (flat)</strong> (see 7.3).</li>
+<li>Address or coordinates: the address or name of Location A. Most precise: right-click the spot in Google Maps, click the numbers on the first line, and paste them here.</li>
+<li>Location name: <code>Location A</code></li>
+<li>Body, lens: choose <strong>Decide later (change any time in ③ Camera)</strong> if unsure; you can change them in ③ any time.</li>
+<li>Film: Kodak Portra 400</li>
+<li>Subject: <code>Model A</code>, height <code>1.60</code></li>
+<li>Date: a week from now by default; change it to your shoot day; time 15:00</li>
+<li>Click <strong>OK</strong>.</li>
+</ol>
+<p>You should see: the camera, a mannequin and a meter point at the origin; the status bar says it's downloading buildings, trees, roads and terrain, and you can keep orbiting meanwhile; then buildings, trees, lawns and terrain appear together. Press <strong>Home</strong> for the whole view. The time zone and daylight saving are looked up for you.</p>
+<p>Press <strong>Ctrl + S</strong> after the download.</p>
+<p>If you saved your own defaults (chapter 8), the form is filled in for you.</p>
+<h3>4.3 Check the site</h3>
+<p>The map comes from OpenStreetMap. It's good enough in most places, but not every building has a height. Building heights decide where shadows fall and when the sun goes behind them, so spend a few minutes checking.</p>
+<ol>
+<li><strong>Position</strong>: Shift + right-click to put the 3D cursor on a spot you recognise, such as a corner. ① → Advanced → <strong>Latitude/longitude of the 3D cursor</strong>; paste the numbers into Google Maps and check it's the same spot.</li>
+<li><strong>Building heights</strong>: orbit around. If a building is clearly too low or too high (buildings without a height use a default number of floors), left-click it, then ① → Advanced → <strong>Set building height</strong>, in metres or floors. Estimate from street view, photos or the number of floors: about 3 m a floor.</li>
+<li><strong>Trees</strong>: ① → Advanced → <strong>Winter (bare trees let light through)</strong>. On for winter, off for summer. Then click the small refresh button next to <strong>Import real site</strong> to rebuild with the new setting without downloading again.</li>
+<li><strong>Range</strong>: only buildings within the <strong>radius</strong> in ① are downloaded. If a tall building further away blocks the sun, increase the radius and click <strong>Import real site</strong> again.</li>
+</ol>
+<p>You should see: looking out from where you'll shoot, the buildings and trees look like you remember, or like street view.</p>
+<h3>4.4 Place the person</h3>
+<ol>
+<li>Select the mannequin (left-click), press <strong>G</strong>, drag it to where she'll stand, left-click.</li>
+<li>Press <strong>R</strong> then <strong>Z</strong> to turn her roughly toward the camera.</li>
+<li>Look: in ① click <strong>Mannequin / Sculpture / Real person</strong>. Use the mannequin or the sculpture while working and switch to the real person for final pictures; it's slower.</li>
+<li>A second person: <strong>Add person</strong>, fill in name and height, then move the mouse over the ground and click to place.</li>
+</ol>
+<p>You should see: the person stands on the ground, not floating or sunk.</p>
+<h3>4.5 Set up the camera and compose</h3>
+<p>A view camera is usually kept level, and you frame with rise/fall and shift instead of tilting the whole camera, so verticals stay straight. The add-on's camera works the same way.</p>
+<ol>
+<li>In ③ choose the body. If unsure: <strong>Generic 4×5 (any body)</strong>.</li>
+<li>Lens: <strong>210 mm · portrait</strong>. Choose your exact lens if it's listed.</li>
+<li>Left-click the person, then <strong>Level and aim</strong>: the camera turns toward her but stays level.</li>
+<li><strong>Focus selected</strong>: focuses on her face.</li>
+<li>Press numpad <strong>0</strong> to look through the camera. The yellow frame is what the film really records (when <strong>True frame</strong> is on).</li>
+<li>To change the framing:</li>
+<li>Move the camera: select it, G, drag, then click "Level and aim" and "Focus selected" again.</li>
+<li>Too high or low: <strong>front rise/fall</strong> in <strong>Movements</strong>, positive is up. Left/right: <strong>shift</strong>.</li>
+<li>To see the camera and person from above: numpad <strong>7</strong>.</li>
+<li>③'s grey box shows the lens's maximum aperture, the bellows draw, the depth of field, and the longest lens this body can focus. The aperture is set in ⑤, not here.</li>
+</ol>
+<p>You should see: she's where you want her in the frame, and verticals are straight.</p>
+<h3>4.6 Focus and movements</h3>
+<p>For a full-length portrait you usually want everything from the ground at her feet to her face sharp. A view camera lays the plane of sharp focus down with front tilt instead of stopping down a lot.</p>
+<p><strong>Lay the plane of focus on the ground</strong></p>
+<ol>
+<li>Make sure the camera is level ("Level and aim" does that).</li>
+<li>In ③ click <strong>Focus plane on the ground</strong>. From the camera's height above the ground under it and the focal length, the add-on sets the front tilt and the bellows so the plane of sharp focus lies on the ground.</li>
+<li>Tick <strong>DOF range</strong> to see the sharp range in the camera view.</li>
+</ol>
+<p>The ground is now sharp near and far. She is standing, so her head is above the ground, and the further from that plane the softer; you usually stop down a little in ⑤, or use three-point focus.</p>
+<p><strong>Three points sharp at once: three-point focus</strong></p>
+<p>For example her feet, her face and a tree in the distance.</p>
+<ol>
+<li>Hold <strong>Shift</strong> and left-click those three things, exactly three (a person counts as her face).</li>
+<li>In ③ click <strong>Three-point focus</strong>. The add-on sets front tilt, swing and bellows so the plane of sharp focus passes through all three.</li>
+<li>If the three points can't share a plane, it tells you the error.</li>
+</ol>
+<p><strong>Check on the ground glass</strong></p>
+<ol>
+<li>Choose <strong>Ground glass</strong> from the arrow next to <strong>Render a preview</strong> and click it. You see the focusing screen as under the dark cloth: upside down and reversed, dim, brighter in the middle. That's normal.</li>
+<li>To look at the face with a loupe: select her, ③ → <strong>Ground-glass preview options</strong> → <strong>Point the loupe at the selected object</strong>, then render a ground glass preview again.</li>
+<li><strong>Viewing aperture</strong> is wide open by default, as when you focus on location.</li>
+</ol>
+<p>To set all movements back to zero: ③ → Movements → <strong>Zero movements</strong>.</p>
+<h3>4.7 Choose the time and weather</h3>
+<ol>
+<li>In ② fill in year, month, day and time. Decimals work: 15.5 is 15:30.</li>
+<li>Four buttons jump to <strong>Noon</strong>, <strong>Golden</strong>, <strong>Sunset</strong>, <strong>Blue hour</strong>.</li>
+<li>Pick the nearest weather: clear, thin cloud, overcast and so on.</li>
+<li>If the shoot is within 16 days: open <strong>Weather forecast</strong>, click <strong>Get weather forecast</strong>, then <strong>Use the forecast weather</strong>.</li>
+</ol>
+<p>You should see: the grey box shows the sun's height and direction, sunrise and sunset, golden hour and blue hour, and the modelled illuminance.</p>
+<p><strong>Not sure which time is best?</strong> Both tools below make a page of small pictures to compare in the browser:</p>
+<ul>
+<li><strong>Comparison renders</strong>: ⑥ → <strong>Comparison renders</strong> → <strong>Compare times</strong>, choose from/to and the step. The same shot is rendered at each time and metered automatically. <strong>Compare weather</strong> does clear, thin cloud, overcast and heavy overcast at one time.</li>
+<li><strong>Time sweep</strong>: click <strong>Time sweep</strong> in ⑥, choose the number of days, the hours, the step, and the weather (forecast, or one row clear and one overcast). It renders in the background; Esc stops it. The table has times across and dates down; each cell shows the sun's height, roughly how many lux on the face, and the shutter speed.</li>
+</ul>
+<p>Shutter speeds are estimated from the last metering; meter again on location before you shoot.</p>
+<h3>4.8 Ways to look at the picture</h3>
+<p>The overview has three:</p>
+<ul>
+<li><strong>Place</strong>: shapes only, fastest. For placing things and composing.</li>
+<li><strong>Light</strong>: lights and sky in real time; dragging a light shows the change at once. It's approximate and ignores tilt and swing.</li>
+<li><strong>Render a preview</strong>: one exact picture in its own window. Choose the look from the small arrow:</li>
+<li><strong>Photo</strong>: no film curve.</li>
+<li><strong>Film</strong>: the film's colour and contrast, closest to the developed sheet.</li>
+<li><strong>False colour</strong>: colours show how many stops each area is above or below mid grey, so blown highlights and blocked shadows are obvious.</li>
+<li><strong>Ground glass</strong>: see 4.6.</li>
+</ul>
+<p>If previews are slow, lower <strong>Render long side (px)</strong> in ③ → Advanced.</p>
+<h3>4.9 Lighting (skip on an overcast day without lights)</h3>
+<p><strong>Add a light</strong></p>
+<ol>
+<li>Select the person, click <strong>Add light</strong> in ④: choose the head, softbox or umbrella, stand, azimuth, elevation, distance and power. The light aims at her face.</li>
+<li>With the light selected, ④'s grey box lets you change the modifier, the power (in stops: 0 is full power, -1 half), and gels. Below it shows how far the light is from her, its height above the ground, and its colour temperature.</li>
+<li>To move it around her: select the light, click <strong>Drag around subject</strong>: mouse left/right goes around her, up/down changes the height, the wheel the distance; left-click confirms.</li>
+<li>For a classic portrait light: select the light, click <strong>Classic positions</strong> and pick butterfly, loop, Rembrandt, split, rim or clamshell, and the side. The distance stays the same.</li>
+</ol>
+<p><strong>Reflectors, silks and flags</strong></p>
+<ul>
+<li><strong>Add reflector</strong>: white, silver, gold and so on. Select it and click <strong>Aim reflection</strong>: it turns to bounce the sun (or the chosen light) onto her.</li>
+<li><strong>Add silk / flag</strong>: with a light selected, a silk goes between the light and her; with no light selected it goes beside her. A flag blocks light to make one side darker.</li>
+</ul>
+<p><strong>Setting the power</strong></p>
+<p>The easiest way is by ratio: meter first (4.10), select the light, then ⑤ → Metering → <strong>Set power by ratio</strong>, e.g. +1: at the meter point the light is then one stop brighter than the natural light.</p>
+<p><strong>Keep the lights out of the picture</strong></p>
+<ul>
+<li><strong>Frame check</strong> in ④ lists lights, stands and reflectors inside the frame.</li>
+<li>To see stands and softboxes in previews: <strong>Show stands in renders</strong>.</li>
+</ul>
+<h3>4.10 Metering and exposure</h3>
+<p>The add-on meters like an incident meter: the meter point is in front of her face, facing the camera, and measures the light falling on her.</p>
+<ol>
+<li>In ⑤ choose film, ISO, shutter, aperture and filters. The aperture is only set here; the lens's maximum aperture is shown next to it.</li>
+<li>Meter points: a new project already has one in front of her face. For more: select a person and click <strong>Add meter point</strong>; to meter somewhere else, select nothing, click <strong>Add meter point</strong> and click in the scene.</li>
+<li>Click <strong>Meter</strong>. After a few seconds each meter point shows:</li>
+<li>the ambient light in lux and EV;</li>
+<li>how much of it is natural light, and how many stops brighter the lights are;</li>
+<li>with flash, the flash amount;</li>
+<li>the aperture an incident meter would suggest;</li>
+<li>whether the current settings are right, or over/under by how many stops.</li>
+<li>If it's wrong, change the shutter or aperture and click <strong>Meter</strong> again. If you only changed a light's power or switched it on/off, the second reading is instant.</li>
+</ol>
+<p>Bellows, filter and reciprocity corrections are already included; ⑤'s grey box lists each one.</p>
+<p><strong>More detail</strong></p>
+<ul>
+<li><strong>Measure face lighting ratio</strong>: select the person and click it: it meters both sides of her face, says which side is brighter, by how many stops, and the ratio 1:n.</li>
+<li><strong>Place in zone N</strong>: use it like a spot meter. Select something (a white wall, her face), choose the zone, and whether to change the shutter or the aperture. For her face on zone VI, choose VI.</li>
+<li><strong>Zone analysis</strong>: renders a small picture and reports on the whole frame: which zone the middle is in, what share of highlights exceed the film's latitude, what share of shadows block up, which zone the face is in.</li>
+</ul>
+<p>You should see: the overview's third line reads "… lux on the face · exposure right". If a reading says "out of date", you've changed the time, a light, the camera or a position since: meter again.</p>
+<h3>4.11 Save shots</h3>
+<p>A shot = camera position, lens, time and weather, lights, exposure, saved together. Each shot is one section of the plan.</p>
+<ol>
+<li>In ⑥ type a name, e.g. <code>Overcast afternoon · full length</code>, and the notes, number of sheets and bracketing (e.g. <code>0, +1/3</code>).</li>
+<li>Click <strong>Save as new shot</strong>.</li>
+<li>To overwrite after changes: select it in the list and click <strong>Overwrite selected</strong>. To go back to a shot: select it and click <strong>Switch to selected</strong>. To remove one: <strong>Delete selected</strong>.</li>
+</ol>
+<p><strong>A second shot in the blue hour</strong></p>
+<ol>
+<li>In ② click <strong>Blue hour</strong>, set the weather to thin cloud.</li>
+<li>In ④ add a warm light (a CTO gel, for example).</li>
+<li>In ⑤ click <strong>Meter</strong> and set the suggested shutter. Blue hour shutters are often over a second; reciprocity is already included.</li>
+<li>In ⑥ change the name, e.g. <code>Blue hour · warm light</code>, and click <strong>Save as new shot</strong>. Don't click "Overwrite selected": that replaces the overcast shot.</li>
+</ol>
+<h3>4.12 Check everything</h3>
+<p>Click <strong>Check everything</strong> in the overview. It meters every meter point, checks for gear in the frame, runs a zone analysis, and lists warnings in the overview, for example:</p>
+<ul>
+<li>a stand is in the picture;</li>
+<li>a meter point is over or under by some stops;</li>
+<li>highlights exceed the film's latitude, shadows will block up;</li>
+<li>the shutter is slow enough for the person to move;</li>
+<li>reciprocity needs many stops and the colour will shift;</li>
+<li>the sun is below the horizon and the blue hour is over;</li>
+<li>the forecast weather is risky.</li>
+</ul>
+<p>Switch to each shot and check it.</p>
+<h3>4.13 Export the shooting plan</h3>
+<ol>
+<li>Click <strong>This location's plan</strong> in ⑥.</li>
+<li>A web page is written into the <code>lfsim_shots</code> folder next to the .blend file and opened in the browser. On a phone it's one shot per screen; you can print it or save it as PDF.</li>
+</ol>
+<p>The plan contains:</p>
+<ul>
+<li><strong>Schedule</strong>: shots in time order, with warnings when shots are too close together, how long it takes to walk between locations, or when too many shots fall in the blue hour.</li>
+<li>Per shot: preview pictures, a plan view and a side view of the set-up, camera and movement settings, the lighting table, exposure, the on-set procedure, risks.</li>
+<li><strong>If the reading on site differs</strong>: what shutter to use if the light is 1/3, 2/3 or 1 stop brighter or darker than expected.</li>
+<li><strong>Clear / overcast backup exposures</strong>: for when the weather differs from the plan.</li>
+<li>The gear list.</li>
+</ul>
+<p>Other exports:</p>
+<ul>
+<li><strong>Export only this shot's sheet</strong>: one page, just this shot, to print and keep with the holders.</li>
+<li><strong>Whole project (all locations)</strong>: one plan for several locations (see 7.1).</li>
+<li><strong>Include previews</strong> and <strong>Long side</strong>: whether the plan has pictures and how big. Bigger is slower.</li>
+</ul>
+<p>The preparation on the computer is done.</p>
+<h2>5 On location</h2>
+<h3>5.1 Scouting: go once beforehand if you can</h3>
+<p>Take your meter and go at the time of day you'll shoot. What you bring back makes the plan much more accurate.</p>
+<p><strong>Record the location</strong></p>
+<p>In ① → <strong>Scouting notes</strong>: how to get there, permits, power, the best time in your view, notes, and <strong>Add scouting photo</strong>. These are printed in the plan.</p>
+<p><strong>Calibrate the sky to your meter</strong></p>
+<p>The sky brightness is a model. Meter it once on location and the add-on uses your reading for that place from then on.</p>
+<ol>
+<li>On location, stand where she'll stand, meter incident toward the camera, and note the EV at ISO 100, with the date, time and weather.</li>
+<li>Back at the computer, set ② to the date, time and weather of that reading.</li>
+<li>Put a meter point where you metered (the one in front of her face is fine).</li>
+<li>⑤ → Advanced → <strong>Calibrate sky from a measurement</strong>, enter your EV, OK. The add-on switches the artificial lights off, looks at the sky only, and scales it to match your reading.</li>
+</ol>
+<p>You should see: <strong>Calibration factor</strong> in ② → Advanced is no longer 1. Click <strong>Meter</strong> again: the reading matches yours.</p>
+<p><strong>Calibrate your lights</strong></p>
+<p>Light data in the gear database are estimates (the grey box says "Specs are estimates"). Measure your own light once:</p>
+<ol>
+<li>Light at full power, no gel, meter on axis at 1 m.</li>
+<li>Select the light and fill in <strong>Measured at 1 m</strong> in ④'s grey box: lux for a continuous light; for a flash, the f-number at ISO 100, e.g. 22.</li>
+<li>To use it in every future project: <strong>Project → My gear → Save measured values to the gear library</strong>.</li>
+</ol>
+<h3>5.2 The shoot day</h3>
+<ol>
+<li>Open the plan and follow the schedule.</li>
+<li>At each shot, meter in front of her face first and compare with the plan's expected reading.</li>
+<li>If it differs, look at <strong>If the reading on site differs</strong>: e.g. 2/3 stop brighter, and the table gives the shutter. If the weather is completely different, use the <strong>Clear / overcast backup exposures</strong>.</li>
+<li>After each sheet, record it on the laptop or phone (or later): switch to the shot in ⑥, then <strong>Project → Shoot log and review → Log a sheet</strong>. The planned aperture, shutter and expected light are filled in; you only enter:</li>
+<li><strong>Holder / side</strong>: e.g. 3A;</li>
+<li><strong>f/</strong> and <strong>s</strong>: the aperture and shutter you really used;</li>
+<li><strong>Measured lux</strong> or <strong>EV</strong>: your meter's reading;</li>
+<li><strong>Notes</strong>.</li>
+</ol>
+<h2>6 Review afterwards, so next time is more accurate</h2>
+<p>Take twenty minutes when the film is back. The add-on learns two things from your records: whether your film and development really come out brighter or darker, and how the light on location compared with the model.</p>
+<ol>
+<li>Open the project, <strong>Project → Shoot log and review</strong>, and select each record in the list:</li>
+<li><strong>Developed</strong>: right, or over/under by 1/3, 2/3 or 1 stop;</li>
+<li><strong>Scan file</strong>: pick the scan;</li>
+<li><strong>Satisfaction</strong>: 0 to 5.</li>
+<li>Under the list a summary appears, e.g. "Portra 400: average +0.33 stop (3 sheets)", "Sky overcast: measured is ×1.41 the model".</li>
+<li>Click <strong>Write review results to the library</strong>.</li>
+</ol>
+<p>What changes afterwards:</p>
+<ul>
+<li>Next time you use the same film, exposure includes your offset. One record only counts for a little; the more you record the more it trusts them, fully after about six sheets.</li>
+<li>The sky offset is stored per weather. In your next project ② → Advanced shows <strong>Use the calibration from your reviews</strong>; one click applies it.</li>
+</ul>
+<p><strong>Keep what you made</strong></p>
+<ul>
+<li>The location: ① → Scouting notes → <strong>Save to location library</strong>. Next time "First location" in the new project form lists it, with coordinates, notes and the downloaded site; nothing to download again.</li>
+<li>The lighting: select the person, <strong>Project → My config and libraries → Save as lighting recipe</strong>. Elsewhere, select a person and <strong>Apply lighting recipe</strong>: the lights are placed in the same positions relative to her and the camera. A few recipes come with the add-on.</li>
+<li>The person: <strong>Save to people library</strong> keeps name and height; <strong>Add from people library</strong> later.</li>
+</ul>
+<h2>7 Other situations</h2>
+<h3>7.1 A second location</h3>
+<p>One location is one scene.</p>
+<ol>
+<li>In ① click <strong>Add another location</strong> and name it, e.g. <code>Location B</code>. Body, lens, film and date are copied.</li>
+<li>Type the address in ①'s search box, click <strong>Find</strong>, then <strong>Import real site</strong>.</li>
+<li>If ③ has no camera, click <strong>New view camera</strong>; in ① <strong>Add person</strong>; in ⑤ <strong>Add meter point</strong>.</li>
+<li>Then repeat 4.3 to 4.11.</li>
+<li>To switch location: the scene name drop-down at the top right of the Blender window.</li>
+<li>To export every location: <strong>Whole project (all locations)</strong> in ⑥. The schedule is laid out per day, including walking time between locations.</li>
+</ol>
+<h3>7.2 Carry on with a project</h3>
+<ol>
+<li><strong>File → Open Recent</strong> and pick your .blend file.</li>
+<li>Press <strong>N</strong> and click <strong>LFSim</strong>.</li>
+<li>In ⑥ select a shot and click <strong>Switch to selected</strong>.</li>
+<li>To keep changes: <strong>Overwrite selected</strong>; to keep both: change the name and <strong>Save as new shot</strong>.</li>
+<li>Readings marked "out of date": click <strong>Meter</strong> in ⑤ again.</li>
+<li><strong>Ctrl + S</strong>.</li>
+</ol>
+<h3>7.3 Indoors, or places with no map</h3>
+<p>There are no dedicated indoor tools, but you can build the room from boxes.</p>
+<ol>
+<li>In the new project form choose <strong>Empty location (flat)</strong> as the first location.</li>
+<li>Paste the place's coordinates (the numbers from right-clicking in Google Maps) into ①'s search box and click <strong>Find</strong>; don't click "Import real site". The sun, sky and time zone use this position; set the time in ②.</li>
+<li>Walls: menu <strong>Add → Mesh → Cube</strong>, <strong>S</strong> to scale, <strong>S</strong> then <strong>X/Y/Z</strong> to stretch in one direction, G to move. Make the walls, floor and ceiling; leave the windows open and the light comes in through them.</li>
+<li>Get the sun's direction right: set <strong>North offset (°)</strong> in ② → Advanced to match the real north (the camera view has a north arrow).</li>
+<li>People, camera, lights and metering work the same as outdoors.</li>
+</ol>
+<p>Indoors most light comes through the windows, and a small error in their size changes the brightness a lot, so measure walls and windows carefully.</p>
+<h3>7.4 Blender can't download the site</h3>
+<p>First see "Site download fails" in chapter 9. If it still fails, download in the browser and import the file:</p>
+<ol>
+<li>① → Advanced → <strong>Copy query</strong>.</li>
+<li>Open overpass-turbo.eu in the browser, paste, click <strong>Run</strong>, then <strong>Export → raw OSM data (JSON)</strong> and save the file.</li>
+<li>① → Advanced → <strong>Import from file</strong> and pick it.</li>
+</ol>
+<p>Terrain height is downloaded separately; if that fails too, the ground is flat.</p>
+<h3>7.5 Better-looking pictures: render settings</h3>
+<p>Overview → <strong>Render settings</strong> (folded by default):</p>
+<ul>
+<li><strong>Quality</strong>: low while working, higher for final pictures.</li>
+<li><strong>Real materials</strong>: real colours and textures on buildings, ground and people; windows reflect the sky. Downloads textures the first time.</li>
+<li><strong>Air (haze)</strong> and <strong>Visibility (km)</strong>: distant buildings turn grey as in real air.</li>
+<li><strong>Wet ground</strong>: after rain.</li>
+<li><strong>Far environment</strong>: the parts far from the person are rendered once into an environment image, which makes metering and rendering faster. It is redone automatically when the time, weather or the person's position changes; you normally don't need to touch it.</li>
+</ul>
+<p>These only change how the pictures look, not the meter readings.</p>
+<h2>8 My settings and my gear</h2>
+<h3>8.1 My defaults</h3>
+<p>The add-on's own defaults are neutral. Your usual body, lens, film, person height and time can become your defaults:</p>
+<ol>
+<li>Set them up in a project.</li>
+<li>Open <strong>Project → My config and libraries</strong> and click <strong>Save current settings as default</strong>. Tick "Also save this location (lat/long)" to include the place.</li>
+<li><strong>New</strong> fills the form in from then on. <strong>Clear</strong> forgets them.</li>
+</ol>
+<p>To move to another computer or back up: <strong>Export my config</strong> writes a .json file; on the other computer <strong>Import config</strong>, pick the file, choose <strong>Merge</strong> or <strong>Replace</strong>. These settings live on your own computer, not in the add-on. The file contains locations' coordinates; think before sending it to anyone.</p>
+<h3>8.2 My gear</h3>
+<p>When your lights or lenses aren't in the database, add them:</p>
+<ul>
+<li><strong>My light</strong>: <strong>Project → My gear → Add my light</strong>: name, flash or continuous, guide number or 1 m illuminance, colour temperature.</li>
+<li><strong>My modifier</strong>: <strong>Add my modifier</strong>: softbox, umbrella, reflector or grid, with size and light loss.</li>
+<li><strong>Measured values</strong>: see "Calibrate your lights" in 5.1.</li>
+<li><strong>My lens</strong>: in ③ → Advanced enter focal length, maximum aperture and image circle, click <strong>Save as my lens</strong>. Later <strong>Use my lens</strong>; it's also in the new project lens list.</li>
+<li>To edit the file directly: <strong>Edit my gear library</strong>, then ④ → Advanced → <strong>Reload gear library</strong>.</li>
+</ul>
+<h2>9 Questions</h2>
+<table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The view is a mess, can't find things</td>
+<td><strong>Restore view</strong> at the top of the overview.</td>
+</tr>
+<tr>
+<td>Blender shows "Not responding"</td>
+<td>Wait a minute or two. If the status bar shows a download or time sweep, press Esc. If nothing moves, quit Blender and open <code>_lfsim备份.blend</code> next to your file.</td>
+</tr>
+<tr>
+<td>Dragging is slow</td>
+<td>Use <strong>Place</strong>; switch people to mannequin or sculpture.</td>
+</tr>
+<tr>
+<td>Previews are slow</td>
+<td>Overview → <strong>Beginner setup</strong> → tick NVIDIA rendering; lower <strong>Render long side (px)</strong> in ③ → Advanced; lower the quality in render settings.</td>
+</tr>
+<tr>
+<td>No LFSim in the sidebar</td>
+<td>Mouse over the 3D view, press N. Still missing: Edit → Preferences → Get Extensions, check LFSim is enabled.</td>
+</tr>
+<tr>
+<td>Site download fails</td>
+<td>Edit → Preferences → System → Network → Allow Online Access. Try <strong>Import real site</strong> in ① again after a few minutes. Still failing: see 7.4.</td>
+</tr>
+<tr>
+<td>Address not found</td>
+<td>Use coordinates: right-click the spot in Google Maps, click the numbers on the first line, paste into the search box.</td>
+</tr>
+<tr>
+<td>A building's height is wrong</td>
+<td>Select it, ① → Advanced → <strong>Set building height</strong> (see 4.3).</td>
+</tr>
+<tr>
+<td>Pictures are all black or all white</td>
+<td>The exposure is far off. Click <strong>Meter</strong> in ⑤ and use the suggested shutter or aperture.</td>
+</tr>
+<tr>
+<td>The ground glass preview is murky</td>
+<td>Normal: it simulates the ground glass under a dark cloth, which is dim. Use "Film" to see the photograph.</td>
+</tr>
+<tr>
+<td>"Focus plane on the ground" says the camera is too close</td>
+<td>The camera's height above the ground must be much more than the focal length. Raise the camera, or use three-point focus.</td>
+</tr>
+<tr>
+<td>"Three-point focus" wants three selected</td>
+<td>Shift + left-click exactly three things; the camera doesn't count.</td>
+</tr>
+<tr>
+<td>Sculpture / Real human buttons are grey</td>
+<td>MPFB isn't installed: Get Extensions, search MPFB, install.</td>
+</tr>
+<tr>
+<td>The lens won't focus</td>
+<td>See "longest lens about … mm" in ③; use a shorter lens; for convertibles untick "rear cell only".</td>
+</tr>
+<tr>
+<td>Sunrise and sunset are an hour off</td>
+<td>Check the time zone in ② → Advanced. It's filled in when you find a place; offline, type it, e.g. America/Los_Angeles.</td>
+</tr>
+<tr>
+<td>Location readings differ a lot from the plan</td>
+<td>Use the plan's "If the reading on site differs"; afterwards do the sky calibration in 5.1 and the review in chapter 6.</td>
+</tr>
+<tr>
+<td>The interface is in Chinese</td>
+<td>Blender's interface language is Chinese; change it and restart Blender.</td>
+</tr>
+</tbody>
+</table>
+<h2>10 Quick reference</h2>
+<p><strong>Keys</strong> (mouse over the 3D view)</p>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>N</td>
+<td>Open / close the sidebar</td>
+</tr>
+<tr>
+<td>Middle drag</td>
+<td>Orbit</td>
+</tr>
+<tr>
+<td>Shift + middle drag</td>
+<td>Pan</td>
+</tr>
+<tr>
+<td>Wheel</td>
+<td>Zoom</td>
+</tr>
+<tr>
+<td>Home</td>
+<td>Whole scene</td>
+</tr>
+<tr>
+<td>Numpad .</td>
+<td>Zoom to selected</td>
+</tr>
+<tr>
+<td>Numpad 0</td>
+<td>Camera view</td>
+</tr>
+<tr>
+<td>Numpad 7</td>
+<td>Top view</td>
+</tr>
+<tr>
+<td>G</td>
+<td>Move (then Z to raise/lower)</td>
+</tr>
+<tr>
+<td>R then Z</td>
+<td>Turn on the spot</td>
+</tr>
+<tr>
+<td>S</td>
+<td>Scale (for walls)</td>
+</tr>
+<tr>
+<td>Shift + left-click</td>
+<td>Select several</td>
+</tr>
+<tr>
+<td>Shift + right-click</td>
+<td>Place the 3D cursor</td>
+</tr>
+<tr>
+<td>Alt + Shift + Q</td>
+<td>LFSim pie: restore view, render a preview, light, place, save shot</td>
+</tr>
+<tr>
+<td>Ctrl + Z</td>
+<td>Undo</td>
+</tr>
+<tr>
+<td>Ctrl + S</td>
+<td>Save</td>
+</tr>
+<tr>
+<td>Esc</td>
+<td>Stop a download, time sweep, preview or click-to-place</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Panels</strong> (top to bottom)</p>
+<table>
+<thead>
+<tr>
+<th>Panel</th>
+<th>What's there</th>
+<th>Section</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LFSim Overview</td>
+<td>Restore view, new, demo, manual, beginner setup; status; display; render a preview; views; keep on the ground; check everything</td>
+<td>2, 4.8, 4.12</td>
+</tr>
+<tr>
+<td>Overview → Render settings</td>
+<td>Quality, realistic materials, haze, wet ground, far environment bake</td>
+<td>7.5</td>
+</tr>
+<tr>
+<td>① Location and people</td>
+<td>Find a place, import the site, people and their look, another location; scouting notes; Advanced: building height, winter, import from file, cursor coordinates</td>
+<td>4.3, 4.4, 5.1</td>
+</tr>
+<tr>
+<td>② Time and weather</td>
+<td>Date, time, weather, sunrise and sunset, forecast; Advanced: time zone, calibration factor</td>
+<td>4.7, 5.1</td>
+</tr>
+<tr>
+<td>③ Camera</td>
+<td>Body, lens, focus, aim, plane of focus on the ground, three-point focus, movements, ground glass options; Advanced: my lenses, render long side</td>
+<td>4.5, 4.6</td>
+</tr>
+<tr>
+<td>④ Lights and shaping</td>
+<td>Lights, reflectors, silks, flags, classic positions, orbit, frame check; a light's measured reading</td>
+<td>4.9, 5.1</td>
+</tr>
+<tr>
+<td>⑤ Exposure and metering</td>
+<td>Film, aperture, shutter, filters, metering, ratios, place on zone, zone analysis; Advanced: calibrate sky</td>
+<td>4.10, 5.1</td>
+</tr>
+<tr>
+<td>⑥ Shots and export</td>
+<td>Save and switch shots, time sweep, comparison renders, plan and shot sheet export</td>
+<td>4.7, 4.11, 4.13</td>
+</tr>
+<tr>
+<td>Project</td>
+<td>Brief, shot log and review, my settings and library, my gear</td>
+<td>5.2, 6, 8</td>
+</tr>
+</tbody>
+</table>
+<h2>11 Glossary</h2>
+<ul>
+<li><strong>Incident metering</strong>: the meter is at the subject, facing the camera, and measures the light falling on her, regardless of how light or dark she is. Good for portraits.</li>
+<li><strong>Spot metering</strong>: measuring how bright a small area of the picture is, from the camera. "Place in zone N" works this way.</li>
+<li><strong>lux</strong>: illuminance, how much light falls on a surface. Thousands of lux outdoors when overcast, tens of thousands at a sunny noon.</li>
+<li><strong>EV</strong>: exposure value. +1 EV is twice the light. EV in this add-on always means ISO 100.</li>
+<li><strong>Stop</strong>: a factor of two in light. 1/3 stop is the usual smallest step.</li>
+<li><strong>Lighting ratio</strong>: how much brighter the bright side is than the dark side. One stop is 1:2, two stops 1:4.</li>
+<li><strong>Zone system</strong>: brightness from black to white divided into zones 0 to X, zone V is mid grey. The lit side of Asian skin is usually zone V½ to VI.</li>
+<li><strong>Latitude</strong>: the range of brightness a film can record. Narrow for slide film, wide for negative film.</li>
+<li><strong>Bellows factor</strong>: focusing close moves the lens further from the film, the light gets dimmer, and you must give more exposure. Included automatically.</li>
+<li><strong>Reciprocity failure</strong>: at long exposures (about a second or more) film gets slower and needs more exposure. Included automatically.</li>
+<li><strong>Movements</strong>: rise/fall, shift, tilt and swing of the front and rear standards. Rise/fall and shift change the framing, not the perspective; tilt and swing move the plane of sharp focus.</li>
+<li><strong>Plane of focus</strong>: the plane that is sharpest. Without movements it faces the camera; front tilt lays it down, onto the ground if you like.</li>
+<li><strong>Image circle</strong>: the diameter the lens covers. Too much movement takes you outside it and the corners go dark.</li>
+<li><strong>Ground glass</strong>: the focusing screen at the back of a view camera, seen under a dark cloth, upside down and reversed.</li>
+<li><strong>Golden hour / blue hour</strong>: when the sun is low and warm before sunset; when the sky is still bright and blue after sunset.</li>
+<li><strong>Calibration factor</strong>: what the add-on multiplies the sky brightness by, worked out from your readings. 1 means not calibrated.</li>
+</ul>
+<p>Map data © OpenStreetMap contributors (ODbL).</p></body></html>

@@ -1,0 +1,24 @@
+schema_version = "1.0.0"
+
+id = "lfsim"
+version = "1.1.1"
+name = "LFSim"
+tagline = "Large format and film pre-production simulator for Cycles"
+maintainer = "Chouking"
+type = "add-on"
+
+blender_version_min = "4.5.0"
+
+license = ["SPDX:GPL-3.0-or-later"]
+
+tags = ["Camera", "Lighting", "Render"]
+
+# time zone data, so daylight saving time is right on every system (Windows has none built in)
+wheels = ["./wheels/tzdata-2026.6-py2.py3-none-any.whl"]
+
+[permissions]
+files = "Write shooting plans and shot sheets next to the .blend file, and your own settings, libraries and gear in your Blender user folder"
+network = "Address search (nominatim.openstreetmap.org); OpenStreetMap site data (overpass-api.de, overpass.kumi.systems); terrain heights (elevation.nationalmap.gov, api.opentopodata.org, api.open-meteo.com); weather forecasts and time zones (api.open-meteo.com, api.weather.gov); CC0 textures (api.polyhaven.com, dl.polyhaven.org)"
+
+[build]
+paths_exclude_pattern = ["__pycache__/", "/.git/", "/tools/", "/tests/", "/dist/", "/docs/*.md"]

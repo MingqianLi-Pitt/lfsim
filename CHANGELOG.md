@@ -1,0 +1,58 @@
+# 更新记录 / Changelog
+
+## 1.1.1
+
+**代码整理，功能和界面不变 / Code restructured; features and UI unchanged**
+- 分成 `core/`（纯计算，不用 Blender）、`scene/`、`export/`、`ui/` 四层，去掉了所有循环引用。
+  Split into four layers: `core/` (pure calculation, no Blender), `scene/`, `export/`, `ui/`; no import cycles.
+- 每个编号面板一个界面文件。One UI module per numbered sidebar panel.
+- 四种导出共用一个页面外壳和一套段落。All four exports share one page shell and one set of building blocks.
+- 删掉没用到的函数；同一个常量和小工具只写一次。Unused functions removed; shared constants and helpers defined once.
+- 修正：导出的配置文件里记录的插件版本不对（总写 1.0.1）。
+  Fix: exported config files recorded the wrong add-on version (always 1.0.1).
+- 修正：「焦平面贴地」按相机离脚下地面的高度算，有坡的地形上也对了（原来按离原点的高度）。
+  Fix: "Focus plane on the ground" uses the camera's height above the ground under it, so it is right on sloping terrain.
+- 修正：复盘得到的天空校准以前没法用上；现在 ② → 高级里有「用复盘得到的校准」。
+  Fix: the sky calibration learned from reviews can now be applied: ② → Advanced → "Use the calibration from your reviews".
+- 说明书重写：按一次真实拍摄的顺序，从准备、勘景校准、拍摄当天到复盘；补上移轴对焦、校准、对比渲染、资料库、我的器材、室内等。
+  Manual rewritten around one real shoot: preparation, scouting and calibration, the day, the review; adds focus with movements, calibration, comparison renders, libraries, my gear and indoors.
+
+## 1.1.0
+
+**不卡了 / No more freezing**
+- 视图里不再实时跑 Cycles。画面显示只有「摆位置」（实体）和「看光」（EEVEE）。
+  The viewport never runs Cycles: only Place (solid) and Light (EEVEE).
+- 新按钮「出一张预览」：照片、胶片、伪色、毛玻璃四种样子，单独窗口渲染，Blender 照常能用，Esc 停止。
+  New "Render a preview": photo, film, false colour or ground glass, in its own window; Esc stops it.
+- 新建项目时自动用 NVIDIA 显卡（OptiX）。New projects use the NVIDIA card (OptiX) automatically.
+- 「恢复正常」按钮：实体显示、关掉线框和透视、取消选中、视角回到人物。
+  "Restore view": solid display, no wireframe or x-ray, nothing selected, looking at the person.
+- 柔光箱校准每种只算一次，不再隐藏整个场景。Softbox calibration is computed once per kind and no longer hides the scene.
+- 远景要人移动约 10 米才重新烘焙。The far environment is re-baked only after the person moves about 10 m.
+
+**算得更对 / More accurate**
+- 时区按地点自动查，夏令时按日期自动算。Time zones are looked up per place; daylight saving follows the date.
+- 灯和相机显示离地高度。Lights and the camera show their height above the ground.
+- 按 G 移动时：人站在地面上，灯、反光板、相机保持离地高度，灯架跟着走。
+  Moving with G: people stay on the ground, lights/reflectors/camera keep their height, stands follow.
+
+**界面 / Interface**
+- 面板重排：只有 ①–⑥ 一套编号，每个设置只出现一次，不常用的收进「高级」。删掉了步骤清单和项目进度。
+  Panels reorganised: one numbering ①–⑥, every setting in one place, rarely used ones under Advanced. The checklist and project progress are gone.
+- 光圈只在 ⑤ 曝光里改；③ 相机显示镜头的最大光圈。Aperture is set in ⑤ Exposure; ③ Camera shows the lens's maximum aperture.
+- 中文和英文界面：跟着 Blender 的界面语言（换语言后重启 Blender）。
+  Chinese and English interface, following Blender's language (restart Blender after changing it).
+- 视角按钮：相机、人物、游标、全部。View buttons: camera, person, cursor, all.
+
+**我的配置 / My config**
+- 插件只带通用默认值；你的默认值、资料库、器材存在自己电脑上，可以导出、导入。
+  The add-on ships neutral defaults; your defaults, libraries and gear live on your computer and can be exported and imported.
+
+**示例 / Demo**
+- 「打开示例」：旧金山艺术宫，一个人、一盏灯、一块反光板、两个存好的镜头。
+  "Open demo": Palace of Fine Arts, San Francisco, with a person, a light, a reflector and two saved shots.
+
+**发布 / Publishing**
+- 导出的方案和拍摄单注明地图数据来自 OpenStreetMap。Exported plans credit OpenStreetMap.
+- 插件说明里列出所有会访问的网站。The manifest lists every website the add-on contacts.
+- 去掉了内置的具体地点和个人信息。Built-in places and personal details removed.

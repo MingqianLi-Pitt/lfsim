@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+# your own data, written by the add-on next to its files
+_user/
+# Blender backups and exports
+*.blend1
+lfsim_shots/
+# packages built by tests/run_all.sh
+dist/
