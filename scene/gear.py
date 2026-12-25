@@ -14,7 +14,7 @@ from .. import i18n
 
 from .colls import ROLE, active as _colls_active, selected as _colls_selected
 
-from bpy.props import EnumProperty, FloatProperty, StringProperty
+from bpy.props import FloatVectorProperty, EnumProperty, FloatProperty, StringProperty
 from mathutils import Matrix, Vector
 
 from ..core import units, expocalc
@@ -148,6 +148,12 @@ def load_preset(ld, key):
         ls.emit_h = float(h.get("emit_h", 0.0))
         ls.source_size = float(h.get("source_size_m", 0.1))
         ls.power_min = float(h.get("power_min_stops", -7))
+        em = str(h.get("emitter", "led")).upper()
+        ls.emitter = em if em in {e[0] for e in EMITTERS} else 'LED'
+        bicolor = ls.kind == 'CONTINUOUS' and ls.cct_max > ls.cct_min and ls.emitter == 'LED'
+        ls.warm_output = float(h.get("warm_output", 0.85 if bicolor else 1.0))
+        ls.rgb_mode = 'CCT'
+        ls.tint_gm = 0.0
     finally:
         del ls["_loading"]
 
@@ -197,10 +203,59 @@ def reference_output(light_data, scene):
     return "lux", h.get("lux_1m", 1000.0) * 2.0 ** (-m.get("loss_stops", 0.0))
 
 
+TUNGSTEN_K_PER_STOP = 0.1235   # filament: light ∝ V^3.4, colour temperature ∝ V^0.42 → K ∝ light^0.12
+
+
+def effective_cct(ls):
+    """Colour temperature the lamp really gives now, before gels (tungsten dims warmer)."""
+    if ls.kind == 'CONTINUOUS' and ls.emitter == 'TUNGSTEN':
+        return ls.cct * 2.0 ** (TUNGSTEN_K_PER_STOP * ls.power_stops)
+    return ls.cct
+
+
+def bicolour_factor(ls):
+    """Output at this colour temperature relative to the coolest end (1 for single-colour lights)."""
+    if ls.kind != 'CONTINUOUS' or ls.cct_max <= ls.cct_min or ls.emitter not in {'LED', 'RGB'}:
+        return 1.0
+    if ls.emitter == 'RGB' and ls.rgb_mode == 'COLOR':
+        return 1.0
+    m, m_cool, m_warm = 1e6 / ls.cct, 1e6 / ls.cct_max, 1e6 / ls.cct_min
+    t = min(max((m - m_cool) / (m_warm - m_cool), 0.0), 1.0)
+    return 1.0 + t * (ls.warm_output - 1.0)
+
+
+def light_colour(ls):
+    """(Blender light colour, use temperature, its luminance). Luminance < 1 means the light's colour
+    itself takes light away (a saturated RGB colour), so it also lowers the reported output."""
+    if ls.kind == 'CONTINUOUS' and ls.emitter == 'RGB' and ls.rgb_mode == 'COLOR':
+        c = [max(0.0, float(x)) for x in ls.rgb_color]
+        top = max(c) or 1.0
+        c = [x / top for x in c]
+        _loss, mired = gel_loss_and_mired(ls)
+        if mired:
+            f = units.mired_filter_rgb(mired)
+            c = [a * b for a, b in zip(c, f)]
+        return tuple(c), False, sum(a * b for a, b in zip(c, units.LUMA))
+    if ls.kind == 'CONTINUOUS' and ls.emitter == 'RGB' and abs(ls.tint_gm) > 0.01:
+        g = 10.0 ** (ls.tint_gm / 100.0)
+        k = units.kelvin_to_rgb(lamp_kelvin(ls))
+        lum = k[0] * units.LUMA[0] + k[1] * g * units.LUMA[1] + k[2] * units.LUMA[2]
+        return (1.0 / lum, g / lum, 1.0 / lum), True, 1.0
+    return (1.0, 1.0, 1.0), True, 1.0
+
+
+def lamp_kelvin(ls):
+    """Colour temperature leaving the light, gels included."""
+    _loss, mired = gel_loss_and_mired(ls)
+    return units.shift_kelvin(effective_cct(ls), mired)
+
+
 def current_output(light_data, scene):
     kind, ref = reference_output(light_data, scene)
-    loss, _mired = gel_loss_and_mired(light_data.lfsim)
-    return kind, ref * 2.0 ** (light_data.lfsim.power_stops - loss)
+    ls = light_data.lfsim
+    loss, _mired = gel_loss_and_mired(ls)
+    _c, _t, lum = light_colour(ls)
+    return kind, ref * 2.0 ** (ls.power_stops - loss) * bicolour_factor(ls) * lum
 
 
 def geometry_key(ld):
@@ -232,11 +287,13 @@ def update_light(ld, scene):
     else:
         lux = out
     calib = ls.calib if ls.calib > 0 else 1.0 / (4.0 * math.pi)
-    ld.energy = units.lux_to_w(lux) / calib
-    _loss, mired = gel_loss_and_mired(ls)
-    ld.use_temperature = True
-    ld.temperature = units.shift_kelvin(ls.cct, mired)
-    ld.color = (1.0, 1.0, 1.0)
+    colour, use_temp, lum = light_colour(ls)
+    # the light's colour already removes (1 - lum) of the output, so don't count it twice
+    ld.energy = units.lux_to_w(lux / max(lum, 1e-6)) / calib
+    ld.use_temperature = use_temp
+    if use_temp:
+        ld.temperature = lamp_kelvin(ls)
+    ld.color = colour
 
 
 @refresh.on_exposure(20)
@@ -323,6 +380,12 @@ def _on_stand(self, context):
             build_stand(ob, self.stand)
 
 
+EMITTERS = (('LED', "LED", "Same colour at any power"),
+            ('TUNGSTEN', "钨丝灯", "Gets warmer when dimmed (about 8% lower K per stop)"),
+            ('HMI', "镝灯 (HMI)", "Daylight; same colour at any power"),
+            ('RGB', "RGB 灯", "White at any colour temperature, or coloured light"))
+
+
 class LFSimLightSettings(bpy.types.PropertyGroup):
     head: StringProperty(name="灯头")
     preset: EnumProperty(name="预设", items=head_items, update=_on_preset,
@@ -363,6 +426,19 @@ class LFSimLightSettings(bpy.types.PropertyGroup):
     calib: FloatProperty(name="calib", default=0.0)
     calib_key: StringProperty()
     stand: EnumProperty(name="灯架", items=stand_items, update=_on_stand)
+    emitter: EnumProperty(name="发光类型", items=EMITTERS, default='LED', update=_on_light_update,
+                          description="Tungsten gets warmer when dimmed; RGB lights can make coloured light")
+    warm_output: FloatProperty(name="暖端亮度", default=1.0, min=0.2, max=2.0, update=_on_light_update,
+                               description=("Bi-colour lights: output at the warmest setting relative to the coolest "
+                                            "(warm LEDs are often dimmer, e.g. 0.85). In between it goes smoothly"))
+    rgb_mode: EnumProperty(name="RGB 模式", items=(('CCT', "白光 (色温)", ""), ('COLOR', "彩色", "")),
+                           default='CCT', update=_on_light_update)
+    rgb_color: FloatVectorProperty(name="颜色", subtype='COLOR', size=3, min=0.0, max=1.0,
+                                   default=(1.0, 0.25, 0.1), update=_on_light_update,
+                                   description="Coloured light: the brightest channel runs at full power, "
+                                               "so saturated colours are dimmer than white, as on real RGB lights")
+    tint_gm: FloatProperty(name="偏绿/偏品 (CC)", default=0.0, min=-30.0, max=30.0, update=_on_light_update,
+                           description="RGB white light: + = greener, - = more magenta, in CC filter units")
 
 
 # ---------------------------------------------------------------------------

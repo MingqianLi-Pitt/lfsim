@@ -139,6 +139,20 @@ class LFSIM_PT_meter(bpy.types.Panel):
                 box.label(text="现在的光圈快门正好", icon='CHECKMARK')
             else:
                 box.label(text="现在的设定%s %.1f 档" % ("过曝" if dev > 0 else "欠曝", abs(dev)), icon='ERROR')
+            from ..scene.meter import colour_report
+            rep = colour_report(scene, ob)
+            if rep:
+                cb = box.column(align=True)
+                for i, line in enumerate(rep["lines"]):
+                    cb.label(text=line, icon='COLOR' if i == 0 else 'BLANK1')
+                row = cb.row(align=True)
+                if rep["filter"]:
+                    row.operator("lfsim.apply_colour_filter", text="加 %s" % rep["filter"],
+                                 icon='ADD').filter_id = rep["filter"]
+                for lname, gid in rep["gels"].items():
+                    op = row.operator("lfsim.apply_gel", text="%s 加 %s" % (lname.split(" · ")[0], units.GELS[gid][0]),
+                                      icon='ADD')
+                    op.light, op.gel = lname, gid
         lay.separator()
         col = lay.column(align=True)
         col.operator("lfsim.analyze", text="曝光分区分析 (整张照片哪里过曝、哪里死黑)", icon='IMAGE_RGB')
@@ -202,6 +216,52 @@ class LFSIM_PT_film(bpy.types.Panel):
         box.label(text="曲线为近似拟合，用于预览", icon='INFO')
 
 
+class LFSIM_OT_apply_colour_filter(bpy.types.Operator):
+    """Put this colour filter in front of the lens (in a free filter slot). Meter again afterwards"""
+    bl_idname = "lfsim.apply_colour_filter"
+    bl_label = "加滤镜"
+    bl_options = {'REGISTER', 'UNDO'}
+
+    filter_id: bpy.props.StringProperty()
+
+    def execute(self, context):
+        s = context.scene.lfsim_exp
+        if self.filter_id not in units.LENS_FILTERS:
+            return {'CANCELLED'}
+        colour = [k for k, v in units.LENS_FILTERS.items() if v[1] != 0.0]
+        if s.filter1 == "NONE" or s.filter1 in colour:
+            s.filter1 = self.filter_id
+        else:
+            s.filter2 = self.filter_id
+        from .. import i18n
+        i18n.report(self, {'INFO'}, "已加 %s：再点一次「测光」" % self.filter_id)
+        return {'FINISHED'}
+
+
+class LFSIM_OT_apply_gel(bpy.types.Operator):
+    """Put this gel on the light (first free gel slot). Meter again afterwards"""
+    bl_idname = "lfsim.apply_gel"
+    bl_label = "加色片"
+    bl_options = {'REGISTER', 'UNDO'}
+
+    light: bpy.props.StringProperty()
+    gel: bpy.props.StringProperty()
+
+    def execute(self, context):
+        ob = bpy.data.objects.get(self.light)
+        if ob is None or ob.type != 'LIGHT' or self.gel not in units.GELS:
+            return {'CANCELLED'}
+        ls = ob.data.lfsim
+        colour = [k for k, v in units.GELS.items() if v[1] != 0.0]
+        if ls.gel1 == "NONE" or ls.gel1 in colour:
+            ls.gel1 = self.gel
+        else:
+            ls.gel2 = self.gel
+        from .. import i18n
+        i18n.report(self, {'INFO'}, "已给灯加色片：再点一次「测光」")
+        return {'FINISHED'}
+
+
 class LFSIM_OT_aperture_step(bpy.types.Operator):
     """Open up or stop down by a third of a stop, on the marked scale"""
     bl_idname = "lfsim.aperture_step"
@@ -225,6 +285,8 @@ class LFSIM_OT_aperture_step(bpy.types.Operator):
 
 
 classes = (
+    LFSIM_OT_apply_colour_filter,
+    LFSIM_OT_apply_gel,
     LFSIM_OT_aperture_step,
     LFSIM_PT_exposure,
     LFSIM_PT_exposure_advanced,

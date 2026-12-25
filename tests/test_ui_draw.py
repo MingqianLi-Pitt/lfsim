@@ -97,10 +97,18 @@ dump("after record", ["LFSIM_PT_project_review", "LFSIM_PT_shots"])
 def all_panels():
     for c in sorted(kids.get("", []), key=lambda k: getattr(k, "bl_order", 0)):
         show(c, 0)
+sel(person); bpy.ops.lfsim.add_light(head="rgb_panel_1x1", modifier="none")
+rgb = bpy.context.view_layer.objects.active
+rgb.data.lfsim.rgb_mode = 'COLOR'
+sel(person); bpy.ops.lfsim.add_light(head="fresnel_650", modifier="none")
+tung = bpy.context.view_layer.objects.active
+tung.data.lfsim.power_stops = -1.0
+sel(person); bpy.ops.lfsim.add_hazer()
+hazer = bpy.context.view_layer.objects.active
 for FOLDED in (True, False):
     for o in sc.objects: o.select_set(False)
     all_panels()
-    for ob in (light, refl, person, sc.camera):
+    for ob in (light, refl, person, sc.camera, rgb, tung, hazer):
         sel(ob); all_panels()
 errs = [l for l in OUT if "draw error" in l or "poll err" in l]
 print("TEST", "ok  " if not errs else "FAIL", "every panel draws (%d lines)" % len(OUT))

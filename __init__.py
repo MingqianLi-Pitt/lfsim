@@ -44,6 +44,7 @@ from .scene import (
     recipes,
     shots,
     forecast,
+    haze,
 )
 from .export import sweep, plan, shotsheet, compare
 from .ui import (
@@ -62,7 +63,7 @@ from .agent import bridge
 i18n.unpatch_props()
 
 SCENE = (perf, demo, config, gravity, farenv, realism, humans, camera, exposure, sky, gear, shaping, meter, film, groundglass,
-         site, scenekit, project, library, recipes, shots, forecast)
+         site, scenekit, project, library, recipes, shots, forecast, haze)
 EXPORT = (sweep, plan, shotsheet, compare)
 UI = (overview, onboard, wizard, site_panel, sky_panel, camera_panel, lights_panel, exposure_panel, shots_panel, project_panel)
 AGENT = (bridge,)

@@ -2,7 +2,7 @@
 h1{font-size:26px}h2{margin-top:36px;border-bottom:1px solid #ddd;padding-bottom:4px}h3{margin-top:24px}
 table{border-collapse:collapse;width:100%}td,th{border:1px solid #ddd;padding:6px 8px;vertical-align:top}th{background:#f5f5f5;text-align:left}
 code{background:#f3f3f3;padding:1px 4px;border-radius:3px}</style></head><body><h1>LFSim manual</h1>
-<p>For LFSim 1.2.5 and Blender 5.3.</p>
+<p>For LFSim 1.3.0 and Blender 5.3.</p>
 <h2>What this manual gets you</h2>
 <p>Work through chapters 1 to 6 and you will have prepared, shot and reviewed one real large format location shoot:</p>
 <ul>
@@ -83,7 +83,7 @@ code{background:#f3f3f3;padding:1px 4px;border-radius:3px}</style></head><body><
 <ol>
 <li>Open Blender, menu <strong>Edit → Preferences</strong>.</li>
 <li>Choose <strong>Get Extensions</strong> on the left, click the small arrow <strong>⌄</strong> at the top right, choose <strong>Install from Disk…</strong>.</li>
-<li>Pick <code>lfsim-1.2.5.zip</code> and click <strong>Install from Disk</strong>. Don't unzip it.</li>
+<li>Pick <code>lfsim-1.3.0.zip</code> and click <strong>Install from Disk</strong>. Don't unzip it.</li>
 <li>For the "sculpture" and "real human" people you also need MPFB: type <code>MPFB</code> in the search box at the top of the same page and click <strong>Install</strong>. Without it people are mannequins.</li>
 <li>Close Preferences, quit Blender and open it again.</li>
 </ol>
@@ -264,11 +264,16 @@ code{background:#f3f3f3;padding:1px 4px;border-radius:3px}</style></head><body><
 <li><strong>Everything else</strong> is under <strong>More settings</strong>, all editable: flash or continuous; for a flash the energy (Ws) and guide number (changing the energy updates the guide number); for a continuous light the watts and the illuminance at 1 m (changing the watts updates the illuminance); the CCT range and lowest power; without a modifier, the beam angle and the size of the emitting surface (panels and tubes light from their surface); gels, stand and measured reading. When a light is set up the way you like, <strong>Save as my light</strong> puts it in every preset list.</li>
 <li>To move it: select it and press <strong>G</strong>. To go around her: <strong>Drag around subject</strong>: mouse left/right goes around her, up/down changes the height, the wheel the distance; left-click confirms.</li>
 <li>For a classic portrait light: select the light, click <strong>Classic positions</strong> and pick butterfly, loop, Rembrandt, split, rim or clamshell, and the side. The distance stays the same.</li>
+<li><strong>Lights differ in colour</strong> (<strong>Emitter</strong> under <strong>More settings</strong>):</li>
+<li><strong>LED</strong>: same colour at any power. Bi-colour lights are usually dimmer at the warm end: <strong>Warm-end output</strong> is 85% by default; set it for your light. In between it changes smoothly, and the light's info shows "xx% output at this colour".</li>
+<li><strong>Tungsten</strong>: gets warmer when dimmed, about 8% lower K per stop (3200 K one stop down ≈ 2950 K). The info shows the real colour temperature now.</li>
+<li><strong>RGB</strong> (pocket, panel, tube and COB presets): a <strong>White / Colour</strong> switch appears. White sets the colour temperature and <strong>Green/magenta</strong>; Colour picks a colour, and the more saturated it is the dimmer it gets (pure red is about 1/5 of white), as on real RGB lights.</li>
 </ol>
 <p><strong>Reflectors, silks and flags</strong></p>
 <ul>
 <li><strong>Add reflector</strong>: choose a size and a face (white, silver, gold, black, and mirrors for a hard patch of light). Select it and click <strong>Aim reflection</strong>: it turns to bounce the sun (or the chosen light) onto her.</li>
 <li><strong>Add silk / flag</strong> (in ④ → <strong>More tools</strong>): with a light selected, a silk goes between the light and her; with no light selected it goes beside her. A flag blocks light to make one side darker.</li>
+<li><strong>Add hazer</strong> (also in <strong>More tools</strong>): an 8×8×3.5 m box of haze around her, so light beams show and the air takes a little contrast. Select it to set <strong>Visibility</strong> (light haze 30–50 m, visible beams 10–20 m, thick smoke 2–5 m) and size. Haze shows in renders and Light view; metering counts the light it takes; renders and metering get slower.</li>
 </ul>
 <p><strong>Setting the power</strong></p>
 <p>The easiest way is by ratio: meter first (4.10), select the light, then ⑤ → Metering → <strong>Set power by ratio</strong>, e.g. +1: at the meter point the light is then one stop brighter than the natural light.</p>
@@ -288,6 +293,7 @@ code{background:#f3f3f3;padding:1px 4px;border-radius:3px}</style></head><body><
 <li>with flash, the flash amount;</li>
 <li>the aperture an incident meter would suggest;</li>
 <li>whether the current settings are right, or over/under by how many stops.</li>
+<li><strong>the colour of the light</strong>: kelvin, how many mired warmer or cooler than the film (daylight film, 5500 K), greenish or magenta. When it is far off it suggests a lens filter (81, 82, 85, 80 series); a button such as <strong>Add 81A</strong> fits it. With daylight and lights mixed it says which light is cooler or warmer than the daylight and which CTO/CTB gel matches it, with a button that puts it on the light. Meter again afterwards.</li>
 <li>If it's wrong, change the shutter or aperture and click <strong>Meter</strong> again. If you only changed a light's power or switched it on/off, the second reading is instant.</li>
 </ol>
 <p>Bellows, filter and reciprocity corrections are already included; ⑤'s grey box lists each one.</p>
@@ -467,7 +473,7 @@ code{background:#f3f3f3;padding:1px 4px;border-radius:3px}</style></head><body><
 <li>The AI looks at every render and then changes positions, lights or exposure. You can watch in Blender, change things yourself, or tell it to stop.</li>
 <li>When you like it, ask it to save the shot and export the shooting plan.</li>
 </ol>
-<p><strong>What it can do</strong>: new project, find a place, download the real site, set date, time and weather; add people; move and turn anything (people, camera, lights, reflectors, meter points), including relative positions such as "2 m in front of her, to her left"; set lens, format, movements, focus, focus plane on the ground; add lights and change any light setting, add reflectors and silks; meter and apply the suggested exposure; render four looks (film, photo, false colour, ground glass); save shots and export plans.</p>
+<p><strong>What it can do</strong>: new project, find a place, download the real site, set date, time and weather; add people; move and turn anything (people, camera, lights, reflectors, meter points), including relative positions such as "2 m in front of her, to her left"; set lens, format, movements, focus, focus plane on the ground; add lights and change any light setting (RGB colours included), add reflectors, silks and a hazer; meter (colour included) and apply the suggested exposure; render four looks (film, photo, false colour, ground glass); save shots and export plans.</p>
 <p><strong>Safety</strong>: off by default. It only accepts connections from this computer, with a password that changes every time you switch it on; untick to disconnect. The AI can only use the operations LFSim gives it (saving the file and exporting plans included), nothing else on your computer.</p>
 <p><strong>Problems</strong>: if the AI says it can't connect, check that "Allow AI control" is still ticked and Blender is open. Renders are slow; ask it to start small (long side 600–1000).</p>
 <h2>8 My settings and my gear</h2>

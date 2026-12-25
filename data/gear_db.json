@@ -407,7 +407,8 @@
    "source_size_m": 0.15,
    "power_min_stops": -3,
    "mount": "spigot",
-   "estimate": true
+   "estimate": true,
+   "emitter": "tungsten"
   },
   "fresnel_1k": {
    "name": "钨丝聚光灯 1000W",
@@ -420,7 +421,8 @@
    "source_size_m": 0.18,
    "power_min_stops": -3,
    "mount": "spigot",
-   "estimate": true
+   "estimate": true,
+   "emitter": "tungsten"
   },
   "fresnel_2k": {
    "name": "钨丝聚光灯 2000W",
@@ -433,7 +435,8 @@
    "source_size_m": 0.25,
    "power_min_stops": -3,
    "mount": "spigot",
-   "estimate": true
+   "estimate": true,
+   "emitter": "tungsten"
   },
   "hmi_1200": {
    "name": "镝灯 1200W",
@@ -446,7 +449,8 @@
    "source_size_m": 0.25,
    "power_min_stops": -1.5,
    "mount": "spigot",
-   "estimate": true
+   "estimate": true,
+   "emitter": "hmi"
   },
   "practical_60": {
    "name": "家用灯泡 60W 白炽",
@@ -459,7 +463,74 @@
    "source_size_m": 0.06,
    "power_min_stops": -4,
    "mount": "lamp",
-   "estimate": true
+   "estimate": true,
+   "emitter": "tungsten"
+  },
+  "rgb_pocket": {
+   "name": "RGB 口袋灯 (RGBWW 12W)",
+   "kind": "continuous",
+   "watts": 12,
+   "lux_per_w": 25,
+   "lux_1m": 300,
+   "beam_deg": 110,
+   "cct": 5600,
+   "cct_min": 2500,
+   "cct_max": 10000,
+   "emit_w": 0.12,
+   "emit_h": 0.07,
+   "source_size_m": 0.12,
+   "power_min_stops": -6.6,
+   "emitter": "rgb",
+   "warm_output": 0.9
+  },
+  "rgb_panel_1x1": {
+   "name": "RGB 平板灯 1×1 (RGBWW 100W)",
+   "kind": "continuous",
+   "watts": 100,
+   "lux_per_w": 30,
+   "lux_1m": 3000,
+   "beam_deg": 90,
+   "cct": 5600,
+   "cct_min": 2500,
+   "cct_max": 10000,
+   "emit_w": 0.3,
+   "emit_h": 0.3,
+   "source_size_m": 0.3,
+   "power_min_stops": -6.6,
+   "emitter": "rgb",
+   "warm_output": 0.9
+  },
+  "rgb_tube_4ft": {
+   "name": "RGB 灯管 4 英尺 (RGBWW 40W)",
+   "kind": "continuous",
+   "watts": 40,
+   "lux_per_w": 15,
+   "lux_1m": 600,
+   "beam_deg": 180,
+   "cct": 5600,
+   "cct_min": 2700,
+   "cct_max": 10000,
+   "emit_w": 1.2,
+   "emit_h": 0.04,
+   "source_size_m": 0.04,
+   "power_min_stops": -6.6,
+   "emitter": "rgb",
+   "warm_output": 0.9
+  },
+  "rgb_cob_300": {
+   "name": "RGB 常亮 COB 300W (RGBWW)",
+   "kind": "continuous",
+   "watts": 300,
+   "lux_per_w": 60,
+   "lux_1m": 18000,
+   "beam_deg": 55,
+   "cct": 5600,
+   "cct_min": 2300,
+   "cct_max": 10000,
+   "source_size_m": 0.12,
+   "power_min_stops": -6.6,
+   "emitter": "rgb",
+   "warm_output": 0.9
   }
  },
  "modifiers": {

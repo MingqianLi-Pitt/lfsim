@@ -20,7 +20,7 @@ import sys
 import time
 
 PROTOCOL = "2025-06-18"
-VERSION = "1.2.5"
+VERSION = "1.3.0"
 
 # ---------------------------------------------------------------------------
 # talking to Blender
@@ -141,7 +141,9 @@ TOOLS = [
           "azimuth": N, "elevation": N, "distance": N, "stand": S, "power_stops": dict(N, description="0 = full power, -1 = half"),
           "cct": dict(N, description="K"), "position": POSITION})),
     ("set_light", "Change a light: preset, modifier, stand, position, or any of label kind (FLASH/CONTINUOUS) ws gn "
-                  "watts lux_1m cct cct_min cct_max beam emit_w emit_h source_size power_min power_stops gel1 gel2.",
+                  "watts lux_1m cct cct_min cct_max beam emit_w emit_h source_size power_min power_stops gel1 gel2, "
+                  "emitter (LED/TUNGSTEN/HMI/RGB; tungsten gets warmer when dimmed), warm_output (bi-colour output "
+                  "at the warm end), rgb_mode (CCT/COLOR), rgb_color [r,g,b] 0–1, tint_gm (CC, + = green).",
      {"type": "object", "properties": {"name": S, "preset": S, "modifier": S, "stand": S, "position": POSITION},
       "required": ["name"], "additionalProperties": True}),
     ("add_reflector", "Add a reflector near a subject, turned to bounce the sun (bounce='sun') or a light (its name).",
@@ -149,9 +151,17 @@ TOOLS = [
           "elevation": N, "distance": N, "bounce": S})),
     ("add_flag_or_silk", "Silk, flag or V-flat; with light given it goes between that light and the subject.",
      obj({"panel": dict(S, description="see list_presets panels"), "light": S, "subject": S})),
+    ("add_hazer", "Fog machine: fill the set (a box, default 8×8×3.5 m around the person) with haze so light beams "
+                  "show. visibility_m: light haze 30–50, visible beams 10–20, thick smoke 2–5. Renders and metering get "
+                  "slower; metering includes the light the haze takes.",
+     obj({"position": POSITION, "subject": S, "size": {"type": "array", "items": N}, "visibility_m": N})),
+    ("set_hazer", "Change a fog machine's visibility_m, size [w, d, h] or position.",
+     obj({"name": S, "visibility_m": N, "size": {"type": "array", "items": N}, "position": POSITION}, ["name"])),
     ("set_exposure", "Film, ISO, aperture, shutter (seconds), lens filters (list), compensation (stops).",
      obj({"film": S, "iso": I, "f_number": N, "shutter_s": N, "filters": {"type": "array", "items": S}, "compensation": N})),
-    ("meter", "Incident-meter every meter point (adds one at the first person's face if none). "
+    ("meter", "Incident-meter every meter point (lux, suggested aperture, and the colour of the light: kelvin, "
+              "green/magenta, how far from the film's balance, a suggested lens filter and gels to match lights to "
+              "daylight); adds one at the first person's face if none. "
               "set_exposure_to_suggestion corrects the shutter (keep='aperture') or aperture (keep='shutter').",
      obj({"set_exposure_to_suggestion": B, "keep": dict(S, enum=["aperture", "shutter"])})),
     ("render", "Render the camera view and show it. look: FILM (with the film's colour), PHOTO (plain), "

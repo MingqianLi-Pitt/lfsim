@@ -1,6 +1,6 @@
 # LFSim manual
 
-For LFSim 1.2.5 and Blender 5.3.
+For LFSim 1.3.0 and Blender 5.3.
 
 ## What this manual gets you
 
@@ -43,7 +43,7 @@ The whole manual uses one example: a full-length portrait of "Model A" at "Locat
 
 1. Open Blender, menu **Edit → Preferences**.
 2. Choose **Get Extensions** on the left, click the small arrow **⌄** at the top right, choose **Install from Disk…**.
-3. Pick `lfsim-1.2.5.zip` and click **Install from Disk**. Don't unzip it.
+3. Pick `lfsim-1.3.0.zip` and click **Install from Disk**. Don't unzip it.
 4. For the "sculpture" and "real human" people you also need MPFB: type `MPFB` in the search box at the top of the same page and click **Install**. Without it people are mannequins.
 5. Close Preferences, quit Blender and open it again.
 
@@ -257,11 +257,16 @@ If previews are slow, lower **Render long side (px)** in ③ → Advanced.
 4. **Everything else** is under **More settings**, all editable: flash or continuous; for a flash the energy (Ws) and guide number (changing the energy updates the guide number); for a continuous light the watts and the illuminance at 1 m (changing the watts updates the illuminance); the CCT range and lowest power; without a modifier, the beam angle and the size of the emitting surface (panels and tubes light from their surface); gels, stand and measured reading. When a light is set up the way you like, **Save as my light** puts it in every preset list.
 5. To move it: select it and press **G**. To go around her: **Drag around subject**: mouse left/right goes around her, up/down changes the height, the wheel the distance; left-click confirms.
 6. For a classic portrait light: select the light, click **Classic positions** and pick butterfly, loop, Rembrandt, split, rim or clamshell, and the side. The distance stays the same.
+7. **Lights differ in colour** (**Emitter** under **More settings**):
+   - **LED**: same colour at any power. Bi-colour lights are usually dimmer at the warm end: **Warm-end output** is 85% by default; set it for your light. In between it changes smoothly, and the light's info shows "xx% output at this colour".
+   - **Tungsten**: gets warmer when dimmed, about 8% lower K per stop (3200 K one stop down ≈ 2950 K). The info shows the real colour temperature now.
+   - **RGB** (pocket, panel, tube and COB presets): a **White / Colour** switch appears. White sets the colour temperature and **Green/magenta**; Colour picks a colour, and the more saturated it is the dimmer it gets (pure red is about 1/5 of white), as on real RGB lights.
 
 **Reflectors, silks and flags**
 
 - **Add reflector**: choose a size and a face (white, silver, gold, black, and mirrors for a hard patch of light). Select it and click **Aim reflection**: it turns to bounce the sun (or the chosen light) onto her.
 - **Add silk / flag** (in ④ → **More tools**): with a light selected, a silk goes between the light and her; with no light selected it goes beside her. A flag blocks light to make one side darker.
+- **Add hazer** (also in **More tools**): an 8×8×3.5 m box of haze around her, so light beams show and the air takes a little contrast. Select it to set **Visibility** (light haze 30–50 m, visible beams 10–20 m, thick smoke 2–5 m) and size. Haze shows in renders and Light view; metering counts the light it takes; renders and metering get slower.
 
 **Setting the power**
 
@@ -284,6 +289,7 @@ The add-on meters like an incident meter: the meter point is in front of her fac
    - with flash, the flash amount;
    - the aperture an incident meter would suggest;
    - whether the current settings are right, or over/under by how many stops.
+   - **the colour of the light**: kelvin, how many mired warmer or cooler than the film (daylight film, 5500 K), greenish or magenta. When it is far off it suggests a lens filter (81, 82, 85, 80 series); a button such as **Add 81A** fits it. With daylight and lights mixed it says which light is cooler or warmer than the daylight and which CTO/CTB gel matches it, with a button that puts it on the light. Meter again afterwards.
 4. If it's wrong, change the shutter or aperture and click **Meter** again. If you only changed a light's power or switched it on/off, the second reading is instant.
 
 Bellows, filter and reciprocity corrections are already included; ⑤'s grey box lists each one.
@@ -490,7 +496,7 @@ To test it yourself: with Blender open and "Allow AI control" ticked, run the tw
 3. The AI looks at every render and then changes positions, lights or exposure. You can watch in Blender, change things yourself, or tell it to stop.
 4. When you like it, ask it to save the shot and export the shooting plan.
 
-**What it can do**: new project, find a place, download the real site, set date, time and weather; add people; move and turn anything (people, camera, lights, reflectors, meter points), including relative positions such as "2 m in front of her, to her left"; set lens, format, movements, focus, focus plane on the ground; add lights and change any light setting, add reflectors and silks; meter and apply the suggested exposure; render four looks (film, photo, false colour, ground glass); save shots and export plans.
+**What it can do**: new project, find a place, download the real site, set date, time and weather; add people; move and turn anything (people, camera, lights, reflectors, meter points), including relative positions such as "2 m in front of her, to her left"; set lens, format, movements, focus, focus plane on the ground; add lights and change any light setting (RGB colours included), add reflectors, silks and a hazer; meter (colour included) and apply the suggested exposure; render four looks (film, photo, false colour, ground glass); save shots and export plans.
 
 **Safety**: off by default. It only accepts connections from this computer, with a password that changes every time you switch it on; untick to disconnect. The AI can only use the operations LFSim gives it (saving the file and exporting plans included), nothing else on your computer.
 

@@ -140,6 +140,57 @@ def shift_kelvin(kelvin, delta_mired):
     return 1e6 / max(m, 25.0)
 
 
+def rgb_to_cct(rgb):
+    """Colour of light (linear Rec.709) as (kelvin, tint_cc): the blackbody with the same warm/cool
+    balance, and how much greener (+) or more magenta (-) it is, in CC filter units
+    (CC10 = 0.10 density of green). None for no light."""
+    r, g, b = (max(float(c), 1e-9) for c in rgb)
+    if r + g + b < 1e-6:
+        return None
+    want = math.log(r / b)
+    lo, hi = 20.0, 1000.0           # mired: 50 000 K … 1000 K
+    for _ in range(40):             # r/b rises with mired
+        mid = (lo + hi) / 2
+        fr, _fg, fb = kelvin_to_rgb(1e6 / mid)
+        if math.log(fr / fb) < want:
+            lo = mid
+        else:
+            hi = mid
+    k = 1e6 / ((lo + hi) / 2)
+    fr, fg, fb = kelvin_to_rgb(k)
+    tint = math.log10((g / math.sqrt(r * b)) / (fg / math.sqrt(fr * fb)))
+    return k, 100.0 * tint
+
+
+def colour_advice(light_k, tint_cc, film_k, filter_mired=0.0):
+    """What the film sees and what fixes it.
+    Returns (delta_mired, lens filter id or None, tint advice or None):
+    delta > 0 = warmer than the film is balanced for."""
+    delta = mired(light_k) + filter_mired - mired(film_k)
+    fid = None
+    if abs(delta) >= 9.0:
+        colour = {k: v for k, v in LENS_FILTERS.items() if v[1] != 0.0}
+        fid = min(colour, key=lambda k: abs(delta + colour[k][1]))
+        if abs(delta + colour[fid][1]) >= abs(delta):
+            fid = None
+    tint = None
+    if tint_cc >= 7.5:
+        tint = "偏绿 · 镜头前约 CC%02dM，或灯上加减绿 (minus green) 色片" % (5 * round(tint_cc / 5))
+    elif tint_cc <= -7.5:
+        tint = "偏品 · 镜头前约 CC%02dG，或灯上加加绿 (plus green) 色片" % (5 * round(-tint_cc / 5))
+    return delta, fid, tint
+
+
+def gel_to_match(light_k, target_k):
+    """The CTO/CTB gel that brings a light nearest to a target colour, or None if within ~15 mired."""
+    need = mired(target_k) - mired(light_k)
+    if abs(need) < 15.0:
+        return None
+    colour = {k: v for k, v in GELS.items() if v[1] != 0.0}
+    gid = min(colour, key=lambda k: abs(need - colour[k][1]))
+    return gid if abs(need - colour[gid][1]) < abs(need) else None
+
+
 def mired_filter_rgb(delta_mired, ref_kelvin=5500.0):
     """Multiplicative RGB of a colour-conversion filter (luminance neutral)."""
     a = kelvin_to_rgb(ref_kelvin)
@@ -170,7 +221,16 @@ LENS_FILTERS = {
     "81A": ("81A", 18.0, 1.0 / 3.0),
     "81B": ("81B", 27.0, 1.0 / 3.0),
     "81C": ("81C", 35.0, 0.5),
+    "81EF": ("81EF", 53.0, 2.0 / 3.0),
+    "85C": ("85C", 81.0, 1.0 / 3.0),
+    "85": ("85", 112.0, 2.0 / 3.0),
     "85B": ("85B", 131.0, 2.0 / 3.0),
+    "82": ("82", -10.0, 1.0 / 3.0),
+    "82A": ("82A", -21.0, 1.0 / 3.0),
+    "82B": ("82B", -32.0, 2.0 / 3.0),
+    "82C": ("82C", -45.0, 2.0 / 3.0),
+    "80C": ("80C", -81.0, 1.0),
+    "80B": ("80B", -112.0, 5.0 / 3.0),
     "80A": ("80A", -131.0, 2.0),
     "ND3": ("ND 0.3", 0.0, 1.0),
     "ND6": ("ND 0.6", 0.0, 2.0),

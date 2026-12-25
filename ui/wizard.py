@@ -326,7 +326,8 @@ class LFSIM_OT_light_save_preset(bpy.types.Operator):
         if ls.kind == 'FLASH':
             h.update(ws=ls.ws, gn_m=ls.gn)
         else:
-            h.update(watts=ls.watts, lux_1m=ls.lux_1m, lux_per_w=ls.lux_per_w, cct_min=ls.cct_min, cct_max=ls.cct_max)
+            h.update(watts=ls.watts, lux_1m=ls.lux_1m, lux_per_w=ls.lux_per_w, cct_min=ls.cct_min, cct_max=ls.cct_max,
+                     emitter=ls.emitter.lower(), warm_output=ls.warm_output)
         if ls.emit_w > 0.0:
             h.update(emit_w=ls.emit_w, emit_h=ls.emit_h)
         p, data = _user_gear()

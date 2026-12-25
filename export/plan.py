@@ -127,6 +127,9 @@ def shot_section(scene, title, opts):
             erows.append(("测光 · " + ob.name, "%.0f lux，建议 %s%s" % (
                 ob["lfsim_amb_lux"], units.fstop_str(ob["lfsim_rec_n"]),
                 "（当前正确）" if abs(dev) < 0.17 else "（当前%s %.1f 档）" % ("过曝" if dev > 0 else "欠曝", abs(dev)))))
+            rep = meter.colour_report(scene, ob)
+            if rep:
+                erows.append(("色温 · " + ob.name, "；".join(rep["lines"])))
     alts = opts.get("alts", [])
     for lab, amb, rec, t_eq, has_flash in alts:
         erows.append(("备选 · " + lab, "约 %.0f lux：%s 用 %s，或快门不变用 %s%s" % (

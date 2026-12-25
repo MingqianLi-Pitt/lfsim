@@ -89,7 +89,7 @@ def _bake_material():
     return m
 
 
-def irradiance_many(scene, specs, samples=256, hidden=()):
+def irradiance_many(scene, specs, samples=256, hidden=(), rgb=False):
     """Irradiance (Blender W/m^2) at many points in ONE Cycles bake.
 
     specs: [(location, normal)]. Each becomes a small white square in one
@@ -165,7 +165,8 @@ def irradiance_many(scene, specs, samples=256, hidden=()):
     out = []
     for i in range(n):
         px = a[1:cell - 1, i * cell + 1:(i + 1) * cell - 1, :3].reshape(-1, 3).mean(0)
-        out.append(math.pi * float(np.dot(px, units.LUMA)))
+        e = math.pi * float(np.dot(px, units.LUMA))
+        out.append((e, tuple(math.pi * float(c) for c in px)) if rgb else e)
     return out
 
 
@@ -314,7 +315,7 @@ def light_contributions(scene, pts, samples=256):
     gkey = _contrib_key(scene)
     cache = scene.get("lfsim_contrib")
     names = [o.name for o in pts]
-    if cache and cache.get("key") == gkey and all(n in cache["pts"] for n in names):
+    if cache and cache.get("key") == gkey and "nat_rgb" in cache and all(n in cache["pts"] for n in names):
         pass
     else:
         # always every meter point of the scene: later single-point calls hit the cache
@@ -324,7 +325,9 @@ def light_contributions(scene, pts, samples=256):
         if farenv.ensure(scene):
             gkey = _contrib_key(scene)
         specs = [meter_normal(scene, o) for o in pts]
-        nat = irradiance_many(scene, specs, samples, hidden=arts)
+        nat_full = irradiance_many(scene, specs, samples, hidden=arts, rgb=True)
+        nat = [e for e, _c in nat_full]
+        nat_rgb = [list(c) for _e, c in nat_full]
         per = {}
         for L in arts:
             others = [o for o in arts if o is not L]
@@ -332,12 +335,16 @@ def light_contributions(scene, pts, samples=256):
             L.hide_render = False   # measured even when off, so switching it on costs nothing
             try:
                 # this light alone on top of nature, minus nature
-                e = irradiance_many(scene, specs, samples, hidden=others)
+                full = irradiance_many(scene, specs, samples, hidden=others, rgb=True)
             finally:
                 L.hide_render = was
-            per[L.name] = {"stops": L.data.lfsim.power_stops if getattr(L.data, "lfsim", None) else 0.0,
-                           "e": [max(0.0, a - b) for a, b in zip(e, nat)]}
-        cache = {"key": gkey, "pts": {nm: i for i, nm in enumerate(names)}, "nat": nat, "per": per}
+            lsl = getattr(L.data, "lfsim", None)
+            per[L.name] = {"stops": lsl.power_stops if lsl is not None else 0.0,
+                           "k": gear_lamp_kelvin(lsl) if lsl is not None else 0.0,
+                           "e": [max(0.0, a - b) for (a, _c), b in zip(full, nat)],
+                           "rgb": [[max(0.0, x - y) for x, y in zip(c, nc)] for (_a, c), nc in zip(full, nat_rgb)]}
+        cache = {"key": gkey, "pts": {nm: i for i, nm in enumerate(names)}, "nat": nat, "nat_rgb": nat_rgb,
+                 "per": per}
         scene["lfsim_contrib"] = cache
         _KEY_CACHE.clear()
     return cache
@@ -360,13 +367,22 @@ def _contrib_key(scene):
             for p in ls.bl_rna.properties.keys():
                 if p not in ("rna_type", "name", "power_stops") and not p.startswith("calib"):
                     v = getattr(ls, p, None)
-                    parts.append(round(v, 4) if isinstance(v, float) else v if isinstance(v, (int, str, bool)) else "")
+                    if isinstance(v, float):
+                        parts.append(round(v, 4))
+                    elif isinstance(v, (int, str, bool)):
+                        parts.append(v)
+                    elif hasattr(v, "__len__"):     # colours and other vectors
+                        parts.append(",".join("%.3f" % x for x in v))
+                    else:
+                        parts.append("")
         parts += [o.name, ld.type, round(getattr(ld, "size", 0.0), 3), round(getattr(ld, "spot_size", 0.0), 3)]
         parts += [round(x, 3) for x in o.matrix_world.translation]
         parts += [round(x, 3) for x in o.matrix_world.to_quaternion()]
     for o in scene.objects:
-        if o.get(ROLE) in {"PERSON", "METER", "REFLECTOR", "PANEL"}:
+        if o.get(ROLE) in {"PERSON", "METER", "REFLECTOR", "PANEL", "HAZE"}:
             parts += [o.name] + [round(x, 3) for x in o.matrix_world.translation]
+            if o.get(ROLE) == "HAZE":
+                parts += [round(x, 2) for x in o.scale] + [round(o.lfsim_haze_vis, 2)]
     cam = scene.camera
     if cam is not None:
         parts += [round(x, 2) for x in cam.matrix_world.translation]
@@ -392,6 +408,87 @@ def readings_from_contrib(scene, cache, name):
     return e_nat, e_nat + e_cont, e_flash
 
 
+def colour_from_contrib(scene, cache, name):
+    """Colour of the light falling on one point now, as the film sees it:
+    (kelvin, tint_cc, natural-light kelvin or None). Flash and continuous light are weighted
+    by what they put on the film (render irradiance already includes shutter and reciprocity)."""
+    i = cache["pts"][name]
+    nat = list(cache.get("nat_rgb", [[0, 0, 0]])[i])
+    tot = list(nat)
+    for o in artificial_light_objects(scene):
+        c = cache["per"].get(o.name)
+        if c is None or o.hide_render or "rgb" not in c:
+            continue
+        ls = getattr(o.data, "lfsim", None)
+        now = ls.power_stops if ls is not None else 0.0
+        k = 2.0 ** (now - c["stops"])
+        col = c["rgb"][i]
+        if ls is not None and ls.emitter == 'TUNGSTEN' and c.get("k"):
+            # dimmed or raised since the bake: the filament changed colour too
+            a, b = units.kelvin_to_rgb(c["k"]), units.kelvin_to_rgb(gear_lamp_kelvin(ls))
+            col = [x * bb / aa for x, aa, bb in zip(col, a, b)]
+        tot = [a + b * k for a, b in zip(tot, col)]
+    t = units.rgb_to_cct(tot)
+    nk = units.rgb_to_cct(nat)
+    if t is None:
+        return None, 0.0, None
+    nat_share = sum(nat) / max(sum(tot), 1e-12)
+    return t[0], t[1], (nk[0] if nk is not None and nat_share > 0.1 else None)
+
+
+def colour_report(scene, ob):
+    """Plain-words colour reading of a measured meter point, or None.
+    {"kelvin", "tint_cc", "delta_mired", "lines": [...], "filter": id or None, "gels": {light: gel id}}"""
+    if "lfsim_cct" not in ob:
+        return None
+    from ..core import expocalc
+    es = scene.lfsim_exp
+    k = float(ob["lfsim_cct"])
+    tint = float(ob.get("lfsim_tint_cc", 0.0))
+    film_k = units.FILMS[es.film][2]
+    delta, fid, tint_txt = units.colour_advice(k, tint, film_k, expocalc.filter_mired(es))
+    lines = []
+    if abs(delta) < 9.0:
+        lines.append("色温 %.0f K · 跟胶片 (%d K) 对得上" % (k, film_k))
+    else:
+        lines.append(("色温 %.0f K · 比胶片暖 %.0f mired" if delta > 0 else "色温 %.0f K · 比胶片冷 %.0f mired")
+                     % (k, abs(delta)))
+        if fid:
+            f = units.LENS_FILTERS[fid]
+            lines.append("镜头前加 %s 可修正 (损失 %.1f 档)" % (f[0], f[2]))
+    if tint_txt:
+        lines.append(tint_txt)
+    gels = {}
+    nat_k = ob.get("lfsim_nat_cct")
+    if nat_k:
+        for o in artificial_light_objects(scene):
+            ls = getattr(o.data, "lfsim", None)
+            if ls is None or o.hide_render or (ls.emitter == 'RGB' and ls.rgb_mode == 'COLOR'):
+                continue
+            lamp_k = gear_lamp_kelvin(ls)
+            gid = units.gel_to_match(lamp_k, nat_k)
+            if gid:
+                gels[o.name] = gid
+                lines.append(("%s 比自然光 (%.0f K) 冷，灯上加 %s 能配上" if lamp_k > nat_k else
+                              "%s 比自然光 (%.0f K) 暖，灯上加 %s 能配上") % (_short(o.name), nat_k, units.GELS[gid][0]))
+    return {"kelvin": round(k), "tint_cc": round(tint, 1), "delta_mired": round(delta), "filter": fid,
+            "gels": gels, "lines": lines}
+
+
+def gear_gel_mired(ls):
+    from . import gear
+    return gear.gel_loss_and_mired(ls)
+
+
+def gear_lamp_kelvin(ls):
+    from . import gear
+    return gear.lamp_kelvin(ls)
+
+
+def _short(name):
+    return name.split(" · ")[0]
+
+
 def measure_all(scene, pts=None, samples=256):
     """Incident readings for every meter point; one shared set of bakes."""
     from . import exposure
@@ -414,6 +511,13 @@ def measure_all(scene, pts=None, samples=256):
         ob["lfsim_flash_lxs"] = flash_lxs
         ob["lfsim_rec_n"] = n_rec
         ob["lfsim_dev_stops"] = 2.0 * math.log2(n_rec / n_cur)
+        k, tint, nat_k = colour_from_contrib(scene, cache, ob.name)
+        for key, v in (("lfsim_cct", k), ("lfsim_tint_cc", tint), ("lfsim_nat_cct", nat_k)):
+            if v is None:
+                if key in ob:
+                    del ob[key]
+            else:
+                ob[key] = float(v)
         ob["lfsim_key"] = key
         out[ob] = (amb_lux, flash_lxs, n_rec)
     return out

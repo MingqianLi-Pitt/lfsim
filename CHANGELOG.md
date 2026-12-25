@@ -1,5 +1,19 @@
 # 更新记录 / Changelog
 
+## 1.3.0
+
+**光的颜色 / Colour of light**
+- 测光同时测色温：每个测光点显示色温、比胶片暖或冷多少 mired、偏绿还是偏品；建议镜头滤镜（新增 81EF、82、82A–C、80B、80C、85、85C），天光加灯时建议给哪盏灯加哪张 CTO/CTB，都能一键加上。方案和 AI 状态里也有。
+  The meter reads colour too: kelvin, mired off the film's balance, green/magenta; suggests a lens filter (81EF, 82, 82A–C, 80B, 80C, 85, 85C added) and the CTO/CTB that matches a light to daylight, each one click. Also in the plan and the AI status.
+- 灯的「发光类型」：LED、钨丝灯（调暗变暖，约每档 8%）、镝灯、RGB 灯。双色温灯有「暖端亮度」。
+  Emitter type per light: LED, tungsten (warmer when dimmed, ~8% per stop), HMI, RGB. Bi-colour lights have a warm-end output.
+- RGB 常亮灯（口袋灯、平板、灯管、COB）：白光（色温 + 偏绿/偏品）或彩色；越饱和越暗。
+  RGB continuous lights (pocket, panel, tube, COB): white (CCT + green/magenta) or colour; saturated colours are dimmer.
+
+**造雾机 / Hazer**
+- ④ → 更多工具 → 加造雾机：一盒均匀的雾，光束显出来；按能见距离设浓度；测光算进雾吃掉的光。
+  ④ → More tools → Add hazer: a box of even haze so beams show; density by visibility; metering includes it.
+
 ## 1.2.5
 
 - 修正：倒易律补偿只算在环境光上。闪光只亮约 1/1000 秒，没有倒易律失效；以前长曝光时闪光部分在渲染和测光建议里都被多扣了。

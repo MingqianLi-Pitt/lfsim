@@ -2,7 +2,7 @@
 h1{font-size:26px}h2{margin-top:36px;border-bottom:1px solid #ddd;padding-bottom:4px}h3{margin-top:24px}
 table{border-collapse:collapse;width:100%}td,th{border:1px solid #ddd;padding:6px 8px;vertical-align:top}th{background:#f5f5f5;text-align:left}
 code{background:#f3f3f3;padding:1px 4px;border-radius:3px}</style></head><body><h1>LFSim 使用说明书</h1>
-<p>适用版本：LFSim 1.2.5，Blender 5.3。</p>
+<p>适用版本：LFSim 1.3.0，Blender 5.3。</p>
 <h2>这份说明能帮你做到什么</h2>
 <p>照着第 1 章到第 6 章做一遍，你会完成一次真实的外景大画幅拍摄：</p>
 <ul>
@@ -83,7 +83,7 @@ code{background:#f3f3f3;padding:1px 4px;border-radius:3px}</style></head><body><
 <ol>
 <li>打开 Blender，菜单 <strong>编辑 → 偏好设置</strong>。</li>
 <li>左边选 <strong>获取扩展</strong>，点右上角的小箭头 <strong>⌄</strong>，选 <strong>从磁盘安装…</strong>。</li>
-<li>找到 <code>lfsim-1.2.5.zip</code>，点 <strong>从磁盘安装</strong>。不用解压。</li>
+<li>找到 <code>lfsim-1.3.0.zip</code>，点 <strong>从磁盘安装</strong>。不用解压。</li>
 <li>想用「雕塑」和「真人」两种人物，还要装 MPFB：同一页上方搜索框输入 <code>MPFB</code>，点 <strong>安装</strong>。不装也能用，人物是木头人。</li>
 <li>关掉偏好设置，关掉 Blender 再打开一次。</li>
 </ol>
@@ -264,11 +264,16 @@ code{background:#f3f3f3;padding:1px 4px;border-radius:3px}</style></head><body><
 <li><strong>其他参数</strong>点开 <strong>更多参数</strong>，全都能改：闪光灯还是常亮灯；闪光灯的能量（Ws）和闪光指数，改能量时闪光指数会跟着变；常亮灯的瓦数和 1 米照度，改瓦数时照度会跟着变；色温范围、最低功率；没装附件时的光束角和发光面大小（平板灯、光管就是靠发光面出光）；色片、灯架、实测读数。调好一盏灯，点 <strong>存为我的灯</strong>，以后在预设里直接选。</li>
 <li>移动：选中灯按 <strong>G</strong>。想绕着她转：点 <strong>绕主体拖动</strong>，鼠标左右是绕着她转，上下是升降，滚轮是远近，左键确认。</li>
 <li>想要经典的人像光：选中灯，点 <strong>经典布光位</strong>，选蝴蝶光、环形光、伦勃朗光、侧光、轮廓光或蚌壳光，再选左右。距离不变，只换位置。</li>
+<li><strong>不同的灯，颜色表现不一样</strong>（在 <strong>更多参数</strong> 里的「发光」）：</li>
+<li><strong>LED</strong>：调功率不变色。双色温灯调色温时，暖端一般比冷端暗，<strong>暖端亮度</strong> 默认 85%，按你的灯改；中间平滑过渡。灯信息里会写「这个色温亮度 xx%」。</li>
+<li><strong>钨丝灯</strong>：调暗会变暖，每暗一档约低 8%（3200 K 调暗一档约 2950 K）。灯信息里写着现在的实际色温。</li>
+<li><strong>RGB 灯</strong>（预设里有口袋灯、平板、灯管、COB）：上面多一个 <strong>白光 / 彩色</strong> 开关。白光时调色温，还能调 <strong>偏绿/偏品</strong>；彩色时选颜色，越饱和的颜色越暗（纯红大约只有白光的 1/5），跟真的 RGB 灯一样。</li>
 </ol>
 <p><strong>反光板、柔光布、黑旗</strong></p>
 <ul>
 <li><strong>添加反光板</strong>：选大小和面（白、银、金、黑，也有镜子和镜面，用来打一块硬光）。选中反光板，点 <strong>对准反射</strong>，它会转到把太阳（或选的那盏灯）反射到她身上的角度。</li>
 <li><strong>加柔光布 / 黑旗</strong>（在 ④ 的 <strong>更多工具</strong> 里）：选中一盏灯再加，柔光布会放在灯和人之间；没选灯时放在人旁边。黑旗用来挡光、让一边更暗。</li>
+<li><strong>加造雾机</strong>（同在 <strong>更多工具</strong> 里）：在人周围放一个 8×8×3.5 米的雾，光束会显出来，画面反差也会被空气吃掉一点。选中雾可以改 <strong>能见距离</strong>（薄雾 30–50 米、看得见光束 10–20 米、浓烟 2–5 米）和范围。雾只在渲染和「看光」里看得到，测光会算进雾吃掉的光；出图和测光会慢一些。</li>
 </ul>
 <p><strong>定灯的功率</strong></p>
 <p>最省事的办法是让插件按光比算：先做 4.10 的测光，再选中灯，⑤ → 测光 → <strong>按光比设功率</strong>，比如填 +1，灯在测光点的亮度就比自然光亮 1 档。</p>
@@ -288,6 +293,7 @@ code{background:#f3f3f3;padding:1px 4px;border-radius:3px}</style></head><body><
 <li>有闪光灯时，闪光的量；</li>
 <li>入射表建议的光圈；</li>
 <li>现在的设定是正好，还是过曝、欠曝几档。</li>
+<li><strong>光的颜色</strong>：色温多少 K、比胶片（日光片 5500 K）暖还是冷多少 mired、偏绿还是偏品。差得多时会建议镜头前加哪片滤镜（81、82、85、80 系列），点 <strong>加 81A</strong> 这种按钮就装上；天光和灯混用时，还会告诉你哪盏灯比自然光冷或暖、加哪张 CTO/CTB 能配上，点按钮就给灯加上。加完再点一次 <strong>测光</strong>。</li>
 <li>不对就改快门或光圈，再点一次 <strong>测光</strong>。只改了灯的功率或开关时，第二次测光是瞬间出来的。</li>
 </ol>
 <p>皮腔补偿、滤镜补偿、长曝光的倒易律补偿都已经自动算进去，⑤ 的灰框里会一项项写出来。</p>
@@ -467,7 +473,7 @@ code{background:#f3f3f3;padding:1px 4px;border-radius:3px}</style></head><body><
 <li>AI 每出一张图都会自己看，再改位置、灯或曝光。你可以随时在 Blender 里看、自己动手改，或者叫它停。</li>
 <li>满意了让它「存成镜头」「导出拍摄方案」。</li>
 </ol>
-<p><strong>它能做什么</strong>：新建项目、搜地点、下载真实场地、改日期时间天气；放人、移动和转向任何东西（人、相机、灯、反光板、测光点），可以说「她左前方 2 米」这种相对位置；设镜头、画幅、移轴、对焦、焦平面贴地；加灯、改灯的任何参数、加反光板和柔光布；测光并按建议改曝光；出四种图（胶片、照片、伪色、毛玻璃）；存镜头、导出方案。</p>
+<p><strong>它能做什么</strong>：新建项目、搜地点、下载真实场地、改日期时间天气；放人、移动和转向任何东西（人、相机、灯、反光板、测光点），可以说「她左前方 2 米」这种相对位置；设镜头、画幅、移轴、对焦、焦平面贴地；加灯、改灯的任何参数（包括 RGB 灯的颜色）、加反光板、柔光布和造雾机；测光（含色温）并按建议改曝光；出四种图（胶片、照片、伪色、毛玻璃）；存镜头、导出方案。</p>
 <p><strong>安全</strong>：默认是关的。只接受这台电脑上的连接，而且要一个每次重新生成的口令；取消勾选就断开。AI 只能用 LFSim 给它的这些操作（包括存文件、导出方案），碰不到电脑上别的东西。</p>
 <p><strong>出问题</strong>：AI 说连不上，就看「允许 AI 控制」是不是还勾着、Blender 有没有开着。出图慢是正常的；让它先用小图（长边 600–1000）试。</p>
 <h2>8 我的配置和我的器材</h2>

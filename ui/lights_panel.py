@@ -19,9 +19,15 @@ def draw_light_settings(lay, scene, ob):
     # basic: what you change most
     col.prop(ls, "preset", text="")
     col.prop(ls, "modifier", text="")
+    rgb_colour = ls.kind == 'CONTINUOUS' and ls.emitter == 'RGB'
+    if rgb_colour:
+        col.row(align=True).prop(ls, "rgb_mode", expand=True)
     row = col.row(align=True)
     row.prop(ls, "power_stops")
-    row.prop(ls, "cct")
+    if rgb_colour and ls.rgb_mode == 'COLOR':
+        row.prop(ls, "rgb_color", text="")
+    else:
+        row.prop(ls, "cct")
     row = col.row(align=True)
     row.operator("lfsim.orbit", text="绕主体拖动", icon='ORIENTATION_GIMBAL')
     row.operator("lfsim.light_pattern", text="经典布光位", icon='LIGHT_SPOT')
@@ -35,11 +41,16 @@ def draw_light_settings(lay, scene, ob):
             c.prop(ls, "ws")
             c.prop(ls, "gn")
         else:
+            c.prop(ls, "emitter", text="发光")
             c.prop(ls, "watts")
             c.prop(ls, "lux_1m")
             row = c.row(align=True)
             row.prop(ls, "cct_min", text="色温下限")
             row.prop(ls, "cct_max", text="上限")
+            if ls.cct_max > ls.cct_min and ls.emitter in {'LED', 'RGB'}:
+                c.prop(ls, "warm_output", text="暖端亮度 (相对冷端)")
+            if ls.emitter == 'RGB' and ls.rgb_mode == 'CCT':
+                c.prop(ls, "tint_gm")
         c.prop(ls, "power_min")
         m = modifier(ld)
         if m.get("proxy") == "none" and m.get("kind") == "spot":
@@ -56,8 +67,19 @@ def draw_light_settings(lay, scene, ob):
         more.operator("lfsim.light_save_preset", icon='IMPORT')
     info = box.column(align=True)
     info.label(text=light_summary(ld, scene))
-    _loss, mired = gel_loss_and_mired(ls)
-    info.label(text="色温 %.0f K" % units.shift_kelvin(ls.cct, mired))
+    from ..scene.gear import lamp_kelvin, light_colour, bicolour_factor
+    from .. import i18n
+    if ls.kind == 'CONTINUOUS' and ls.emitter == 'RGB' and ls.rgb_mode == 'COLOR':
+        _c, _u, lum = light_colour(ls)
+        info.label(text=i18n.tr("彩色光 · 亮度是白光的 %.0f%%") % (100 * lum))
+    else:
+        txt = i18n.tr("色温 %.0f K") % lamp_kelvin(ls)
+        if ls.kind == 'CONTINUOUS' and ls.emitter == 'TUNGSTEN' and ls.power_stops < -0.05:
+            txt += i18n.tr(" (调暗后变暖)")
+        f = bicolour_factor(ls)
+        if abs(f - 1.0) > 0.01:
+            txt += i18n.tr(" · 这个色温亮度 %.0f%%") % (100 * f)
+        info.label(text=txt)
     subj = None
     for con in ob.constraints:
         if con.type == 'DAMPED_TRACK' and con.target:
@@ -111,9 +133,13 @@ class LFSIM_PT_gear(bpy.types.Panel):
             box.label(text="%s · %s" % (ob.name, f.get("name", "")))
             box.operator_menu_enum("lfsim.set_reflector_face", "face", text="换面")
             box.operator("lfsim.aim_reflector", icon='CON_TRACKTO')
-        tools = fold(lay, "lfsim_gear_tools", "更多工具 (柔光布、黑旗、入镜检查…)")
+        if ob is not None and ob.get(ROLE) == "HAZE":
+            from ..scene import haze
+            haze.draw(lay, ob)
+        tools = fold(lay, "lfsim_gear_tools", "更多工具 (柔光布、黑旗、造雾机、入镜检查…)")
         if tools is not None:
             tools.operator("lfsim.add_panel", text="加柔光布 / 黑旗", icon='MESH_PLANE')
+            tools.operator("lfsim.add_hazer", text="加造雾机 (让光束显出来)", icon='OUTLINER_OB_VOLUME')
             row = tools.row(align=True)
             row.operator("lfsim.frame_check", icon='HIDE_OFF')
             from ..scene.colls import scene_coll

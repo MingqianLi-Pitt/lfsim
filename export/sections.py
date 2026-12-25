@@ -362,7 +362,8 @@ def exposure_alternatives(scene, samples=64):
     if not pts or not sk.enabled:
         return []
     mp = pts[0]
-    keep = {k: mp.get(k) for k in ("lfsim_amb_lux", "lfsim_flash_lxs", "lfsim_rec_n", "lfsim_dev_stops", "lfsim_nat_lux")}
+    keep = {k: mp.get(k) for k in ("lfsim_amb_lux", "lfsim_flash_lxs", "lfsim_rec_n", "lfsim_dev_stops", "lfsim_nat_lux",
+                                   "lfsim_cct", "lfsim_tint_cc", "lfsim_nat_cct", "lfsim_key")}
     cond0 = sk.condition
     n_plan, _bf = exposure.aperture(scene)
     t_plan = expocalc.shutter_seconds(scene.lfsim_exp)
@@ -380,6 +381,8 @@ def exposure_alternatives(scene, samples=64):
         for k, v in keep.items():
             if v is not None:
                 mp[k] = v
+            elif k in mp:
+                del mp[k]
     return out
 
 

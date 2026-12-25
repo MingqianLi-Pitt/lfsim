@@ -199,6 +199,9 @@ def status():
                                   modifier=ls.modifier, power_stops=round(ls.power_stops, 2), cct=round(ls.cct),
                                   output=gear.light_summary(o.data, scene)))
     out["reflectors"] = [_desc(o) for o in gear.reflectors(scene)]
+    from ..scene import haze
+    out["hazers"] = [dict(_desc(o), visibility_m=round(o.lfsim_haze_vis, 1), size=list(o.lfsim_haze_size))
+                     for o in haze.hazers(scene)]
     es = scene.lfsim_exp
     from ..scene import exposure
     n, _bf = exposure.aperture(scene)
@@ -212,6 +215,9 @@ def status():
             m.update(lux=round(ob["lfsim_amb_lux"], 1), ev100=round(units.ev100_from_lux(ob["lfsim_amb_lux"], es.meter_c), 2),
                      suggested_f=round(ob["lfsim_rec_n"], 2), off_by_stops=round(ob.get("lfsim_dev_stops", 0.0), 2),
                      fresh=bool(meter.is_fresh(scene, ob.get("lfsim_key"))))
+            rep = meter.colour_report(scene, ob)
+            if rep:
+                m["colour"] = rep
         out["meters"].append(m)
     out["shots"] = [sh.name for sh in scene.lfsim_shots]
     out["warnings"] = ["%s: %s" % (c, w) for c, w in collect_warnings(scene)]
@@ -538,7 +544,8 @@ def set_camera(position=None, aim_at=None, focus_on=None, format=None, orientati
 # ---------------------------------------------------------------------------
 
 LIGHT_FIELDS = ("label", "kind", "ws", "gn", "watts", "lux_1m", "cct", "cct_min", "cct_max", "beam", "emit_w", "emit_h",
-                "source_size", "power_min", "power_stops", "gel1", "gel2", "measured_ref")
+                "source_size", "power_min", "power_stops", "gel1", "gel2", "measured_ref",
+                "emitter", "warm_output", "rgb_mode", "rgb_color", "tint_gm")
 
 
 def add_light(preset="cob_300", modifier="softbox_60x90", subject=None, azimuth=45.0, elevation=25.0, distance=1.6,
@@ -585,8 +592,10 @@ def set_light(name, preset=None, modifier=None, stand=None, position=None, **fie
             continue
         if k not in LIGHT_FIELDS:
             raise Error("灯没有这个参数：%s (可以改：%s)" % (k, ", ".join(LIGHT_FIELDS)))
-        if k == "kind":
+        if k in ("kind", "emitter", "rgb_mode"):
             v = str(v).upper()
+        if k == "rgb_color":
+            v = [float(x) for x in v][:3]
         setattr(ls, k, v)
     if stand:
         ls.stand = stand
@@ -601,7 +610,11 @@ def light_info(name):
     ob = _obj(name, {"LIGHT"})
     ls = ob.data.lfsim
     d = _desc(ob)
-    d.update({k: (round(getattr(ls, k), 3) if isinstance(getattr(ls, k), float) else getattr(ls, k)) for k in LIGHT_FIELDS})
+    for k in LIGHT_FIELDS:
+        v = getattr(ls, k)
+        d[k] = round(v, 3) if isinstance(v, float) else ([round(x, 3) for x in v] if hasattr(v, "__len__") and
+                                                         not isinstance(v, str) else v)
+    d["lamp_kelvin"] = round(gear.lamp_kelvin(ls))
     d.update(kind="light", type=ls.kind.lower(), preset=ls.head, modifier=ls.modifier, stand=ls.stand,
              output=gear.light_summary(ob.data, _scene()))
     return d
@@ -634,6 +647,34 @@ def add_flag_or_silk(panel="SILK_FULL_120", light=None, subject=None):
         _select(_person(subject))
     bpy.ops.lfsim.add_panel('EXEC_DEFAULT', panel=panel)
     return _desc(bpy.context.view_layer.objects.active)
+
+
+def add_hazer(position=None, subject=None, size=(8.0, 8.0, 3.5), visibility_m=20.0):
+    """Fill the set with haze so light beams show. visibility_m: light haze 30–50, beams 10–20, smoke 2–5."""
+    from ..scene import haze
+    scene = _scene()
+    if position:
+        c = resolve_position(position)
+    else:
+        c = _person(subject).matrix_world.translation.copy()
+    ob = haze.add_hazer(scene, c, tuple(float(x) for x in size), float(visibility_m),
+                        ground_z=_ground_z(c.x, c.y))
+    return dict(_desc(ob), visibility_m=ob.lfsim_haze_vis, size=list(ob.lfsim_haze_size))
+
+
+def set_hazer(name, visibility_m=None, size=None, position=None):
+    ob = _obj(name)
+    if ob.get(ROLE) != "HAZE":
+        raise Error("「%s」不是造雾机" % name)
+    if visibility_m is not None:
+        ob.lfsim_haze_vis = float(visibility_m)
+    if size is not None:
+        ob.lfsim_haze_size = [float(x) for x in size][:3]
+    if position:
+        p = resolve_position(position, moving=ob)
+        p.z += ob.lfsim_haze_size[2] / 2.0
+        ob.location = p
+    return dict(_desc(ob), visibility_m=ob.lfsim_haze_vis, size=list(ob.lfsim_haze_size))
 
 
 # ---------------------------------------------------------------------------
@@ -798,7 +839,7 @@ COMMANDS = {
     "set_building_height": set_building_height, "add_person": add_person, "move": move, "turn": turn,
     "delete": delete, "set_person_look": set_person_look, "set_camera": set_camera, "add_light": add_light,
     "set_light": set_light, "light_info": light_info, "add_reflector": add_reflector,
-    "add_flag_or_silk": add_flag_or_silk, "set_exposure": set_exposure, "meter": meter, "render": render,
+    "add_flag_or_silk": add_flag_or_silk, "add_hazer": add_hazer, "set_hazer": set_hazer, "set_exposure": set_exposure, "meter": meter, "render": render,
     "save_shot": save_shot, "switch_shot": switch_shot, "export_plan": export_plan, "check": check,
     "save_file": save_file,
 }
