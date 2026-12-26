@@ -20,7 +20,7 @@ import sys
 import time
 
 PROTOCOL = "2025-06-18"
-VERSION = "1.3.1"
+VERSION = "1.3.2"
 
 # ---------------------------------------------------------------------------
 # talking to Blender

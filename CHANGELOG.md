@@ -1,5 +1,12 @@
 # 更新记录 / Changelog
 
+## 1.3.2
+
+- 修正：测完光仍提示「还没测光」。1.3.0 写入色温读数时覆盖了状态键，读数永远显示为过期。
+  Fix: right after metering it still said "not metered" (1.3.0 overwrote the reading's state key when storing colour).
+- 改进：室外薄雾不再改变天空（天空模型本身已含大气），雾的浓淡图先去掉孤立噪点（深度通道不抗锯齿，树叶、细枝对着天空时会一个像素有雾一个像素没雾）；每个地点都会打开深度通道。
+  Haze: the sky keeps its own atmosphere, the haze map is despeckled (the depth pass isn't anti-aliased, so foliage against the sky could speckle), and every location gets the depth pass.
+
 ## 1.3.1
 
 - 修正：多个地点（场景）出图串场。胶片、伪色、毛玻璃、雾的合成节点以前全项目共用一份，复制场景后渲染层会指回原场景，批量出图时胶片和曝光也可能用错。现在每个地点各用自己的一份；复制或改名的场景会自动拿到自己的。

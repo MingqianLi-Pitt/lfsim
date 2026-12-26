@@ -126,33 +126,62 @@ def _build(nt):
     go = N('NodeGroupOutput')
     go.location = (1980, 0)
     L(next(o for o in sat.outputs if o.type == 'RGBA'), go.inputs[0])
-    nt["lfsim_version"] = 4
+    nt["lfsim_version"] = 5
 
 
 def _fog_nodes(nt, rl, loc):
     """Aerial perspective from the depth pass: out = image * T + air * (1 - T),
     T = exp(-sigma * distance). Replaces a volume box: same look on buildings
-    hundreds of metres away, no render cost. (No visible light shafts.)"""
+    hundreds of metres away, no render cost. (No visible light shafts.)
+    The sky keeps its own atmosphere (T = 1 where nothing was hit), and the T map is
+    despeckled: the depth pass isn't anti-aliased, so leaves and thin branches against
+    the sky would otherwise flicker between full haze and none, pixel by pixel."""
     N = nt.nodes.new
     L = nt.links.new
     x, y = loc
+    depth = rl.outputs.get('Depth')
+    clamp = N('ShaderNodeMath')
+    clamp.operation = 'MINIMUM'
+    clamp.inputs[1].default_value = 1.0e8
+    clamp.location = (x - 600, y - 250)
+    if depth is not None:
+        L(depth, clamp.inputs[0])
+    else:
+        clamp.inputs[0].default_value = 0.0
+    sky = N('ShaderNodeMath')
+    sky.operation = 'GREATER_THAN'
+    sky.inputs[1].default_value = 0.99e8          # Cycles gives the background a huge depth
+    sky.location = (x - 450, y - 400)
+    L(clamp.outputs[0], sky.inputs[0])
     mul = N('ShaderNodeMath')
     mul.operation = 'MULTIPLY'
     mul.name = "FOG_SIGMA"
     mul.inputs[1].default_value = 0.0
-    mul.location = (x - 300, y - 250)
-    depth = rl.outputs.get('Depth')
-    if depth is not None:
-        L(depth, mul.inputs[0])
+    mul.location = (x - 450, y - 250)
+    L(clamp.outputs[0], mul.inputs[0])
     ex = N('ShaderNodeMath')
     ex.operation = 'EXPONENT'
-    ex.location = (x - 150, y - 250)
+    ex.location = (x - 300, y - 250)
     L(mul.outputs[0], ex.inputs[0])
+    keep_sky = N('ShaderNodeMath')
+    keep_sky.operation = 'MAXIMUM'
+    keep_sky.location = (x - 150, y - 300)
+    L(ex.outputs[0], keep_sky.inputs[0])
+    L(sky.outputs[0], keep_sky.inputs[1])
+    ds = N('CompositorNodeDespeckle')
+    ds.name = "FOG_DESPECKLE"
+    ds.location = (x - 150, y - 450)
+    for i in ds.inputs:
+        if i.name == "Color Threshold":
+            i.default_value = 0.1
+        elif i.name == "Neighbor Threshold":
+            i.default_value = 0.5
+    L(keep_sky.outputs[0], ds.inputs['Image'])
     inv = N('ShaderNodeMath')
     inv.operation = 'SUBTRACT'
     inv.inputs[0].default_value = 1.0
     inv.location = (x, y - 250)
-    L(ex.outputs[0], inv.inputs[1])
+    L(ds.outputs[0], inv.inputs[1])
     mix = N('ShaderNodeMix')
     mix.data_type = 'RGBA'
     mix.name = "FOG_MIX"
@@ -172,7 +201,7 @@ def fog_group():
     nt = bpy.data.node_groups.get(FOG_GROUP)
     if nt is None or nt.bl_idname != 'CompositorNodeTree':
         nt = bpy.data.node_groups.new(FOG_GROUP, 'CompositorNodeTree')
-    if nt.get("lfsim_version") != 1:
+    if nt.get("lfsim_version") != 2:
         _enable_depth_pass()
         for n in list(nt.nodes):
             nt.nodes.remove(n)
@@ -183,7 +212,7 @@ def fog_group():
         go = nt.nodes.new('NodeGroupOutput')
         go.location = (400, 0)
         nt.links.new(out, go.inputs[0])
-        nt["lfsim_version"] = 1
+        nt["lfsim_version"] = 2
     return nt
 
 
@@ -274,7 +303,7 @@ def group():
     nt = bpy.data.node_groups.get(GROUP)
     if nt is None or nt.bl_idname != 'CompositorNodeTree':
         nt = bpy.data.node_groups.new(GROUP, 'CompositorNodeTree')
-    if nt.get("lfsim_version") != 4:
+    if nt.get("lfsim_version") != 5:
         _build(nt)
     return nt
 
@@ -317,6 +346,9 @@ def for_scene(scene, template):
     for n in nt.nodes:
         if n.bl_idname == 'CompositorNodeRLayers' and n.scene != scene:
             n.scene = scene
+    for vl in scene.view_layers:          # the fog needs the depth pass in every location
+        if not vl.use_pass_z:
+            vl.use_pass_z = True
     return nt
 
 

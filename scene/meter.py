@@ -512,12 +512,12 @@ def measure_all(scene, pts=None, samples=256):
         ob["lfsim_rec_n"] = n_rec
         ob["lfsim_dev_stops"] = 2.0 * math.log2(n_rec / n_cur)
         k, tint, nat_k = colour_from_contrib(scene, cache, ob.name)
-        for key, v in (("lfsim_cct", k), ("lfsim_tint_cc", tint), ("lfsim_nat_cct", nat_k)):
+        for prop_name, v in (("lfsim_cct", k), ("lfsim_tint_cc", tint), ("lfsim_nat_cct", nat_k)):
             if v is None:
-                if key in ob:
-                    del ob[key]
+                if prop_name in ob:
+                    del ob[prop_name]
             else:
-                ob[key] = float(v)
+                ob[prop_name] = float(v)
         ob["lfsim_key"] = key
         out[ob] = (amb_lux, flash_lxs, n_rec)
     return out

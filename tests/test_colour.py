@@ -24,6 +24,9 @@ ob = bpy.data.objects[L["name"]]
 t(ob.data.lfsim.emitter == 'TUNGSTEN', "fresnel is tungsten")
 r = api.meter()
 m = r["meters"][0]
+ov = importlib.import_module("bl_ext.user_default.lfsim.ui.overview")
+t(m.get("fresh") is True and ov.exposure_warning(sc) is None or "曝光差" in (ov.exposure_warning(sc) or ""),
+  "right after metering the reading is fresh (no 'not metered' warning)", m.get("fresh"), ov.exposure_warning(sc))
 c = m.get("colour")
 t(c is not None and abs(c["kelvin"] - 3200) < 250, "reads about 3200 K under a 3200 K lamp", c and c["kelvin"])
 t(c is not None and c["delta_mired"] > 100 and c["filter"] in ("80A", "80B"), "much warmer than daylight film: 80A/80B",
