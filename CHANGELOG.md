@@ -1,5 +1,16 @@
 # 更新记录 / Changelog
 
+## 1.3.1
+
+- 修正：多个地点（场景）出图串场。胶片、伪色、毛玻璃、雾的合成节点以前全项目共用一份，复制场景后渲染层会指回原场景，批量出图时胶片和曝光也可能用错。现在每个地点各用自己的一份；复制或改名的场景会自动拿到自己的。
+  Fix: renders of several locations could mix up. The compositor groups were shared; now each location has its own, and copied or renamed scenes get theirs.
+- 修正：导入或复制场景后，着色器被改名成 lfsim_view_camera.osl.001 时，大画幅相机认不出来。
+  Fix: the view camera wasn't recognised after an import renamed its shader text (.001).
+- 修正：复制场景后名字变成「模特 A.001」，脸前测光点、存的镜头、点灯架选灯会找不到或找到别的场景里的东西；现在都在当前场景里按名字找。
+  Fix: after a scene copy (names with .001) the face meter point, saved shots and stand selection looked for objects by the old names.
+- 新增：人物的「保持离地高度」（坐、跪、站在东西上），移动时不再被放回地面。AI 移动人物时给了高度会自动打开。
+  New: "Keep height above ground" for sitting, kneeling or raised people; set automatically when the AI places a person at a height.
+
 ## 1.3.0
 
 **光的颜色 / Colour of light**

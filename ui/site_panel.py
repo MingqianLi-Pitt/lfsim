@@ -17,6 +17,8 @@ def draw_ui(layout, context):
         r = row.row(align=True)
         r.enabled = k == "MANNEQUIN" or mpfb_available()
         r.operator("lfsim.person_look", text=n, depress=(k == cur)).mode = k
+    if p is not None:
+        col.prop(p, "lfsim_hold_height", text="保持离地高度 (坐、跪、站在东西上)")
     if not mpfb_available():
         col.label(text="雕塑/真人需要 MPFB 插件 (extensions.blender.org)", icon='INFO')
         return

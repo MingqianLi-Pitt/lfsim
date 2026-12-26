@@ -156,6 +156,7 @@ def _desc(ob):
         a = math.degrees(ob.matrix_world.to_euler().z)
         d["facing_bearing"] = round((-a) % 360.0, 1)     # compass: 0 = north, 90 = east
         d["height_m"] = round(float(ob.get("lfsim_height", 1.7)), 2)
+        d["hold_height"] = bool(getattr(ob, "lfsim_hold_height", False))
     return d
 
 
@@ -406,6 +407,14 @@ def set_building_height(name, height=None, floors=None):
 # people and positions
 # ---------------------------------------------------------------------------
 
+def set_person(name=None, hold_height=None):
+    """hold_height: True for a sitting, kneeling or raised person (keeps its height above the ground when moved)."""
+    ob = _person(name)
+    if hold_height is not None:
+        ob.lfsim_hold_height = bool(hold_height)
+    return dict(_desc(ob), hold_height=ob.lfsim_hold_height)
+
+
 def add_person(name="模特 B", height=1.65, position=None, face_toward="camera", pose="STAND", clothes="MID"):
     """Add a person at the right height. position as in resolve_position (default: the 3D cursor)."""
     from ..scene import scenekit
@@ -426,8 +435,11 @@ def move(name, position):
     People stay on the ground; lights and the camera take the given height above the ground."""
     ob = _obj(name)
     p = resolve_position(position, moving=ob)
-    if ob.get(ROLE) == "PERSON" and "z" not in position:
-        p.z = _ground_z(p.x, p.y, skip=[ob])
+    if ob.get(ROLE) == "PERSON":
+        if "z" in position or "height" in position:
+            ob.lfsim_hold_height = True      # placed at a height on purpose (sitting, on a step): keep it
+        elif not ob.lfsim_hold_height:
+            p.z = _ground_z(p.x, p.y, skip=[ob])
     ob.matrix_world.translation = p
     bpy.context.view_layer.update()
     if ob.type == 'LIGHT':
@@ -837,7 +849,7 @@ COMMANDS = {
     "status": status, "list_presets": list_presets, "new_project": new_project, "find_place": find_place,
     "import_site": import_site, "site_status": site_status, "set_time": set_time,
     "set_building_height": set_building_height, "add_person": add_person, "move": move, "turn": turn,
-    "delete": delete, "set_person_look": set_person_look, "set_camera": set_camera, "add_light": add_light,
+    "delete": delete, "set_person_look": set_person_look, "set_person": set_person, "set_camera": set_camera, "add_light": add_light,
     "set_light": set_light, "light_info": light_info, "add_reflector": add_reflector,
     "add_flag_or_silk": add_flag_or_silk, "add_hazer": add_hazer, "set_hazer": set_hazer, "set_exposure": set_exposure, "meter": meter, "render": render,
     "save_shot": save_shot, "switch_shot": switch_shot, "export_plan": export_plan, "check": check,

@@ -293,11 +293,42 @@ def balance_vector(scene):
 LFSIM_GROUPS = ("LFSim Film", "LFSim False Colour", "LFSim Ground Glass", "LFSim Fog")
 
 
-def bind_render_layers(scene):
-    """The compositor groups are shared by all scenes (locations); their
-    Render Layers node must point at the scene being shown or rendered."""
+def _base(nt):
+    import re
+    return nt.get("lfsim_base") or re.sub(r"\.\d{3,}$", "", nt.name)
+
+
+def for_scene(scene, template):
+    """This scene's own copy of an LFSim compositor group (film, false colour, ground glass, fog).
+    Each location keeps its own film, exposure and Render Layers, so rendering several locations
+    in a row never mixes them up. A copied or renamed scene gets a fresh copy of its own."""
+    base = template.name
+    key = "lfsim_cg_" + base
+    nt = bpy.data.node_groups.get(scene.get(key, ""))
+    if nt is not None and (nt.get("lfsim_scene") != scene.name or nt.get("lfsim_base") != base
+                           or nt.get("lfsim_version") != template.get("lfsim_version")):
+        nt = None
+    if nt is None:
+        nt = template.copy()
+        nt.name = "%s · %s" % (base, scene.name)
+        nt["lfsim_scene"] = scene.name
+        nt["lfsim_base"] = base
+        scene[key] = nt.name
+    for n in nt.nodes:
+        if n.bl_idname == 'CompositorNodeRLayers' and n.scene != scene:
+            n.scene = scene
+    return nt
+
+
+def is_kind(scene, base):
     nt = getattr(scene, "compositing_node_group", None)
-    if nt is None or nt.name not in LFSIM_GROUPS:
+    return nt is not None and _base(nt) == base
+
+
+def bind_render_layers(scene):
+    """Safety net: the Render Layers node of the scene's LFSim group must point at this scene."""
+    nt = getattr(scene, "compositing_node_group", None)
+    if nt is None or _base(nt) not in LFSIM_GROUPS:
         return
     for n in nt.nodes:
         if n.bl_idname == 'CompositorNodeRLayers' and n.scene != scene:
@@ -324,16 +355,14 @@ def _update_core(scene):
     fs = getattr(scene, "lfsim_film", None)
     if fs is None:
         return
-    nt = bpy.data.node_groups.get(GROUP)
     from . import groundglass
     if groundglass.update(scene):
         return
-    gg = bpy.data.node_groups.get(groundglass.GROUP)
-    if gg is not None and scene.compositing_node_group == gg:
+    if is_kind(scene, groundglass.GROUP):
         scene.compositing_node_group = None
     if fs.false_colour:
         from . import exposure
-        fc = fc_group()
+        fc = for_scene(scene, fc_group())
         fc.nodes["FC_EXP"].inputs['Scale'].default_value = 2.0 ** exposure.exposure_stops(scene)
         scene.compositing_node_group = fc
         scene.render.use_compositing = True
@@ -343,22 +372,20 @@ def _update_core(scene):
         except TypeError:
             pass
         return
-    fc = bpy.data.node_groups.get(FC_GROUP)
-    if fc is not None and scene.compositing_node_group == fc:
+    if is_kind(scene, FC_GROUP):
         scene.compositing_node_group = None
     if not fs.enabled:
-        if nt is not None and scene.compositing_node_group == nt:
+        if is_kind(scene, GROUP):
             scene.compositing_node_group = None
-        fg = bpy.data.node_groups.get(FOG_GROUP)
         if fog_params(scene)[0] > 0.0:
-            fg = fog_group()
+            fg = for_scene(scene, fog_group())
             _set_fog(fg, scene)
             scene.compositing_node_group = fg
             scene.render.use_compositing = True
-        elif fg is not None and scene.compositing_node_group == fg:
+        elif is_kind(scene, FOG_GROUP):
             scene.compositing_node_group = None
         return
-    nt = group()
+    nt = for_scene(scene, group())
     _set_fog(nt, scene)
     s = scene.lfsim_exp
     f = units.FILMS[s.film]

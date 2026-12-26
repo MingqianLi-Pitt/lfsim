@@ -1,6 +1,6 @@
 # LFSim manual
 
-For LFSim 1.3.0 and Blender 5.3.
+For LFSim 1.3.1 and Blender 5.3.
 
 ## What this manual gets you
 
@@ -43,7 +43,7 @@ The whole manual uses one example: a full-length portrait of "Model A" at "Locat
 
 1. Open Blender, menu **Edit → Preferences**.
 2. Choose **Get Extensions** on the left, click the small arrow **⌄** at the top right, choose **Install from Disk…**.
-3. Pick `lfsim-1.3.0.zip` and click **Install from Disk**. Don't unzip it.
+3. Pick `lfsim-1.3.1.zip` and click **Install from Disk**. Don't unzip it.
 4. For the "sculpture" and "real human" people you also need MPFB: type `MPFB` in the search box at the top of the same page and click **Install**. Without it people are mannequins.
 5. Close Preferences, quit Blender and open it again.
 
@@ -169,6 +169,7 @@ You should see: looking out from where you'll shoot, the buildings and trees loo
 2. Press **R** then **Z** to turn her roughly toward the camera.
 3. Look: in ① click **Mannequin / Sculpture / Real person**. Use the mannequin or the sculpture while working and switch to the real person for final pictures; it's slower.
 4. A second person: **Add person**, fill in name and height, then move the mouse over the ground and click to place.
+5. Sitting on steps, kneeling, standing on a box: select the person, tick **Keep height above ground** in ①, then **G** and **Z** to the height you want. Moving her afterwards keeps that height instead of putting her back on the ground.
 
 You should see: the person stands on the ground, not floating or sunk.
 
@@ -528,6 +529,7 @@ When your lights or lenses aren't in the database, add them:
 
 | Problem | What to do |
 |---|---|
+| A sitting person gets lifted and floats | Select her, tick "Keep height above ground" in ①, set the height again. |
 | The preview looks washed out, as if foggy; the person is hard to see | Most likely overexposed: not metered yet, or aperture and shutter far from the suggestion. Click Meter in ⑤, set the suggestion, render again. |
 | The view is a mess, can't find things | **Restore view** at the top of the overview. |
 | Blender shows "Not responding" | Wait a minute or two. If the status bar shows a download or time sweep, press Esc. If nothing moves, quit Blender and open `_lfsim备份.blend` next to your file. |

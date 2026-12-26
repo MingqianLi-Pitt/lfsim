@@ -853,7 +853,8 @@ def sync_person_meters(scene):
     for o in meter_points(scene):
         if not o.name.startswith("测光点 · "):
             continue
-        person = scene.objects.get(o.name[len("测光点 · "):])
+        from .colls import find
+        person = find(scene, o.name[len("测光点 · "):])
         if person is None or person.get(ROLE) != "PERSON":
             continue
         loc = person.matrix_world @ Vector(person.get("lfsim_face", (0, 0, 1.6)))

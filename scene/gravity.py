@@ -80,7 +80,8 @@ def _kind(ob, scene):
         return None
     role = ob.get(ROLE)
     if role in FALL:
-        return "FALL"
+        # sitting, kneeling, standing on a box: keep the height above the ground instead of falling
+        return "KEEP" if getattr(ob, "lfsim_hold_height", False) else "FALL"
     if role in KEEP:
         if ob.type == 'LIGHT' and ob.data.type == 'SUN':
             return None
@@ -185,7 +186,8 @@ def _redirect_selection(context):
         return
     role = ao.get(ROLE)
     if role in {"STAND", "STAND_BASE"}:
-        p = bpy.data.objects.get(ao.get("lfsim_owner", ""))
+        from .colls import find
+        p = find(context.scene, ao.get("lfsim_owner", ""))
     elif role == "PROXY":
         p = ao.parent
     else:
@@ -251,6 +253,9 @@ classes = (
 
 
 def register():
+    bpy.types.Object.lfsim_hold_height = BoolProperty(
+        name="保持离地高度", default=False,
+        description="坐着、跪着、站在箱子或台子上的人：移动时保持现在的离地高度，不自动落到地面")
     bpy.types.Scene.lfsim_gravity = BoolProperty(
         name="移动时贴地", default=True,
         description="按 G 移动时，人站在地面上；灯、反光板、相机保持离地高度。G 再按 Z 可以升降")
@@ -270,3 +275,4 @@ def unregister():
     for c in reversed(classes):
         bpy.utils.unregister_class(c)
     del bpy.types.Scene.lfsim_gravity
+    del bpy.types.Object.lfsim_hold_height

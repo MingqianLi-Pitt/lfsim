@@ -2,6 +2,7 @@
 """View camera: custom OSL camera with front and rear standards."""
 
 import math
+import re
 import os
 
 import bpy
@@ -186,8 +187,11 @@ def set_render_resolution(scene, s):
 
 
 def is_lfsim(cam):
-    return (cam is not None and cam.type == 'CUSTOM' and cam.custom_shader is not None
-            and cam.custom_shader.name == SHADER_TEXT_NAME)
+    """Our view camera, also after a file import or scene copy renamed the shader text
+    (lfsim_view_camera.osl.001)."""
+    if cam is None or cam.type != 'CUSTOM' or cam.custom_shader is None:
+        return False
+    return re.sub(r"\.\d{3,}$", "", cam.custom_shader.name) == SHADER_TEXT_NAME
 
 
 def _notify_exposure(context):

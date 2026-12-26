@@ -76,7 +76,8 @@ def capture(scene):
 
 def restore(scene, d):
     from . import gear, sky
-    cam = scene.objects.get(d.get("camera") or "")
+    from .colls import find
+    cam = find(scene, d.get("camera") or "")
     if cam is not None:
         scene.camera = cam
         cam.matrix_world = Matrix(d["camera_matrix"])
@@ -89,7 +90,7 @@ def restore(scene, d):
     order = ["location"] + [k for k in SKY_KEYS if k != "location"]
     _set_props(scene.lfsim_sky, d.get("sky", {}), order)
     for e in d.get("objects", []):
-        ob = scene.objects.get(e["name"])
+        ob = find(scene, e["name"])
         if ob is None:
             continue
         ob.matrix_world = Matrix(e["matrix"])

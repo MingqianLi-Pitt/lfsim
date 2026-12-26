@@ -20,7 +20,7 @@ import sys
 import time
 
 PROTOCOL = "2025-06-18"
-VERSION = "1.3.0"
+VERSION = "1.3.1"
 
 # ---------------------------------------------------------------------------
 # talking to Blender
@@ -118,8 +118,12 @@ TOOLS = [
           "face_toward": dict(S, description="'camera' or an object name"),
           "pose": dict(S, enum=["STAND", "WALK", "LOOKUP", "ARMS_UP"]),
           "clothes": dict(S, enum=["LIGHT", "MID", "DARK", "GOWN", "STATUE"])})),
-    ("move", "Move anything: person, camera, light, reflector, meter point, prop. People stay on the ground.",
+    ("move", "Move anything: person, camera, light, reflector, meter point, prop. People stay on the ground, "
+             "unless you give z or height (sitting, on a step): then they keep that height (hold_height).",
      obj({"name": S, "position": POSITION}, ["name", "position"])),
+    ("set_person", "hold_height=true for a sitting, kneeling or raised person: keeps its height above the ground "
+                   "when moved instead of falling to the surface below.",
+     obj({"name": S, "hold_height": B})),
     ("turn", "Turn a person or prop to face 'camera', an object, or a compass bearing (0 = north, 90 = east).",
      obj({"name": S, "face_toward": S, "bearing": N}, ["name"])),
     ("delete", "Delete an object (a light goes with its stand and modifier).", obj({"name": S}, ["name"])),

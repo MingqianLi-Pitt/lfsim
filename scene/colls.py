@@ -42,3 +42,22 @@ def active(context):
         return ob
     vl = getattr(context, "view_layer", None) or bpy.context.view_layer
     return vl.objects.active
+
+
+def base_name(name):
+    """Name without Blender's copy suffix: "模特 A.002" -> "模特 A"."""
+    import re
+    return re.sub(r"\.\d{3,}$", "", name or "")
+
+
+def find(scene, name):
+    """The object called name in this scene; after a scene copy (names get .001, .002 …)
+    the one in this scene with the same base name. None if not found or ambiguous."""
+    if not name:
+        return None
+    ob = scene.objects.get(name)
+    if ob is not None:
+        return ob
+    b = base_name(name)
+    hits = [o for o in scene.objects if base_name(o.name) == b]
+    return hits[0] if len(hits) == 1 else None
