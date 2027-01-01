@@ -122,3 +122,36 @@ n_fast = expo.recommended_aperture(sc, 0.0, 50.0)
 es.custom_shutter = 1 / 125
 n_slow = expo.recommended_aperture(sc, 0.0, 50.0)
 t(abs(n_fast - n_slow) < 1e-6, "flash-only suggestion ignores the shutter", n_fast, n_slow)
+
+# the meter's flash part follows the shutter/reciprocity change without a new bake
+M = importlib.import_module("bl_ext.user_default.lfsim.scene.meter")
+api.set_person(name="模特 A", hold_height=False)
+bpy.ops.object.select_all(action='DESELECT')
+pa = bpy.data.objects[api._obj("模特 A").name]
+pa.select_set(True); bpy.context.view_layer.objects.active = pa
+bpy.ops.lfsim.add_meter()
+es.custom_shutter = 1 / 125
+api.meter()
+mp = max(M.meter_points(sc), key=lambda o: o.get("lfsim_flash_lxs", 0.0))
+f1 = mp["lfsim_flash_lxs"]
+es.custom_shutter = 4.0
+api.meter()
+f2 = mp["lfsim_flash_lxs"]
+t(f1 > 0 and abs(f2 / f1 - 1) < 0.02, "flash reading unchanged after shutter 1/125 -> 4 s (reciprocity on)", f1, f2)
+# "meter and set the shutter" with a flash in the mix lands on the right exposure
+es.custom_shutter = 1 / 60
+api.set_exposure(f_number=22)
+r = api.meter(set_exposure_to_suggestion=True, keep="aperture")
+dev = mp.get("lfsim_dev_stops", 9)
+t(r.get("notes") and dev > 0.3, "flash alone over: the AI is told shutter can't fix it", round(dev, 3), r.get("notes"))
+fl.data.lfsim.power_stops = -5.0
+api.set_exposure(f_number=16)
+r = api.meter(set_exposure_to_suggestion=True, keep="aperture")
+dev = mp.get("lfsim_dev_stops", 9)
+t(abs(dev) < 0.2 and not r.get("notes"), "AI shutter suggestion with flash + ambient lands right", round(dev, 3),
+  sc.lfsim_exp.shutter, sc.lfsim_exp.custom_shutter, mp.get("lfsim_flash_lxs"), mp.get("lfsim_amb_lux"))
+# a seated person moved by the AI keeps her height above the ground
+api.move("模特 A", {"x": 0.0, "y": 0.0, "height": 0.45})
+api.move("模特 A", {"x": 1.0, "y": 0.5})
+t(abs(api._obj("模特 A").matrix_world.translation.z - 0.45) < 0.03, "seated person keeps 0.45 m when moved",
+  api._obj("模特 A").matrix_world.translation.z)

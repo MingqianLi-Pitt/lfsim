@@ -168,9 +168,12 @@ class LFSIM_OT_record_sheet(bpy.types.Operator):
         r.film = scene.lfsim_exp.film
         r.condition = scene.lfsim_sky.condition
         r.time = datetime.datetime.now().strftime("%m-%d %H:%M")
-        n, _bf = exposure.aperture(scene)
+        # stored as marked on the lens and shutter, the same way the shooter will type what was used
+        cam = scene.camera
+        es = scene.lfsim_exp
+        n = cam.data.lfsim.f_number if cam is not None and getattr(cam.data, "lfsim", None) else exposure.aperture(scene)[0]
         r.planned_n = r.n = n
-        r.planned_t = r.t = expocalc.shutter_seconds(scene.lfsim_exp)
+        r.planned_t = r.t = es.custom_shutter if es.use_custom_shutter else float(es.shutter)
         pts = meter.meter_points(scene)
         if pts and "lfsim_amb_lux" in pts[0]:
             r.predicted_lux = pts[0]["lfsim_amb_lux"]
@@ -200,7 +203,8 @@ def review_summary():
     for r in records():
         if r.result != "NONE" and r.planned_n > 0 and r.planned_t > 0 and r.n > 0 and r.t > 0:
             # stops the shooter gave beyond the plan
-            given = math.log2(r.t / r.planned_t) + 2 * math.log2(r.planned_n / r.n)
+            given = (math.log2(units.true_time(r.t) / units.true_time(r.planned_t))
+                     + 2 * math.log2(units.true_aperture(r.planned_n) / units.true_aperture(r.n)))
             film_off.setdefault(r.film, []).append(RESULT_STOPS[r.result] - given)
         lux = r.metered_lux or (2.5 * 2 ** r.metered_ev if r.metered_ev else 0.0)
         if lux > 0 and r.predicted_lux > 0:

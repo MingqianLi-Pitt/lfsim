@@ -1,5 +1,36 @@
 # 更新记录 / Changelog
 
+## 1.4.1
+
+全面代码复查后的修正。Fixes from a full code review.
+
+**测光 / Metering**
+- 修正：测完闪光后改快门或打开互易律，闪光读数会跟着快门变（应该不变），建议光圈因此出错；长曝光时闪光还被互易律多算了一次。
+  Fix: after metering a flash, changing the shutter (or reciprocity) scaled the flash reading with it, and long exposures counted reciprocity on the flash twice.
+- 修正：按建议装好滤镜、色片后，再测还会建议叠加一片；现在显示「正合适」，按钮是换片不是叠片。
+  Fix: a fitted filter or gel was suggested again on top; now it reads "right", and the buttons swap instead of stacking.
+- 点选测光位置时可以隔着造雾机的范围框点到人和地面。Placing a meter point clicks through the hazer box.
+
+**存盘 / Files**
+- 修正：1.4.0 在附件列表中间加了深抛 Ø60，旧文件里 Ø90 及后面的附件（包括「我的附件」）会错位成前一项。现在旧文件自动纠正，以后存盘同时记下名字，器材列表怎么变都不会再错位。
+  Fix: the Ø60 parabolic inserted in 1.4.0 shifted saved modifiers (Ø90 and later, including your own) by one. Old files are corrected on load, and choices are now also saved by name.
+- 复盘里按镜头上刻的 1/60、f/11 填的记录，不再被算成 0.1 档的偏差。Sheet reviews entered as marked 1/60 or f/11 no longer count a 0.1 stop difference.
+
+**布光图 / Setup picture**
+- 输出格式设成 JPEG、EXR 时也一定出 PNG。Always a PNG, whatever the output format.
+- 遮挡的楼和树也能被剖开。Imported buildings and trees can be cut away too.
+- 批量出图时按各自的地点计算遮挡和落地。In batches each location uses its own geometry.
+
+**AI 控制 / AI control**
+- 「测光并设快门」算上闪光和互易律；闪光本身已经过曝时告诉 AI 要收光圈或降功率，不乱改快门。"Meter and set shutter" includes flash and reciprocity, and says so when the flash alone is over.
+- 移动坐着的人保持离地高度。Moving a seated person keeps her height.
+- 按名字找东西只在当前地点里找，复制出来的地点不会改到另一个。Names are looked up in the current location only.
+- 状态里光圈、快门给刻度值（另给实际值），和设置时用的一致。Status gives marked aperture and shutter (effective values beside them).
+- 关掉「允许 AI 控制」后，排队中的命令和旧连接一起作废；打开文件不会留下勾着但没在监听的开关。Switching AI control off drops queued commands and old connections; a loaded file no longer shows it ticked while nothing listens.
+
+**性能 / Performance**
+- 一键检查的「测光可信度」扫描有缓存，大场景里界面不再卡。The trust checks are cached, so large sites stay responsive.
+
 ## 1.4.0
 
 **布光图 / Lighting setup picture**

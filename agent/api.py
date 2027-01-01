@@ -41,7 +41,10 @@ def _scene():
 
 
 def _obj(name, roles=None):
-    ob = bpy.data.objects.get(name or "")
+    # only this location's objects: after a scene copy "模特 A" is "模特 A.001" here, and the
+    # object that keeps the old name belongs to the other location
+    from ..scene import colls
+    ob = colls.find(_scene(), name or "")
     if ob is None and name:
         low = name.lower()
         for o in _scene().objects:      # forgiving: "灯1" finds "灯1 · COB 常亮灯 300W"
@@ -207,8 +210,11 @@ def status():
     es = scene.lfsim_exp
     from ..scene import exposure
     n, _bf = exposure.aperture(scene)
-    out["exposure"] = {"film": es.film, "iso": es.iso, "f_number": round(n, 2),
-                       "shutter_s": round(_shutter(es), 6),
+    marked_n = scene.camera.data.lfsim.f_number if scene.camera is not None and hasattr(scene.camera.data, "lfsim") else n
+    marked_t = es.custom_shutter if es.use_custom_shutter else float(es.shutter)
+    # marked values, as on the lens and as set_exposure takes them; the *_effective ones go into the maths
+    out["exposure"] = {"film": es.film, "iso": es.iso, "f_number": round(marked_n, 2), "shutter_s": round(marked_t, 6),
+                       "f_number_effective": round(n, 2), "shutter_s_effective": round(_shutter(es), 6),
                        "filters": [f for f in (es.filter1, es.filter2) if f != "NONE"]}
     out["meters"] = []
     for ob in meter.meter_points(scene):
@@ -449,8 +455,13 @@ def move(name, position):
     if ob.get(ROLE) == "PERSON":
         if "z" in position or "height" in position:
             ob.lfsim_hold_height = True      # placed at a height on purpose (sitting, on a step): keep it
-        elif not ob.lfsim_hold_height:
-            p.z = _ground_z(p.x, p.y, skip=[ob])
+        else:
+            g = _ground_z(p.x, p.y, skip=[ob])
+            if ob.lfsim_hold_height:        # keep the height above the ground (sitting, on a step)
+                here = ob.matrix_world.translation
+                p.z = g + max(0.0, here.z - _ground_z(here.x, here.y, skip=[ob]))
+            else:
+                p.z = g
     ob.matrix_world.translation = p
     bpy.context.view_layer.update()
     if ob.type == 'LIGHT':
@@ -718,6 +729,8 @@ def set_exposure(film=None, iso=None, f_number=None, shutter_s=None, filters=Non
         scene.camera.data.lfsim.f_number = float(f_number)
     if shutter_s is not None:
         t = float(shutter_s)
+        if not t > 0:
+            raise Error("shutter_s 要大于 0 (秒)")
         marked = [v for v in units.SHUTTERS if abs(v - t) / t < 0.02]
         if marked:      # a marked speed such as 1/60: use the menu, so it counts as 1/64 like a meter
             es.use_custom_shutter = False
@@ -747,23 +760,55 @@ def meter(set_exposure_to_suggestion=False, keep="aperture"):
         bpy.ops.lfsim.add_meter('EXEC_DEFAULT')
         pts = M.meter_points(scene)
     M.measure_all(scene, pts, 128)
+    notes = []
     if set_exposure_to_suggestion and pts:
         ob = pts[0]
-        dev = float(ob.get("lfsim_dev_stops", 0.0))
         es = scene.lfsim_exp
         if keep == "shutter" and scene.camera is not None:
             scene.camera.data.lfsim.f_number = units.snap_aperture(float(ob["lfsim_rec_n"]))
         else:
-            t = _shutter(es) * 2.0 ** (-dev)
-            best = min(units.SHUTTERS, key=lambda v: abs(math.log2(units.true_shutter(v) / t)))
-            if abs(math.log2(units.true_shutter(best) / t)) < 0.17:
-                es.use_custom_shutter = False
-                es.shutter = "%g" % best
-            else:   # beyond the marked speeds (very long exposures)
-                es.use_custom_shutter = True
-                es.custom_shutter = t
+            t, note = _shutter_for_reading(scene, ob)
+            if note:
+                notes.append(note)
+            if t is not None:
+                best = min(units.SHUTTERS, key=lambda v: abs(math.log2(units.true_shutter(v) / t)))
+                if abs(math.log2(units.true_shutter(best) / t)) < 0.17:
+                    es.use_custom_shutter = False
+                    es.shutter = "%g" % best
+                else:   # beyond the marked speeds (very long exposures)
+                    es.use_custom_shutter = True
+                    es.custom_shutter = t
         M.measure_all(scene, pts, 128)
-    return {"meters": status()["meters"], "exposure": status()["exposure"]}
+    res = {"meters": status()["meters"], "exposure": status()["exposure"]}
+    if notes:
+        res["notes"] = notes
+    return res
+
+
+def _shutter_for_reading(scene, ob):
+    """Shutter time that makes the reading at ob right at the current aperture. Only the ambient
+    part follows the shutter (with reciprocity); a flash part stays. Returns (seconds, note or None)."""
+    from ..scene import exposure
+    es = scene.lfsim_exp
+    n_cur, _bf = exposure.aperture(scene)
+    amb, flash = float(ob.get("lfsim_amb_lux", 0.0)), float(ob.get("lfsim_flash_lxs", 0.0))
+    was = (es.use_custom_shutter, es.custom_shutter)
+    lo, hi = math.log2(1e-4), math.log2(3600.0)
+    try:
+        es["use_custom_shutter"] = True           # raw writes: no refresh on every step
+        es["custom_shutter"] = 2.0 ** lo
+        if exposure.recommended_aperture(scene, amb, flash) > n_cur:
+            return None, "闪光本身已经过曝，光靠快门调不回来：收光圈或降低闪光功率"
+        for _ in range(50):
+            mid = (lo + hi) / 2
+            es["custom_shutter"] = 2.0 ** mid
+            if exposure.recommended_aperture(scene, amb, flash) < n_cur:
+                lo = mid
+            else:
+                hi = mid
+    finally:
+        es["use_custom_shutter"], es["custom_shutter"] = was
+    return 2.0 ** ((lo + hi) / 2), None
 
 
 def render(look="FILM", long_side=1200, file_name=None):
@@ -808,12 +853,16 @@ def render_setup(view="AUTO_3Q", show_camera=True, show_stands=True, show_modifi
     if file_name and not scenes and not shots:
         folder = os.path.join(doc.output_dir(), "setup")
         os.makedirs(folder, exist_ok=True)
-        kw["path"] = os.path.join(folder, file_name if file_name.endswith(".png") else file_name + ".png")
+        name = "".join(c if c.isalnum() or c in "._- " else "_" for c in str(file_name))
+        kw["path"] = os.path.join(folder, name if name.endswith(".png") else name + ".png")
+    missing = [n for n in (scenes or []) if n not in bpy.data.scenes]
+    if missing:
+        raise Error("没有这些场景：%s" % "、".join(missing))
     try:
         if scenes or shots:
             return {"results": setup.render_setups(scenes=scenes, shots=shots, **kw)}
         return setup.render_setup(_scene(), **kw)
-    except RuntimeError as ex:
+    except (RuntimeError, KeyError) as ex:
         raise Error(str(ex))
 
 

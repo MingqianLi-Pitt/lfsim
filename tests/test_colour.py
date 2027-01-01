@@ -32,6 +32,18 @@ t(c is not None and abs(c["kelvin"] - 3200) < 250, "reads about 3200 K under a 3
 t(c is not None and c["delta_mired"] > 100 and c["filter"] in ("80A", "80B"), "much warmer than daylight film: 80A/80B",
   c and (c["delta_mired"], c["filter"]))
 k0 = c["kelvin"] if c else 0
+# take the suggestion: after metering again the filter is "right" and there is no second button
+fid0 = c["filter"]
+bpy.ops.lfsim.apply_colour_filter(filter_id=fid0)
+api.meter()
+c2 = api.status()["meters"][0]["colour"]
+t(c2["filter"] is None and any(fid0 in l for l in c2["lines"]), "after fitting the suggested filter it reads as right",
+  c2["lines"])
+bpy.ops.lfsim.apply_colour_filter(filter_id=fid0)
+t([sc.lfsim_exp.filter1, sc.lfsim_exp.filter2].count(fid0) == 1, "filters swap, never stack",
+  sc.lfsim_exp.filter1, sc.lfsim_exp.filter2)
+sc.lfsim_exp.filter1 = "NONE"
+sc.lfsim_exp.filter2 = "NONE"
 # dim it one stop: warmer, without a new bake
 api.set_light(ob.name, power_stops=-1.0)
 t(abs(gear.lamp_kelvin(ob.data.lfsim) - 3200 * 2 ** -0.1235) < 5, "tungsten -1 stop ≈ 2940 K", round(gear.lamp_kelvin(ob.data.lfsim)))

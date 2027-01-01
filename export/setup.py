@@ -48,9 +48,22 @@ def _face(p):
     return _face_point(p)
 
 
+def _vl(scene):
+    """This scene's view layer (in a timer there may be no window, and the context's scene is
+    then another location)."""
+    ctx = bpy.context
+    if ctx.scene == scene and ctx.view_layer is not None:
+        return ctx.view_layer
+    return scene.view_layers[0]
+
+
+def _dg(scene):
+    return _vl(scene).depsgraph
+
+
 def _ground(scene, x, y, top, skip):
     from ..scene import gravity
-    return gravity.ground_z(scene, bpy.context.evaluated_depsgraph_get(), x, y, top, skip)
+    return gravity.ground_z(scene, _dg(scene), x, y, top, skip)
 
 
 def _temp_mesh(name, verts, faces, mat):
@@ -154,7 +167,7 @@ def _stand_feet(scene):
 def check_feet(scene, named_feet, skip):
     """Warnings for feet hanging over an edge or going into something."""
     warns, done = [], set()
-    dg = bpy.context.evaluated_depsgraph_get()
+    dg = _dg(scene)
     for owner, p in named_feet:
         if owner in done:
             continue
@@ -176,7 +189,7 @@ def check_feet(scene, named_feet, skip):
 
 def _ground_objects(scene, pts, skip):
     """Objects the set stands on (hit straight below the points of interest): never hidden."""
-    dg = bpy.context.evaluated_depsgraph_get()
+    dg = _dg(scene)
     out = set()
     for p in pts:
         o = p + Vector((0, 0, 0.3))
@@ -192,6 +205,11 @@ def _ground_objects(scene, pts, skip):
     return out
 
 
+# what the cutaway may hide: plain scenery, imported buildings and trees, set pieces
+# (never the ground, people, lights, meters or modifiers)
+CUTTABLE = {None, "SITE_BUILDING", "SITE_TREE", "SET"}
+
+
 def _foreground(scene, pos, rot, pts, keep):
     """Things between the observer and the set that fill the frame (a column next to the observer)."""
     near = min((p - pos).length for p in pts) - 0.5
@@ -202,7 +220,8 @@ def _foreground(scene, pos, rot, pts, keep):
     tv = th / ASPECT
     out = set()
     for ob in scene.objects:
-        if ob.type != 'MESH' or ob in keep or ob.get(ROLE) or ob.get(TEMP) or not ob.visible_camera or ob.hide_render:
+        if (ob.type != 'MESH' or ob in keep or ob.get(ROLE) not in CUTTABLE or ob.get(TEMP)
+                or not ob.visible_camera or ob.hide_render):
             continue
         corners = [ob.matrix_world @ Vector(c) for c in ob.bound_box]
         cen = sum(corners, Vector()) / 8.0
@@ -237,7 +256,7 @@ def _frame(points, c, az, el):
 
 
 def _blockers(scene, pos, targets, allow):
-    dg = bpy.context.evaluated_depsgraph_get()
+    dg = _dg(scene)
     blocked, objs = [], set()
     for name, p, weight in targets:
         v = p - pos
@@ -280,6 +299,7 @@ def render_setup(scene, view="AUTO_3Q", show_camera=True, show_stands=True, show
         "camera": cam, "res": (r.resolution_x, r.resolution_y, r.resolution_percentage),
         "filepath": r.filepath, "use_comp": r.use_compositing, "comp": scene.compositing_node_group,
         "samples": getattr(scene.cycles, "samples", None),
+        "fmt": (r.image_settings.file_format, r.image_settings.color_depth),
     }
     proxy_coll = gear.proxy_collection(scene)
     saved["proxy_hide"] = proxy_coll.hide_render
@@ -301,7 +321,7 @@ def render_setup(scene, view="AUTO_3Q", show_camera=True, show_stands=True, show
             if o.hide_render == want:
                 vis_changed.append((o, "hide_render", o.hide_render))
                 o.hide_render = not want
-        bpy.context.view_layer.update()
+        _vl(scene).update()
         out["warnings"] += check_feet(scene, feet_named, skip | set(temps))
         pts = [cam.matrix_world.translation] + [o.matrix_world.translation for o in lights]
         for p in people:
@@ -362,6 +382,8 @@ def render_setup(scene, view="AUTO_3Q", show_camera=True, show_stands=True, show
         stamp = time.strftime("%Y%m%d-%H%M%S")
         png = path or os.path.join(folder, "%s_布光图_%s.png" % (_safe(scene.name), stamp))
         r.filepath = png
+        r.image_settings.file_format = 'PNG'    # the user's output may be JPEG/EXR: this is always a PNG
+        r.image_settings.color_depth = '8'
         bpy.ops.render.render(write_still=True, scene=scene.name)
         out.update(png=png, view={"direction_deg": round(off, 1), "elevation_deg": round(math.degrees(el), 1),
                                   "observer": [round(x, 2) for x in pos]})
@@ -380,6 +402,11 @@ def render_setup(scene, view="AUTO_3Q", show_camera=True, show_stands=True, show
         scene.camera = saved["camera"]
         r.resolution_x, r.resolution_y, r.resolution_percentage = saved["res"]
         r.filepath = saved["filepath"]
+        r.image_settings.file_format = saved["fmt"][0]
+        try:
+            r.image_settings.color_depth = saved["fmt"][1]
+        except Exception:
+            pass
         r.use_compositing = saved["use_comp"]
         if scene.compositing_node_group != saved["comp"]:
             scene.compositing_node_group = saved["comp"]
@@ -454,7 +481,7 @@ def render_setups(scenes=None, shots=None, **kw):
                         results.append({"scene": sc.name, "shot": name, "error": "没有这个镜头"})
                         continue
                     S.restore(sc, json.loads(shot.data))
-                    bpy.context.view_layer.update()
+                    _vl(sc).update()
                     res = render_setup(sc, **kw)
                     res["shot"] = name
                     results.append(res)
@@ -483,6 +510,9 @@ class LFSIM_OT_render_setup(bpy.types.Operator):
         except Exception as ex:
             i18n.report(self, {'ERROR'}, "布光图失败：%s" % ex)
             return {'CANCELLED'}
+        old = bpy.data.images.get("LFSim 布光图")
+        if old is not None and old.users == 0:
+            bpy.data.images.remove(old)          # one picture, not .001 .002 … after every run
         img = bpy.data.images.load(res["png"], check_existing=False)
         img.name = "LFSim 布光图"
         msg = "布光图已保存：%s" % res["png"]

@@ -256,9 +256,13 @@ def meter_normal(scene, ob):
 _KEY_CACHE = {}
 
 
+PHYS_CACHE = {}     # checks.physical_warnings per scene, same lifetime as _KEY_CACHE
+
+
 @bpy.app.handlers.persistent
 def _forget_keys(*_a):
     _KEY_CACHE.clear()
+    PHYS_CACHE.clear()
 
 
 def state_key(scene):
@@ -344,6 +348,7 @@ def light_contributions(scene, pts, samples=256):
                 L.hide_render = was
             lsl = getattr(L.data, "lfsim", None)
             per[L.name] = {"stops": lsl.power_stops if lsl is not None else 0.0,
+                           "flash_t": _flash_time(scene),
                            "k": gear_lamp_kelvin(lsl) if lsl is not None else 0.0,
                            "e": [max(0.0, a - b) for (a, _c), b in zip(full, nat)],
                            "rgb": [[max(0.0, x - y) for x, y in zip(c, nc)] for (_a, c), nc in zip(full, nat_rgb)]}
@@ -394,6 +399,21 @@ def _contrib_key(scene):
     return "|".join(str(p) for p in parts)
 
 
+def _flash_time(scene):
+    """Shutter time over reciprocity boost: a flash's render power is its output times 2^recip / t
+    (see gear.py), so the baked irradiance of a flash only holds for this value."""
+    es = scene.lfsim_exp
+    return expocalc.shutter_seconds(es) * 2.0 ** (-expocalc.reciprocity(es))
+
+
+def _flash_rescale(scene, c, o):
+    """Factor from a flash's baked render irradiance to what it would be now (shutter or film
+    changed since the bake). 1 for continuous lights."""
+    if o not in flash_light_objects(scene) or not c.get("flash_t"):
+        return 1.0
+    return c["flash_t"] / max(_flash_time(scene), 1e-12)
+
+
 def readings_from_contrib(scene, cache, name):
     """Natural, ambient (natural + continuous) and flash irradiance at one point now."""
     i = cache["pts"][name]
@@ -406,7 +426,7 @@ def readings_from_contrib(scene, cache, name):
         now = o.data.lfsim.power_stops if getattr(o.data, "lfsim", None) else 0.0
         e = c["e"][i] * 2.0 ** (now - c["stops"])
         if o in flash_light_objects(scene):
-            e_flash += e
+            e_flash += e * _flash_rescale(scene, c, o)
         else:
             e_cont += e
     return e_nat, e_nat + e_cont, e_flash
@@ -425,7 +445,7 @@ def colour_from_contrib(scene, cache, name):
             continue
         ls = getattr(o.data, "lfsim", None)
         now = ls.power_stops if ls is not None else 0.0
-        k = 2.0 ** (now - c["stops"])
+        k = 2.0 ** (now - c["stops"]) * _flash_rescale(scene, c, o)
         col = c["rgb"][i]
         if ls is not None and ls.emitter == 'TUNGSTEN' and c.get("k"):
             # dimmed or raised since the bake: the filament changed colour too
@@ -450,16 +470,29 @@ def colour_report(scene, ob):
     k = float(ob["lfsim_cct"])
     tint = float(ob.get("lfsim_tint_cc", 0.0))
     film_k = units.FILMS[es.film][2]
-    delta, fid, tint_txt = units.colour_advice(k, tint, film_k, expocalc.filter_mired(es))
+    colour = [f for f in (es.filter1, es.filter2) if f in units.LENS_FILTERS and units.LENS_FILTERS[f][1] != 0.0]
+    # what the film sees now (with the filters on the lens) …
+    delta, _f, tint_txt = units.colour_advice(k, tint, film_k, expocalc.filter_mired(es))
+    # … and the one colour filter that fits best with no colour filter on (the button swaps to it)
+    other = expocalc.filter_mired(es) - sum(units.LENS_FILTERS[f][1] for f in colour)
+    _d, fid, _t = units.colour_advice(k, tint, film_k, other)
     lines = []
     if abs(delta) < 9.0:
         lines.append("色温 %.0f K · 跟胶片 (%d K) 对得上" % (k, film_k))
     else:
         lines.append(("色温 %.0f K · 比胶片暖 %.0f mired" if delta > 0 else "色温 %.0f K · 比胶片冷 %.0f mired")
                      % (k, abs(delta)))
-        if fid:
-            f = units.LENS_FILTERS[fid]
-            lines.append("镜头前加 %s 可修正 (损失 %.1f 档)" % (f[0], f[2]))
+    if fid and colour == [fid]:
+        lines.append("镜头前的 %s 正合适" % units.LENS_FILTERS[fid][0])
+        fid = None
+    elif fid and abs(delta) >= 9.0:
+        f = units.LENS_FILTERS[fid]
+        lines.append(("镜头前换成 %s 可修正 (损失 %.1f 档)" if colour else "镜头前加 %s 可修正 (损失 %.1f 档)")
+                     % (f[0], f[2]))
+    elif colour and not fid:
+        lines.append("镜头前的色温滤镜可以拿掉")
+    else:
+        fid = None
     if tint_txt:
         lines.append(tint_txt)
     gels = {}
@@ -469,9 +502,13 @@ def colour_report(scene, ob):
             ls = getattr(o.data, "lfsim", None)
             if ls is None or o.hide_render or (ls.emitter == 'RGB' and ls.rgb_mode == 'COLOR'):
                 continue
-            lamp_k = gear_lamp_kelvin(ls)
-            gid = units.gel_to_match(lamp_k, nat_k)
-            if gid:
+            lamp_k = gear_lamp_kelvin(ls)                  # what leaves the light now, gels included
+            if abs(units.mired(lamp_k) - units.mired(nat_k)) < 15.0:
+                continue                                    # already matches the daylight
+            bare_k = gear_effective_cct(ls)                 # the lamp with no colour gel
+            gid = units.gel_to_match(bare_k, nat_k)
+            on = [g for g in (ls.gel1, ls.gel2) if g in units.GELS and units.GELS[g][1] != 0.0]
+            if gid and on != [gid]:
                 gels[o.name] = gid
                 lines.append(("%s 比自然光 (%.0f K) 冷，灯上加 %s 能配上" if lamp_k > nat_k else
                               "%s 比自然光 (%.0f K) 暖，灯上加 %s 能配上") % (_short(o.name), nat_k, units.GELS[gid][0]))
@@ -489,6 +526,11 @@ def gear_lamp_kelvin(ls):
     return gear.lamp_kelvin(ls)
 
 
+def gear_effective_cct(ls):
+    from . import gear
+    return gear.effective_cct(ls)
+
+
 def _short(name):
     return name.split(" · ")[0]
 
@@ -503,7 +545,6 @@ def measure_all(scene, pts=None, samples=256):
     if not pts:
         return {}
     cache = light_contributions(scene, pts, samples)
-    t = expocalc.shutter_seconds(scene.lfsim_exp)
     n_cur, _bf = exposure.aperture(scene)
     out = {}
     _KEY_CACHE.clear()
@@ -511,7 +552,8 @@ def measure_all(scene, pts=None, samples=256):
     for ob in pts:
         e_nat, e_amb, e_flash = readings_from_contrib(scene, cache, ob.name)
         amb_lux = units.w_to_lux(e_amb)
-        flash_lxs = units.w_to_lux(e_flash) * t
+        # render irradiance × shutter, minus the reciprocity boost the render gives the flash
+        flash_lxs = units.w_to_lux(e_flash) * _flash_time(scene)
         n_rec = exposure.recommended_aperture(scene, amb_lux, flash_lxs)
         ob["lfsim_nat_lux"] = units.w_to_lux(e_nat)
         ob["lfsim_amb_lux"] = amb_lux
@@ -708,17 +750,17 @@ def solve_shutter_for(scene, delta_stops):
     t0 = expocalc.shutter_seconds(s)
     base = exposure.exposure_stops(scene)
     want = base + delta_stops
-    was_custom, was_t = s.use_custom_shutter, s.custom_shutter
     lo, hi = math.log2(1e-5), math.log2(3600.0)
-    s.use_custom_shutter = True
+    s["use_custom_shutter"] = True          # raw writes: no refresh on every step of the search
     for _ in range(50):
         mid = (lo + hi) / 2
-        s.custom_shutter = 2.0 ** mid
+        s["custom_shutter"] = 2.0 ** mid
         if exposure.exposure_stops(scene) < want:
             lo = mid
         else:
             hi = mid
     t = 2.0 ** ((lo + hi) / 2)
+    s.use_custom_shutter = True             # one real update at the end
     s.custom_shutter = t
     return t0, t
 
@@ -915,8 +957,12 @@ class LFSIM_OT_add_meter(bpy.types.Operator):
             co = (event.mouse_region_x, event.mouse_region_y)
             origin = view3d_utils.region_2d_to_origin_3d(region, rv3d, co)
             direction = view3d_utils.region_2d_to_vector_3d(region, rv3d, co)
-            hit, loc, normal, _i, hob, _m = context.scene.ray_cast(
-                context.view_layer.depsgraph, origin, direction)
+            for _k in range(8):             # look through the hazer's volume box
+                hit, loc, normal, _i, hob, _m = context.scene.ray_cast(
+                    context.view_layer.depsgraph, origin, direction)
+                if not hit or hob is None or hob.get(ROLE) != "HAZE":
+                    break
+                origin = loc + direction.normalized() * 1e-3
             self._done(context)
             if not hit:
                 i18n.report(self, {'WARNING'}, "没点到物体，请点在地面、墙或人身上")
@@ -1086,7 +1132,8 @@ class LFSIM_OT_power_by_ratio(bpy.types.Operator):
         i = cache["pts"][pts[0].name]
         e_nat = cache["nat"][i]
         c = cache["per"].get(light.name)
-        e_one = c["e"][i] * 2.0 ** (light.data.lfsim.power_stops - c["stops"]) if c else 0.0
+        e_one = (c["e"][i] * 2.0 ** (light.data.lfsim.power_stops - c["stops"]) * _flash_rescale(scene, c, light)
+                 if c else 0.0)
         if e_one <= 0 or e_nat <= 0:
             i18n.report(self, {'ERROR'}, "灯没有照到测光点")
             return {'CANCELLED'}

@@ -1,12 +1,11 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Sidebar panels: ④ lights and light shaping."""
-from ..scene.gear import db, gel_loss_and_mired, is_flash, lfsim_lights, light_summary, modifier
+from ..scene.gear import db, is_flash, lfsim_lights, light_summary, modifier
 from ..scene.shaping import PANELS
 import bpy
 from .widgets import fold
 import math
 from ..scene.colls import ROLE, active as _colls_active
-from ..core import units
 
 
 def draw_light_settings(lay, scene, ob):

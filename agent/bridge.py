@@ -99,15 +99,19 @@ def _client(conn, token):
         for line in f:
             try:
                 req = json.loads(line.decode("utf-8"))
+                if not isinstance(req, dict):
+                    raise ValueError
+                wait = float(req.get("timeout", 600))
             except Exception:
                 reply = {"ok": False, "error": "bad JSON"}
             else:
-                if not secrets.compare_digest(str(req.get("token", "")), token):
+                live = _state["token"]      # a connection opened before "AI control" was switched off dies with it
+                if live != token or not secrets.compare_digest(str(req.get("token", "")), token):
                     reply = {"ok": False, "error": "token 不对：在 Blender 里重新打开「允许 AI 控制」后再试"}
                 elif req.get("command") == "ping":
                     reply = {"ok": True, "result": {"blender": bpy.app.version_string, "lfsim": True}}
                 else:
-                    reply = _run_on_main(req.get("command"), req.get("args") or {}, float(req.get("timeout", 600)))
+                    reply = _run_on_main(req.get("command"), req.get("args") or {}, wait)
             try:
                 f.write((json.dumps(reply, ensure_ascii=False, default=str) + "\n").encode("utf-8"))
                 f.flush()
@@ -154,6 +158,13 @@ def stop():
     except Exception:
         pass
     _state["token"] = None
+    while True:                              # queued commands must not run when AI control is turned on again
+        try:
+            _c, _a, box, done = _jobs.get_nowait()
+        except queue.Empty:
+            break
+        box["reply"] = {"ok": False, "error": "AI 控制已在 Blender 里关闭"}
+        done.set()
     _note("已关闭")
 
 
@@ -220,6 +231,15 @@ class LFSIM_PT_ai(bpy.types.Panel):
         draw(self.layout, context)
 
 
+@bpy.app.handlers.persistent
+def _on_load(_dummy=None):
+    """A file can carry the ticked box, but opening a file never starts the bridge by itself
+    (a file from someone else must not open a door): untick it if nothing is listening."""
+    wm = bpy.context.window_manager
+    if wm is not None and wm.get("lfsim_ai_control") and not running():
+        wm["lfsim_ai_control"] = False
+
+
 classes = (LFSIM_OT_copy_mcp_config, LFSIM_PT_ai)
 
 
@@ -229,9 +249,13 @@ def register():
     bpy.types.WindowManager.lfsim_ai_control = bpy.props.BoolProperty(
         name="允许 AI 控制", default=False, update=_on_toggle,
         description="Let an AI app on this computer drive LFSim through the LFSim MCP server (local only)")
+    if _on_load not in bpy.app.handlers.load_post:
+        bpy.app.handlers.load_post.append(_on_load)
 
 
 def unregister():
+    if _on_load in bpy.app.handlers.load_post:
+        bpy.app.handlers.load_post.remove(_on_load)
     stop()
     if bpy.app.timers.is_registered(_pump):
         bpy.app.timers.unregister(_pump)

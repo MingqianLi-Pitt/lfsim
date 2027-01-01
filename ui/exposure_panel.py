@@ -229,6 +229,9 @@ class LFSIM_OT_apply_colour_filter(bpy.types.Operator):
         if self.filter_id not in units.LENS_FILTERS:
             return {'CANCELLED'}
         colour = [k for k, v in units.LENS_FILTERS.items() if v[1] != 0.0]
+        # the suggestion is the one colour filter for the light as it is: swap, don't stack
+        if s.filter2 in colour:
+            s.filter2 = "NONE"
         if s.filter1 == "NONE" or s.filter1 in colour:
             s.filter1 = self.filter_id
         else:
@@ -253,6 +256,8 @@ class LFSIM_OT_apply_gel(bpy.types.Operator):
             return {'CANCELLED'}
         ls = ob.data.lfsim
         colour = [k for k, v in units.GELS.items() if v[1] != 0.0]
+        if ls.gel2 in colour:               # swap the colour gel, don't stack a second one
+            ls.gel2 = "NONE"
         if ls.gel1 == "NONE" or ls.gel1 in colour:
             ls.gel1 = self.gel
         else:

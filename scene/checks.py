@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Scene checks shared by the overview and the plan export: warnings and status lines."""
+import bpy
 from .colls import ROLE
 from ..core import expocalc, optics, units, weather
 
@@ -21,6 +22,18 @@ def _emissive(mat):
 
 
 def physical_warnings(scene):
+    """Cached between scene changes: the overview header asks on every redraw, and the scan walks
+    every object and material."""
+    from .meter import PHYS_CACHE as cache        # cleared with the meter's keys on every scene change
+    key = (scene.name, len(scene.objects), scene.camera.name if scene.camera else "",
+           scene.world.name if scene.world else "", len(bpy.data.materials))
+    w = cache.get(key)
+    if w is None:
+        w = cache[key] = _physical_warnings(scene)
+    return list(w)
+
+
+def _physical_warnings(scene):
     """Things in the scene that don't take part in the physical simulation, so a render of it is
     not an exposure reference (display scenes with ordinary cameras, lights or glowing materials)."""
     from . import camera as lfcam

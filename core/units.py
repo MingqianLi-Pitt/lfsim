@@ -61,6 +61,14 @@ THIRD_SHUTTERS = [1 / 1000, 1 / 800, 1 / 640, 1 / 500, 1 / 400, 1 / 320, 1 / 250
                   8, 10, 13, 15, 20, 25, 30, 40, 50, 60]
 
 
+def true_time(t):
+    """A time as exposed: a marked speed (1/60) counts as its true time (1/64); any other time as given."""
+    for m in THIRD_SHUTTERS:
+        if abs(t - m) <= 0.01 * m:
+            return true_shutter(m)
+    return t
+
+
 def marked_shutter(t, tolerance=0.17):
     """The marked third-stop speed whose true time is t (within ~1/6 stop), else None."""
     import math
