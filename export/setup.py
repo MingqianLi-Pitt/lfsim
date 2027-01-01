@@ -24,6 +24,7 @@ from ..scene.colls import face_point as _face_point
 from mathutils import Matrix, Vector
 
 from ..scene.colls import ROLE
+from ..scene.renderstate import save_image_format, set_image_format, restore_image_format
 
 GEAR_ROLES = {"LIGHT", "PROXY", "STAND", "STAND_BASE", "REFLECTOR", "PANEL", "METER", "HAZE", "SUN"}
 TEMP = "lfsim_setup_temp"
@@ -287,6 +288,7 @@ def render_setup(scene, view="AUTO_3Q", show_camera=True, show_stands=True, show
     the view used, what was hidden from the observer and warnings. Restores everything."""
     from ..export import doc
     from ..scene import gear
+    _vl(scene).update()          # its depsgraph may never have been evaluated (another location, no window)
     if scene.camera is None:
         raise RuntimeError("场景里没有相机")
     cam = scene.camera
@@ -299,7 +301,7 @@ def render_setup(scene, view="AUTO_3Q", show_camera=True, show_stands=True, show
         "camera": cam, "res": (r.resolution_x, r.resolution_y, r.resolution_percentage),
         "filepath": r.filepath, "use_comp": r.use_compositing, "comp": scene.compositing_node_group,
         "samples": getattr(scene.cycles, "samples", None),
-        "fmt": (r.image_settings.file_format, r.image_settings.color_depth),
+        "fmt": save_image_format(r.image_settings),
     }
     proxy_coll = gear.proxy_collection(scene)
     saved["proxy_hide"] = proxy_coll.hide_render
@@ -382,8 +384,7 @@ def render_setup(scene, view="AUTO_3Q", show_camera=True, show_stands=True, show
         stamp = time.strftime("%Y%m%d-%H%M%S")
         png = path or os.path.join(folder, "%s_布光图_%s.png" % (_safe(scene.name), stamp))
         r.filepath = png
-        r.image_settings.file_format = 'PNG'    # the user's output may be JPEG/EXR: this is always a PNG
-        r.image_settings.color_depth = '8'
+        set_image_format(r.image_settings, 'PNG', '8')    # the user's output may be a video or EXR
         bpy.ops.render.render(write_still=True, scene=scene.name)
         out.update(png=png, view={"direction_deg": round(off, 1), "elevation_deg": round(math.degrees(el), 1),
                                   "observer": [round(x, 2) for x in pos]})
@@ -402,11 +403,7 @@ def render_setup(scene, view="AUTO_3Q", show_camera=True, show_stands=True, show
         scene.camera = saved["camera"]
         r.resolution_x, r.resolution_y, r.resolution_percentage = saved["res"]
         r.filepath = saved["filepath"]
-        r.image_settings.file_format = saved["fmt"][0]
-        try:
-            r.image_settings.color_depth = saved["fmt"][1]
-        except Exception:
-            pass
+        restore_image_format(r.image_settings, saved["fmt"])
         r.use_compositing = saved["use_comp"]
         if scene.compositing_node_group != saved["comp"]:
             scene.compositing_node_group = saved["comp"]
@@ -431,7 +428,7 @@ def _layout(scene, cam, people, lights):
 
     def hag(o):
         try:
-            return round(gravity.height_above_ground(scene, o), 2)
+            return round(gravity.height_above_ground(scene, o, _dg(scene)), 2)
         except Exception:
             return None
 

@@ -1,5 +1,22 @@
 # 更新记录 / Changelog
 
+## 1.4.2
+
+第二轮代码复查后的修正。Fixes from a second code review.
+
+- 修正：渲染输出设成视频或多层 EXR 时，测光、环境烘焙、布光图和方案预览图都会报错，而且报错后渲染设置没有还原。现在任何输出设置都能用，用完原样还原。
+  Fix: with a video or multilayer EXR output, metering, environment bakes, setup pictures and plan previews failed and left render settings changed. Any output works now and is restored.
+- 修正：1.4.0 存的测光缓存在 1.4.1 里仍被当作有效，闪光读数改快门后的问题会再现；现在旧缓存自动重测。
+  Fix: meter caches saved by 1.4.0 were reused, bringing back the flash-after-shutter problem; they are baked again.
+- 附件选择按名字保存更稳：只在文件存盘后没改过时才纠正（自动保存、崩溃恢复的文件不会被改回旧选择）；旧文件先看灯上实际的附件模型来判断，不再只靠猜。
+  Modifier choices by name: only corrected when unchanged since the save (autosave and recovery files keep the newer choice); old files are judged from each light's modifier model first.
+- 换附件时灯的类型变化后重新读取设置，避免极少数情况下的崩溃。Light settings are re-read after a modifier change switches the light type.
+- AI 控制：关掉后正在等待的请求立刻返回，排队的旧命令重新打开后也不会执行；打开文件时开关显示真实的监听状态；「测光并设快门」在光太强或太暗、快门调不回来时明确提示；状态里的建议光圈改为刻度值；普通 Blender 相机报实际光圈。
+  AI control: waiting requests return as soon as it is switched off and old queued commands never run; the box shows the real state after loading; clear notes when no shutter can fix the exposure; suggested aperture is a marked value; plain cameras report their real aperture.
+- 布光图批量出图时离地高度按各自地点计算。Setup-picture heights use each location's own ground.
+- 色温建议：最接近的滤镜已装上但仍有偏差时如实说明；灯不加色片就和自然光对得上时提示可以拿掉色片。
+  Colour advice says when the fitted filter is the closest but still off, and when a light's gel can come off.
+
 ## 1.4.1
 
 全面代码复查后的修正。Fixes from a full code review.

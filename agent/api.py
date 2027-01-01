@@ -210,7 +210,7 @@ def status():
     es = scene.lfsim_exp
     from ..scene import exposure
     n, _bf = exposure.aperture(scene)
-    marked_n = scene.camera.data.lfsim.f_number if scene.camera is not None and hasattr(scene.camera.data, "lfsim") else n
+    marked_n = exposure._marked_aperture(scene)[0]
     marked_t = es.custom_shutter if es.use_custom_shutter else float(es.shutter)
     # marked values, as on the lens and as set_exposure takes them; the *_effective ones go into the maths
     out["exposure"] = {"film": es.film, "iso": es.iso, "f_number": round(marked_n, 2), "shutter_s": round(marked_t, 6),
@@ -221,7 +221,7 @@ def status():
         m = {"name": ob.name}
         if "lfsim_amb_lux" in ob:
             m.update(lux=round(ob["lfsim_amb_lux"], 1), ev100=round(units.ev100_from_lux(ob["lfsim_amb_lux"], es.meter_c), 2),
-                     suggested_f=round(ob["lfsim_rec_n"], 2), off_by_stops=round(ob.get("lfsim_dev_stops", 0.0), 2),
+                     suggested_f=units.snap_aperture(float(ob["lfsim_rec_n"])), off_by_stops=round(ob.get("lfsim_dev_stops", 0.0), 2),
                      fresh=bool(meter.is_fresh(scene, ob.get("lfsim_key"))))
             rep = meter.colour_report(scene, ob)
             if rep:
@@ -798,7 +798,11 @@ def _shutter_for_reading(scene, ob):
         es["use_custom_shutter"] = True           # raw writes: no refresh on every step
         es["custom_shutter"] = 2.0 ** lo
         if exposure.recommended_aperture(scene, amb, flash) > n_cur:
-            return None, "闪光本身已经过曝，光靠快门调不回来：收光圈或降低闪光功率"
+            return None, ("闪光本身已经过曝，光靠快门调不回来：收光圈或降低闪光功率" if flash > 0 else
+                          "光太强，最快的快门也过曝：收光圈或加 ND")
+        es["custom_shutter"] = 2.0 ** hi
+        if exposure.recommended_aperture(scene, amb, flash) < n_cur:
+            return None, "光太暗，快门开到一小时也不够：开大光圈、提高感光度或加灯"
         for _ in range(50):
             mid = (lo + hi) / 2
             es["custom_shutter"] = 2.0 ** mid
@@ -855,6 +859,8 @@ def render_setup(view="AUTO_3Q", show_camera=True, show_stands=True, show_modifi
         os.makedirs(folder, exist_ok=True)
         name = "".join(c if c.isalnum() or c in "._- " else "_" for c in str(file_name))
         kw["path"] = os.path.join(folder, name if name.endswith(".png") else name + ".png")
+    scenes = [scenes] if isinstance(scenes, str) else scenes
+    shots = [shots] if isinstance(shots, str) else shots
     missing = [n for n in (scenes or []) if n not in bpy.data.scenes]
     if missing:
         raise Error("没有这些场景：%s" % "、".join(missing))

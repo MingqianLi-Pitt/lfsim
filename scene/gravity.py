@@ -71,10 +71,11 @@ def ground_z(scene, dg, x, y, top, skip, cache=None):
     return None
 
 
-def height_above_ground(scene, ob):
-    """How high an object is above the surface under it (m)."""
+def height_above_ground(scene, ob, dg=None):
+    """How high an object is above the surface under it (m). dg: the scene's depsgraph when the
+    scene is not the context's (a batch over locations)."""
     p = ob.matrix_world.translation
-    dg = bpy.context.evaluated_depsgraph_get()
+    dg = dg or bpy.context.evaluated_depsgraph_get()
     g = ground_z(scene, dg, p.x, p.y, p.z + 0.01, _skip_set([ob]))
     return p.z - (0.0 if g is None else g)
 

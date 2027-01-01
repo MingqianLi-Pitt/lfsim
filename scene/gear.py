@@ -483,6 +483,7 @@ def apply_modifier_geometry(ld):
         if ld.type != 'AREA':
             ld.type = 'AREA'
             ld = bpy.data.lights[ld.name]
+            ls = ld.lfsim
         ld.shape = 'RECTANGLE'
         ld.size = ls.emit_w
         ld.size_y = max(ls.emit_h, 0.005)
@@ -492,6 +493,7 @@ def apply_modifier_geometry(ld):
         if ld.type != 'AREA':
             ld.type = 'AREA'
             ld = bpy.data.lights[ld.name]  # re-fetch: the RNA type changed
+            ls = ld.lfsim
         ld.shape = m.get("shape", "SQUARE")
         ld.size = m.get("size_x", 0.6)
         ld.size_y = m.get("size_y", ld.size)
@@ -500,6 +502,7 @@ def apply_modifier_geometry(ld):
         if ld.type != 'SPOT':
             ld.type = 'SPOT'
             ld = bpy.data.lights[ld.name]
+            ls = ld.lfsim
         own_beam = ls.beam if ls.kind else h.get("beam_deg", 60)
         beam = m.get("beam_deg", own_beam)
         ld.spot_size = math.radians(min(beam, 180.0))
@@ -518,7 +521,11 @@ def _mesh_from(name, verts, faces):
 
 def _proxy_mesh(ld):
     """Mesh in light-local space. Light emits toward -Z; body is at +Z."""
-    m = modifier(ld)
+    return proxy_mesh_for(modifier(ld))
+
+
+def proxy_mesh_for(m):
+    """The proxy mesh (verts, faces) for a modifier entry of the gear library."""
     p = m.get("proxy", "none")
     depth = m.get("depth_m", 0.15)
     verts, faces = [], []

@@ -323,7 +323,8 @@ def light_contributions(scene, pts, samples=256):
     gkey = _contrib_key(scene)
     cache = scene.get("lfsim_contrib")
     names = [o.name for o in pts]
-    if cache and cache.get("key") == gkey and "nat_rgb" in cache and all(n in cache["pts"] for n in names):
+    if (cache and cache.get("key") == gkey and "nat_rgb" in cache and all(n in cache["pts"] for n in names)
+            and all("flash_t" in c for c in cache["per"].values())):     # caches from before 1.4.1: bake again
         pass
     else:
         # always every meter point of the scene: later single-point calls hit the cache
@@ -483,7 +484,8 @@ def colour_report(scene, ob):
         lines.append(("色温 %.0f K · 比胶片暖 %.0f mired" if delta > 0 else "色温 %.0f K · 比胶片冷 %.0f mired")
                      % (k, abs(delta)))
     if fid and colour == [fid]:
-        lines.append("镜头前的 %s 正合适" % units.LENS_FILTERS[fid][0])
+        lines.append(("镜头前的 %s 正合适" if abs(delta) < 9.0 else "镜头前的 %s 已是最接近的一片")
+                     % units.LENS_FILTERS[fid][0])
         fid = None
     elif fid and abs(delta) >= 9.0:
         f = units.LENS_FILTERS[fid]
@@ -508,7 +510,9 @@ def colour_report(scene, ob):
             bare_k = gear_effective_cct(ls)                 # the lamp with no colour gel
             gid = units.gel_to_match(bare_k, nat_k)
             on = [g for g in (ls.gel1, ls.gel2) if g in units.GELS and units.GELS[g][1] != 0.0]
-            if gid and on != [gid]:
+            if on and gid is None:
+                lines.append("%s 不加色片就和自然光对得上，色片可以拿掉" % _short(o.name))
+            elif gid and on != [gid]:
                 gels[o.name] = gid
                 lines.append(("%s 比自然光 (%.0f K) 冷，灯上加 %s 能配上" if lamp_k > nat_k else
                               "%s 比自然光 (%.0f K) 暖，灯上加 %s 能配上") % (_short(o.name), nat_k, units.GELS[gid][0]))

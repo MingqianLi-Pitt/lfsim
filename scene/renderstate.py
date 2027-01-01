@@ -1,6 +1,37 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Temporary render settings for meter and environment renders (restored afterwards)."""
 
+# Blender 5: the output's media type (image / multilayer / video) limits which file formats can be
+# set, so it is saved, set and restored first.
+IMG_KEYS = ("media_type", "file_format", "color_mode", "color_depth")
+
+
+def save_image_format(im):
+    return {k: getattr(im, k) for k in IMG_KEYS if hasattr(im, k)}
+
+
+def set_image_format(im, file_format, color_depth=None, color_mode=None):
+    """Set an output format whatever the user had (a video or multilayer EXR output included).
+    Returns what to give restore_image_format."""
+    saved = save_image_format(im)
+    if hasattr(im, "media_type"):
+        im.media_type = 'IMAGE'
+    im.file_format = file_format
+    if color_mode is not None:
+        im.color_mode = color_mode
+    if color_depth is not None:
+        im.color_depth = color_depth
+    return saved
+
+
+def restore_image_format(im, saved):
+    for k in IMG_KEYS:
+        if k in saved:
+            try:
+                setattr(im, k, saved[k])
+            except Exception:
+                pass
+
 
 class _RenderState:
     """Save and restore the render settings that meter renders change."""
@@ -8,7 +39,6 @@ class _RenderState:
     KEYS_RENDER = ("resolution_x", "resolution_y", "resolution_percentage", "filepath",
                    "use_compositing", "use_sequencer", "use_border", "film_transparent",
                    "use_motion_blur")
-    KEYS_IMG = ("file_format", "color_depth", "color_mode")
     KEYS_CYC = ("samples", "use_denoising", "use_adaptive_sampling", "max_bounces", "diffuse_bounces",
                 "glossy_bounces", "transmission_bounces", "volume_bounces", "transparent_max_bounces",
                 "caustics_reflective", "caustics_refractive", "texture_limit_render")
@@ -24,11 +54,21 @@ class _RenderState:
         sc = self.scene
         r = sc.render
         self.r = {k: getattr(r, k) for k in self.KEYS_RENDER if hasattr(r, k)}
-        self.i = {k: getattr(r.image_settings, k) for k in self.KEYS_IMG}
+        self.i = save_image_format(r.image_settings)
         self.c = {k: getattr(sc.cycles, k) for k in self.KEYS_CYC if hasattr(sc.cycles, k)}
         self.persist = r.use_persistent_data
         self.engine = r.engine
         self.camera = sc.camera
+        try:
+            self._apply()
+        except Exception:
+            self.__exit__(None, None, None)     # a failure half way must not leave the user's settings changed
+            raise
+        return self
+
+    def _apply(self):
+        sc = self.scene
+        r = sc.render
         r.engine = 'CYCLES'
         r.use_compositing = False
         r.use_sequencer = False
@@ -36,9 +76,7 @@ class _RenderState:
         r.film_transparent = False
         r.use_motion_blur = False
         r.resolution_percentage = 100
-        r.image_settings.file_format = 'OPEN_EXR'
-        r.image_settings.color_mode = 'RGBA'
-        r.image_settings.color_depth = '32'
+        set_image_format(r.image_settings, 'OPEN_EXR', '32', 'RGBA')
         sc.cycles.use_denoising = False
         sc.cycles.use_adaptive_sampling = False
         for k, v in self.METER_PROFILE.items():
@@ -51,26 +89,27 @@ class _RenderState:
         r.use_persistent_data = True
         from . import camera as lfcam
         lfcam.SUSPEND += 1
+        self.suspended = True
         if sc.camera is not None and lfcam.is_lfsim(sc.camera.data):
             lfcam.push_params(sc.camera.data)
-        return self
 
     def __exit__(self, *a):
         sc = self.scene
         r = sc.render
         sc.camera = self.camera
         from . import camera as lfcam
-        lfcam.SUSPEND = max(0, lfcam.SUSPEND - 1)
+        if getattr(self, "suspended", False):
+            self.suspended = False
+            lfcam.SUSPEND = max(0, lfcam.SUSPEND - 1)
         if sc.camera is not None and lfcam.is_lfsim(sc.camera.data):
             lfcam.push_params(sc.camera.data)
         r.engine = self.engine
         for k, v in self.r.items():
-            setattr(r, k, v)
-        for k, v in self.i.items():
             try:
-                setattr(r.image_settings, k, v)
+                setattr(r, k, v)
             except Exception:
                 pass
+        restore_image_format(r.image_settings, self.i)
         for k, v in self.c.items():
             try:
                 setattr(sc.cycles, k, v)

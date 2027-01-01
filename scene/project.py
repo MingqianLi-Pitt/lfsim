@@ -22,7 +22,7 @@ from . import refresh
 from .. import i18n
 from bpy.props import BoolProperty, CollectionProperty, EnumProperty, FloatProperty, IntProperty, PointerProperty, StringProperty
 
-from ..core import units, expocalc
+from ..core import units
 
 E = html.escape
 
@@ -169,9 +169,8 @@ class LFSIM_OT_record_sheet(bpy.types.Operator):
         r.condition = scene.lfsim_sky.condition
         r.time = datetime.datetime.now().strftime("%m-%d %H:%M")
         # stored as marked on the lens and shutter, the same way the shooter will type what was used
-        cam = scene.camera
         es = scene.lfsim_exp
-        n = cam.data.lfsim.f_number if cam is not None and getattr(cam.data, "lfsim", None) else exposure.aperture(scene)[0]
+        n = exposure._marked_aperture(scene)[0]
         r.planned_n = r.n = n
         r.planned_t = r.t = es.custom_shutter if es.use_custom_shutter else float(es.shutter)
         pts = meter.meter_points(scene)

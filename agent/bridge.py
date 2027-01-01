@@ -16,6 +16,7 @@ import queue
 import secrets
 import socket
 import threading
+import time
 import traceback
 
 import bpy
@@ -53,11 +54,17 @@ def _write_config(port, token):
         pass
 
 
-def _run_on_main(command, args, timeout):
-    box = {}
+def _run_on_main(command, args, timeout, token=None):
+    box = {"token": token}
     done = threading.Event()
     _jobs.put((command, args, box, done))
-    if not done.wait(timeout):
+    end = time.monotonic() + timeout
+    while not done.wait(0.5):
+        if token is not None and _state["token"] != token:
+            return {"ok": False, "error": "AI 控制已在 Blender 里关闭"}
+        if time.monotonic() > end:
+            break
+    if not done.is_set():
         return {"ok": False, "error": "Blender 太忙，%d 秒内没跑完 (可能在渲染)。稍后用 status 看结果。" % timeout}
     return box["reply"]
 
@@ -70,6 +77,11 @@ def _pump():
             command, args, box, done = _jobs.get_nowait()
         except queue.Empty:
             break
+        if box.get("token") != _state["token"]:
+            # queued by a connection from before AI control was switched off (and maybe on again)
+            box["reply"] = {"ok": False, "error": "AI 控制已在 Blender 里关闭"}
+            done.set()
+            continue
         try:
             box["reply"] = {"ok": True, "result": api.call(command, args)}
             _note("✓ " + command)
@@ -111,7 +123,7 @@ def _client(conn, token):
                 elif req.get("command") == "ping":
                     reply = {"ok": True, "result": {"blender": bpy.app.version_string, "lfsim": True}}
                 else:
-                    reply = _run_on_main(req.get("command"), req.get("args") or {}, wait)
+                    reply = _run_on_main(req.get("command"), req.get("args") or {}, wait, token)
             try:
                 f.write((json.dumps(reply, ensure_ascii=False, default=str) + "\n").encode("utf-8"))
                 f.flush()
@@ -158,6 +170,8 @@ def stop():
     except Exception:
         pass
     _state["token"] = None
+    if bpy.app.timers.is_registered(_pump):
+        bpy.app.timers.unregister(_pump)
     while True:                              # queued commands must not run when AI control is turned on again
         try:
             _c, _a, box, done = _jobs.get_nowait()
@@ -236,8 +250,8 @@ def _on_load(_dummy=None):
     """A file can carry the ticked box, but opening a file never starts the bridge by itself
     (a file from someone else must not open a door): untick it if nothing is listening."""
     wm = bpy.context.window_manager
-    if wm is not None and wm.get("lfsim_ai_control") and not running():
-        wm["lfsim_ai_control"] = False
+    if wm is not None and bool(wm.get("lfsim_ai_control")) != running():
+        wm["lfsim_ai_control"] = running()     # the box shows what is really listening
 
 
 classes = (LFSIM_OT_copy_mcp_config, LFSIM_PT_ai)
