@@ -5,6 +5,7 @@ from ..scene.site import OSM_CREDIT
 import bpy
 import json
 from ..scene.colls import active as _colls_active
+from .widgets import fold
 
 
 def draw_ui(layout, context):
@@ -19,6 +20,16 @@ def draw_ui(layout, context):
         r.operator("lfsim.person_look", text=n, depress=(k == cur)).mode = k
     if p is not None:
         col.prop(p, "lfsim_hold_height", text="保持离地高度 (坐、跪、站在东西上)")
+        b = fold(col, "lfsim_person_adv", "脸部位置和地面")
+        if b is not None:
+            b.prop(p, "lfsim_face_target", text="脸部目标")
+            if p.lfsim_face_target is not None and p.lfsim_face_target.type == 'ARMATURE':
+                b.prop_search(p, "lfsim_face_bone", p.lfsim_face_target.data, "bones", text="骨骼")
+            from ..scene.colls import face_point
+            fp = face_point(p)
+            b.label(text="脸部在 (%.2f, %.2f, %.2f) · 离人物原点 %.2f m" % (fp.x, fp.y, fp.z,
+                                                                    (fp - p.matrix_world.translation).length))
+            b.prop(context.scene, "lfsim_ground_coll", text="地面集合")
     if not mpfb_available():
         col.label(text="雕塑/真人需要 MPFB 插件 (extensions.blender.org)", icon='INFO')
         return

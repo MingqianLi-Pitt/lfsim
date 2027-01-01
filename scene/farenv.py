@@ -13,6 +13,7 @@ import os
 import tempfile
 
 import bpy
+from .colls import face_point as _face_point
 from .colls import ROLE
 
 from .. import i18n
@@ -33,7 +34,7 @@ def enabled(scene):
 def center(scene):
     for o in scene.objects:
         if o.get(ROLE) == "PERSON" and o.visible_get():
-            return o.matrix_world @ Vector(o.get("lfsim_face", (0, 0, 1.5)))
+            return _face_point(o)
     for o in scene.objects:
         if o.get(ROLE) == "METER":
             return o.matrix_world.translation.copy()

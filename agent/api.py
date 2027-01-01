@@ -19,6 +19,7 @@ import threading
 import time
 
 import bpy
+from ..scene.colls import face_point as _face_point
 from mathutils import Vector
 
 from ..core import optics, units, sun
@@ -98,7 +99,7 @@ def _front(ob):
 
 def _ref_point(ob):
     if ob.get(ROLE) == "PERSON":
-        return ob.matrix_world @ Vector(ob.get("lfsim_face", (0, 0, 1.6)))
+        return _face_point(ob)
     return ob.matrix_world.translation.copy()
 
 
@@ -407,12 +408,22 @@ def set_building_height(name, height=None, floors=None):
 # people and positions
 # ---------------------------------------------------------------------------
 
-def set_person(name=None, hold_height=None):
-    """hold_height: True for a sitting, kneeling or raised person (keeps its height above the ground when moved)."""
+def set_person(name=None, hold_height=None, face_target=None, face_bone=None):
+    """hold_height: True for a sitting, kneeling or raised person (keeps its height above the ground when moved).
+    face_target: an Empty at the face, or the armature (with face_bone, e.g. a head or eye bone); "" clears it.
+    Meters, light aim and focus then follow the real face."""
+    from ..scene.colls import face_point
     ob = _person(name)
     if hold_height is not None:
         ob.lfsim_hold_height = bool(hold_height)
-    return dict(_desc(ob), hold_height=ob.lfsim_hold_height)
+    if face_target is not None:
+        ob.lfsim_face_target = _obj(face_target) if face_target else None
+    if face_bone is not None:
+        ob.lfsim_face_bone = face_bone
+    fp = face_point(ob)
+    return dict(_desc(ob), hold_height=ob.lfsim_hold_height,
+                face_target=ob.lfsim_face_target.name if ob.lfsim_face_target else None,
+                face_bone=ob.lfsim_face_bone, face=[round(x, 3) for x in fp])
 
 
 def add_person(name="模特 B", height=1.65, position=None, face_toward="camera", pose="STAND", clothes="MID"):
@@ -786,6 +797,26 @@ def render(look="FILM", long_side=1200, file_name=None):
     return out
 
 
+def render_setup(view="AUTO_3Q", show_camera=True, show_stands=True, show_modifiers=True, cutaway="AUTO",
+                 long_side=1600, file_name=None, scenes=None, shots=None):
+    """Lighting-setup picture(s): the set from an observer camera with lights, modifiers, stands and the
+    view camera on a tripod. view: AUTO_3Q | FRONT | SIDE_L | SIDE_R | BACK | TOP. cutaway: AUTO | NONE.
+    scenes / shots: names, to do several at once (everything is restored afterwards)."""
+    from ..export import setup, doc
+    kw = dict(view=view, show_camera=show_camera, show_stands=show_stands, show_modifiers=show_modifiers,
+              cutaway=cutaway, long_side=int(long_side))
+    if file_name and not scenes and not shots:
+        folder = os.path.join(doc.output_dir(), "setup")
+        os.makedirs(folder, exist_ok=True)
+        kw["path"] = os.path.join(folder, file_name if file_name.endswith(".png") else file_name + ".png")
+    try:
+        if scenes or shots:
+            return {"results": setup.render_setups(scenes=scenes, shots=shots, **kw)}
+        return setup.render_setup(_scene(), **kw)
+    except RuntimeError as ex:
+        raise Error(str(ex))
+
+
 # ---------------------------------------------------------------------------
 # shots and exports
 # ---------------------------------------------------------------------------
@@ -852,7 +883,7 @@ COMMANDS = {
     "delete": delete, "set_person_look": set_person_look, "set_person": set_person, "set_camera": set_camera, "add_light": add_light,
     "set_light": set_light, "light_info": light_info, "add_reflector": add_reflector,
     "add_flag_or_silk": add_flag_or_silk, "add_hazer": add_hazer, "set_hazer": set_hazer, "set_exposure": set_exposure, "meter": meter, "render": render,
-    "save_shot": save_shot, "switch_shot": switch_shot, "export_plan": export_plan, "check": check,
+    "render_setup": render_setup, "save_shot": save_shot, "switch_shot": switch_shot, "export_plan": export_plan, "check": check,
     "save_file": save_file,
 }
 

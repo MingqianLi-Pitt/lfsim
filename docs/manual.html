@@ -2,7 +2,7 @@
 h1{font-size:26px}h2{margin-top:36px;border-bottom:1px solid #ddd;padding-bottom:4px}h3{margin-top:24px}
 table{border-collapse:collapse;width:100%}td,th{border:1px solid #ddd;padding:6px 8px;vertical-align:top}th{background:#f5f5f5;text-align:left}
 code{background:#f3f3f3;padding:1px 4px;border-radius:3px}</style></head><body><h1>LFSim 使用说明书</h1>
-<p>适用版本：LFSim 1.3.2，Blender 5.3。</p>
+<p>适用版本：LFSim 1.4.0，Blender 5.3。</p>
 <h2>这份说明能帮你做到什么</h2>
 <p>照着第 1 章到第 6 章做一遍，你会完成一次真实的外景大画幅拍摄：</p>
 <ul>
@@ -83,7 +83,7 @@ code{background:#f3f3f3;padding:1px 4px;border-radius:3px}</style></head><body><
 <ol>
 <li>打开 Blender，菜单 <strong>编辑 → 偏好设置</strong>。</li>
 <li>左边选 <strong>获取扩展</strong>，点右上角的小箭头 <strong>⌄</strong>，选 <strong>从磁盘安装…</strong>。</li>
-<li>找到 <code>lfsim-1.3.2.zip</code>，点 <strong>从磁盘安装</strong>。不用解压。</li>
+<li>找到 <code>lfsim-1.4.0.zip</code>，点 <strong>从磁盘安装</strong>。不用解压。</li>
 <li>想用「雕塑」和「真人」两种人物，还要装 MPFB：同一页上方搜索框输入 <code>MPFB</code>，点 <strong>安装</strong>。不装也能用，人物是木头人。</li>
 <li>关掉偏好设置，关掉 Blender 再打开一次。</li>
 </ol>
@@ -190,6 +190,8 @@ code{background:#f3f3f3;padding:1px 4px;border-radius:3px}</style></head><body><
 <li>换外观：在 ① 里点 <strong>木头人 / 雕塑 / 真人</strong>。平时用木头人或雕塑，最后出图再换真人，真人比较慢。</li>
 <li>要加第二个人：点 <strong>添加人物</strong>，填名字和身高，然后鼠标移到地面上点一下放下。</li>
 <li>坐在台阶上、跪着、站在箱子上：选中人，在 ① 勾上 <strong>保持离地高度</strong>，再按 <strong>G</strong> 然后 <strong>Z</strong> 调到要的高度。之后移动她会保持这个离地高度，不会被放回地面。</li>
+<li>换了自己的人物模型、骨架，或者坐下、低头、回身：在 ① 的 <strong>脸部位置和地面</strong> 里设 <strong>脸部目标</strong>，选一个放在脸上的空物体，或者选骨架再选头或眼睛的骨头。测光点、灯的朝向、对焦都会跟着真正的脸走。下面会显示脸现在的坐标。</li>
+<li>同一处有屋顶、道具、家具会让人或灯架落错地方时：把真正的地面放进一个集合，在 <strong>地面集合</strong> 里选它，只有这个集合里的东西算地面。</li>
 </ol>
 <p>做对了应该看到：人站在地面上，不飘不陷。</p>
 <h3>4.5 架相机、构图</h3>
@@ -329,6 +331,7 @@ code{background:#f3f3f3;padding:1px 4px;border-radius:3px}</style></head><body><
 <li>倒易律要加很多档，色偏会明显；</li>
 <li>太阳已经落到地平线下，蓝调结束了；</li>
 <li>预报的天气有风险。</li>
+<li><strong>测光可信度</strong>：当前相机是普通相机、场景里有普通 Blender 灯、有自发光材质、天空不是 LFSim 的、两台相机共用同一份相机数据。出现这些时，出的图只能看位置，不能当曝光依据。</li>
 </ul>
 <p>每个镜头切换过去都检查一遍。</p>
 <h3>4.13 导出拍摄方案</h3>
@@ -349,6 +352,13 @@ code{background:#f3f3f3;padding:1px 4px;border-radius:3px}</style></head><body><
 <li><strong>只导出当前镜头的拍摄单</strong>：一页纸，只有这个镜头，适合打印夹在片夹包里。</li>
 <li><strong>整个项目 (所有地点)</strong>：有好几个地点时，一份总方案（见 7.1）。</li>
 <li><strong>附预览图</strong> 和 <strong>长边</strong>：方案里的图要不要、多大。图越大导出越慢。</li>
+</ul>
+<p><strong>布光图</strong>：总览里点 <strong>出一张布光图</strong>。它另用一台观察相机从外面看整个现场：灯、附件、灯架、反光板，还有架在三脚架上的大画幅相机都看得到，给助手看「灯放哪、多高」最直接。</p>
+<ul>
+<li>视角选 <strong>自动</strong> 就行：它会自己找一个被挡得最少的方向。也可以选从相机方向、左右侧、从人背后、俯视（俯视最像现场布光图）。</li>
+<li>挡在前面的柱子、墙、对面的楼，只对观察相机隐身，阴影和反射都留着；剪掉的柱子在地上留一个黑圈标出位置。</li>
+<li>灯架脚、三脚架脚悬空（桥边、台阶边）或插进墙里会提醒。</li>
+<li>图存在 <code>lfsim_shots/setup</code> 里，旁边一份同名 .json 记着每盏灯、相机的位置、高度和离人多远。出完场景一切照旧。</li>
 </ul>
 <p>到这里，电脑里的准备做完了。</p>
 <h2>5 去现场</h2>
@@ -414,6 +424,7 @@ code{background:#f3f3f3;padding:1px 4px;border-radius:3px}</style></head><body><
 <li>之后照 4.3 到 4.11 再做一遍。</li>
 <li>切换地点：Blender 窗口右上角的场景名下拉框。</li>
 <li>导出全部地点：⑥ 里点 <strong>整个项目 (所有地点)</strong>。时间表会按天排，算上地点之间走路的时间。</li>
+<li>每个地点有自己的天空、天气、太阳和出图设置，改一个地点不会影响别的地点；用 Blender 自带的复制场景也一样。</li>
 </ol>
 <h3>7.2 打开已有项目接着做</h3>
 <ol>
@@ -447,7 +458,7 @@ code{background:#f3f3f3;padding:1px 4px;border-radius:3px}</style></head><body><
 <ul>
 <li><strong>画质</strong>：预览用低的，最后出图再调高。</li>
 <li><strong>真实材质</strong>：给楼、地面、人换上真实的颜色和纹理，窗户会反射天空。第一次要联网下载纹理。</li>
-<li><strong>空气 (薄雾)</strong> 和 <strong>能见度</strong>：远处的楼会发灰，像真的空气。</li>
+<li><strong>空气 (薄雾)</strong> 和 <strong>能见度</strong>：远处的楼会发灰，像真的空气。天空保持原样。它只改变成片的样子，不影响测光读数；要让雾真的挡光、显出光束，用 ④ 的造雾机。</li>
 <li><strong>地面湿</strong>：雨后的地面。</li>
 <li><strong>远景烘焙</strong>：离人远的部分先渲染成一张环境图，测光和出图更快。时间、天气或人的位置变了会自动重新烘焙，一般不用管。</li>
 </ul>
@@ -490,7 +501,7 @@ code{background:#f3f3f3;padding:1px 4px;border-radius:3px}</style></head><body><
 <p>器材库里没有你的灯或镜头时，自己加：</p>
 <ul>
 <li><strong>我的灯</strong>：最方便的是在 ④ 里把一盏灯调好，点 <strong>更多参数</strong> → <strong>存为我的灯</strong>。也可以在 <strong>项目 → 我的器材 → 添加我的灯</strong> 里直接填。</li>
-<li><strong>我的附件</strong>：<strong>添加我的附件</strong>，柔光箱、伞、反光板、蜂巢，填尺寸和光损失。</li>
+<li><strong>我的附件</strong>：选中一盏灯，在 <strong>更多参数</strong> 里点 <strong>存为我的附件</strong>（或 <strong>项目 → 我的器材 → 添加我的附件</strong>）。会带入这盏灯现在的附件，改口径、深度、内外柔光布、蜂巢、光束角、光损失，勾上「这些值是实测的」并填测光距离和来源；没勾的会在灯信息里标「估计」。存成你自己的一项，不会改内置预设。内置有 Ø60、Ø90、Ø120、Ø150 深抛。</li>
 <li><strong>实测值</strong>：见 5.1「校准你的灯」。</li>
 <li><strong>我的镜头</strong>：在 ③ → 高级里填焦距、最大光圈、像场，点 <strong>存为我的镜头</strong>。以后 <strong>用我的镜头</strong>，新建项目时镜头列表里也有。</li>
 <li>想直接改文件：<strong>编辑我的器材库</strong>，改完点 ④ → 高级 → <strong>重新载入器材库</strong>。</li>

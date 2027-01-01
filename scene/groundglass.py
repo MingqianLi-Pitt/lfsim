@@ -250,7 +250,7 @@ def update(scene):
     if g is None or not g.enabled:
         return False
     from . import camera as lfcam
-    from .film import for_scene
+    from .comp import for_scene
     nt = for_scene(scene, group())
     cam = scene.camera
     w, h, e = 120.0, 95.0, 150.0

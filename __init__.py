@@ -46,7 +46,7 @@ from .scene import (
     forecast,
     haze,
 )
-from .export import sweep, plan, shotsheet, compare
+from .export import sweep, plan, shotsheet, compare, setup
 from .ui import (
     overview,
     onboard,
@@ -64,7 +64,7 @@ i18n.unpatch_props()
 
 SCENE = (perf, demo, config, gravity, farenv, realism, humans, camera, exposure, sky, gear, shaping, meter, film, groundglass,
          site, scenekit, project, library, recipes, shots, forecast, haze)
-EXPORT = (sweep, plan, shotsheet, compare)
+EXPORT = (sweep, plan, shotsheet, compare, setup)
 UI = (overview, onboard, wizard, site_panel, sky_panel, camera_panel, lights_panel, exposure_panel, shots_panel, project_panel)
 AGENT = (bridge,)
 MODULES = SCENE + EXPORT + UI + AGENT

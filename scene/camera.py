@@ -6,6 +6,7 @@ import re
 import os
 
 import bpy
+from .colls import face_point as _face_point
 from .. import paths
 from . import refresh
 
@@ -642,7 +643,7 @@ class LFSIM_OT_focus_plane_on_ground(bpy.types.Operator):
 
 def _target_point(ob):
     if ob.get("lfsim_role") == "PERSON":
-        return ob.matrix_world @ Vector(ob.get("lfsim_face", (0, 0, 1.6)))
+        return _face_point(ob)
     if ob.type == 'MESH' and len(ob.data.vertices):
         mw = ob.matrix_world
         c = sum((mw @ Vector(b) for b in ob.bound_box), Vector()) / 8.0

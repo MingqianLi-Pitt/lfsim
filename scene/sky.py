@@ -126,6 +126,24 @@ def _world_tree(world):
     return nt
 
 
+def scene_world(scene):
+    """This location's own sky World. Every location keeps its own weather and time: a copied,
+    renamed or newly made scene gets a World of its own instead of sharing one (which made
+    one location's weather change the others)."""
+    w = scene.world
+    if w is not None and w.get("lfsim_sky") and w.get("lfsim_scene") == scene.name and w.users <= 1 + w.use_fake_user:
+        return w
+    if w is not None and w.get("lfsim_sky"):
+        w = w.copy()                            # keep its look, make it ours
+    else:
+        w = bpy.data.worlds.new("LFSim Sky")
+    w.name = "LFSim Sky · " + scene.name
+    w["lfsim_sky"] = 1
+    w["lfsim_scene"] = scene.name
+    scene.world = w
+    return w
+
+
 def _ensure_sun(scene):
     ob = next((o for o in scene.objects if o.get(ROLE) == "SUN"), None)
     if ob is None:
@@ -133,6 +151,19 @@ def _ensure_sun(scene):
         ob = bpy.data.objects.new("LFSim Sun", ld)
         ob[ROLE] = "SUN"
         scene.collection.objects.link(ob)
+    if ob.data.users > 1:                       # sun light shared with another location: make our own
+        ob.data = ob.data.copy()
+    if len(ob.users_scene) > 1:                 # sun object linked into several scenes: give this one its own
+        own = ob.copy()
+        own.data = ob.data.copy()
+        for c in list(own.users_collection):
+            c.objects.unlink(own)
+        for c in [c for c in scene.collection.children_recursive if ob.name in c.objects] + [scene.collection]:
+            if ob.name in c.objects:
+                c.objects.unlink(ob)
+                c.objects.link(own)
+                break
+        ob = own
     return ob
 
 
@@ -204,8 +235,7 @@ def apply(scene):
     lz = units.lux_to_w(ed * (1.0 - md["glow_frac"])) / eb
     gk = units.lux_to_w(ed * md["glow_frac"]) / eg
 
-    world = bpy.data.worlds.get("LFSim Sky") or bpy.data.worlds.new("LFSim Sky")
-    scene.world = world
+    world = scene_world(scene)
     nt = _world_tree(world)
     n = nt.nodes
     n["B_MULADD"].inputs[1].default_value = md["b"]

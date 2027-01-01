@@ -11,6 +11,7 @@ import os
 import tempfile
 
 import bpy
+from .colls import face_point as _face_point
 from . import refresh
 
 from .. import i18n
@@ -299,6 +300,9 @@ def _state_key(scene):
     for o in scene.objects:
         if o.get(ROLE) in {"PERSON", "METER"}:
             parts += [o.name] + [round(x, 2) for x in o.matrix_world.translation]
+    # everything the light bake depends on (gels, modifiers, aim, reflectors, silks, haze …)
+    import hashlib
+    parts.append(hashlib.md5(_contrib_key(scene).encode()).hexdigest()[:16])
     return "|".join(str(p) for p in parts)
 
 
@@ -492,6 +496,9 @@ def _short(name):
 def measure_all(scene, pts=None, samples=256):
     """Incident readings for every meter point; one shared set of bakes."""
     from . import exposure
+    sync_person_meters(scene)           # face meters sit at the face now (pose, face target, camera may have moved)
+    bpy.context.view_layer.update()
+    _KEY_CACHE.pop(scene.name, None)
     pts = meter_points(scene) if pts is None else list(pts)
     if not pts:
         return {}
@@ -618,7 +625,7 @@ def face_spot(scene, stops, person):
     from mathutils import Vector
     cam = scene.camera
     h, w = stops.shape
-    p = person.matrix_world @ Vector(person.get("lfsim_face", (0, 0, 1.6)))
+    p = _face_point(person)
     u, v, front = lfcam.project_point(scene, cam, p)
     if not front or not (0 <= u <= 1 and 0 <= v <= 1):
         return None
@@ -720,7 +727,7 @@ def face_ratio(scene, ob, samples=256):
     """Incident readings on the two sides of a face (normals turned 70° either
     way from the camera direction). Returns (left lux, right lux, front lux)."""
     if ob.get(ROLE) == "PERSON":
-        p = ob.matrix_world @ Vector(ob.get("lfsim_face", (0, 0, 1.6)))
+        p = _face_point(ob)
     else:
         p = ob.matrix_world.translation.copy()
     cam = scene.camera
@@ -829,8 +836,7 @@ class LFSIM_OT_face_ratio(bpy.types.Operator):
 # ---------------------------------------------------------------------------
 
 def _meter_at_face(context, person):
-    face = Vector(person.get("lfsim_face", (0, 0, 1.6)))
-    loc = person.matrix_world @ face
+    loc = _face_point(person)
     cam = context.scene.camera
     if cam is not None:
         d = (cam.matrix_world.translation - loc)
@@ -857,7 +863,7 @@ def sync_person_meters(scene):
         person = find(scene, o.name[len("测光点 · "):])
         if person is None or person.get(ROLE) != "PERSON":
             continue
-        loc = person.matrix_world @ Vector(person.get("lfsim_face", (0, 0, 1.6)))
+        loc = _face_point(person)
         if cam is not None:
             d = cam.matrix_world.translation - loc
             d.z = 0

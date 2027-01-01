@@ -61,3 +61,17 @@ def find(scene, name):
     b = base_name(name)
     hits = [o for o in scene.objects if base_name(o.name) == b]
     return hits[0] if len(hits) == 1 else None
+
+
+def face_point(person):
+    """Where the face is, in world space. A face target (an Empty, or a bone of an armature such as
+    the head or an eye) wins over the stored offset, so meters, light aim and focus follow the real
+    face when the pose changes (sitting, looking down, turning round)."""
+    from mathutils import Vector
+    tgt = getattr(person, "lfsim_face_target", None)
+    if tgt is not None:
+        bone = getattr(person, "lfsim_face_bone", "")
+        if tgt.type == 'ARMATURE' and bone and bone in tgt.pose.bones:
+            return tgt.matrix_world @ tgt.pose.bones[bone].head
+        return tgt.matrix_world.translation.copy()
+    return person.matrix_world @ Vector(person.get("lfsim_face", (0.0, 0.0, 1.6)))

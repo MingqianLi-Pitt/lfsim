@@ -1,5 +1,32 @@
 # 更新记录 / Changelog
 
+## 1.4.0
+
+**布光图 / Lighting setup picture**
+- 总览 → 出一张布光图（AI：`render_setup`）：另用观察相机从外面看整个现场，灯、附件、灯架、反光板和三脚架上的大画幅相机都看得到；自动选被挡最少的方向，挡住的柱子、墙只对观察相机隐身（保留阴影和反射）；灯架脚、三脚架脚悬空或插进墙里会提醒；输出无字 PNG 和一份记录位置、高度、距离的 JSON；可按场景、镜头批量；出完场景完全复原。
+  Overview → Lighting setup picture (AI: `render_setup`): the set from an observer camera with lights, modifiers, stands, reflectors and the view camera on a tripod; least-hidden direction; blocking columns and walls hidden from the observer only; feet over edges or into walls reported; PNG plus JSON; batch by scene and shot; the scene is restored exactly.
+
+**多地点 / Locations**
+- 修正：所有地点共用一个 World，改一个地点的天气会改到别的地点。现在每个地点有自己的天空和太阳，复制场景、存盘重开都一样。
+  Fix: all locations shared one World, so one location's weather changed the others. Each location now has its own sky and sun, also after copying and reopening.
+- 修正：改灯的色片、附件、朝向或反光板后，测光读数没有标成过期。
+  Fix: changing a light's gel, modifier or aim, or a reflector, didn't mark readings as out of date.
+- 每次测光前先把脸前的测光点放回脸上。Face meters are put back at the face before every measurement.
+
+**器材 / Gear**
+- 新增深口抛物线罩 Ø60（估计值，不影响 Ø90）。New deep parabolic Ø60 (estimates; Ø90 unchanged).
+- 「存为我的附件」：从当前附件出发，填口径、深度、内外柔光布、蜂巢、光束角、光损失、是否实测、测光距离、来源；另存一项，不改内置预设。灯信息里显示附件参数并标「估计 / 实测」。
+  "Save as my modifier": diameter, depth, diffusers, grid, beam, loss, measured or not, distance, source; saved as your own entry. The light info shows the modifier and marks estimates.
+- 闪光灯显示额定 Ws、档位和当前 Ws。Flashes show rated Ws, the setting and the Ws now.
+
+**人物和地面 / People and ground**
+- 「脸部目标」：空物体，或骨架的头、眼睛骨头；测光点、灯的朝向、对焦都跟着它。Face target: an Empty or a head/eye bone; meters, aim and focus follow it.
+- 「地面集合」：只有集合里的东西算地面，屋顶、道具、家具不再让人和灯架落错。Ground collection: only its objects count as ground.
+
+**检查 / Checks**
+- 一键检查新增「测光可信度」：普通相机、普通 Blender 灯、自发光材质、非 LFSim 天空、共用相机数据的相机。Metering trust: ordinary cameras or lights, glowing materials, a non-LFSim sky, cameras sharing data.
+- 薄雾在界面上注明「只改变成片，不影响测光」。Outdoor haze is labelled as visual only.
+
 ## 1.3.2
 
 - 修正：测完光仍提示「还没测光」。1.3.0 写入色温读数时覆盖了状态键，读数永远显示为过期。

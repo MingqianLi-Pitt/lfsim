@@ -65,8 +65,13 @@ def draw_light_settings(lay, scene, ob):
         c.prop(ls, "stand")
         c.prop(ls, "measured_ref", text="实测 1 米 (%s)" % ("f/ @ISO100" if is_flash(ld) else "lux"))
         more.operator("lfsim.light_save_preset", icon='IMPORT')
+        more.operator("lfsim.gear_add_modifier", text="存为我的附件", icon='MESH_PLANE')
     info = box.column(align=True)
     info.label(text=light_summary(ld, scene))
+    from ..scene.gear import modifier_summary
+    ms = modifier_summary(ls)
+    if ms:
+        info.label(text=ms)
     from ..scene.gear import lamp_kelvin, light_colour, bicolour_factor
     from .. import i18n
     if ls.kind == 'CONTINUOUS' and ls.emitter == 'RGB' and ls.rgb_mode == 'COLOR':

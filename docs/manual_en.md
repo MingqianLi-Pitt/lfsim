@@ -1,6 +1,6 @@
 # LFSim manual
 
-For LFSim 1.3.2 and Blender 5.3.
+For LFSim 1.4.0 and Blender 5.3.
 
 ## What this manual gets you
 
@@ -43,7 +43,7 @@ The whole manual uses one example: a full-length portrait of "Model A" at "Locat
 
 1. Open Blender, menu **Edit → Preferences**.
 2. Choose **Get Extensions** on the left, click the small arrow **⌄** at the top right, choose **Install from Disk…**.
-3. Pick `lfsim-1.3.2.zip` and click **Install from Disk**. Don't unzip it.
+3. Pick `lfsim-1.4.0.zip` and click **Install from Disk**. Don't unzip it.
 4. For the "sculpture" and "real human" people you also need MPFB: type `MPFB` in the search box at the top of the same page and click **Install**. Without it people are mannequins.
 5. Close Preferences, quit Blender and open it again.
 
@@ -170,6 +170,8 @@ You should see: looking out from where you'll shoot, the buildings and trees loo
 3. Look: in ① click **Mannequin / Sculpture / Real person**. Use the mannequin or the sculpture while working and switch to the real person for final pictures; it's slower.
 4. A second person: **Add person**, fill in name and height, then move the mouse over the ground and click to place.
 5. Sitting on steps, kneeling, standing on a box: select the person, tick **Keep height above ground** in ①, then **G** and **Z** to the height you want. Moving her afterwards keeps that height instead of putting her back on the ground.
+6. With your own person model or armature, or when she sits, looks down or turns: in ① → **Face position and ground** set a **Face target**: an Empty at the face, or the armature plus a head or eye bone. Meters, light aim and focus then follow the real face; its position is shown below.
+7. When roofs, props or furniture make people or stands land in the wrong place: put the real ground in a collection and pick it as **Ground collection**; only objects in it count as ground.
 
 You should see: the person stands on the ground, not floating or sunk.
 
@@ -329,6 +331,7 @@ Click **Check everything** in the overview. It meters every meter point, checks 
 - reciprocity needs many stops and the colour will shift;
 - the sun is below the horizon and the blue hour is over;
 - the forecast weather is risky.
+- **Metering trust**: the camera is an ordinary camera, there are ordinary Blender lights, glowing materials, a non-LFSim sky, or two cameras share camera data. Then renders show positions only and are not an exposure reference.
 
 Switch to each shot and check it.
 
@@ -344,6 +347,13 @@ The plan contains:
 - **If the reading on site differs**: what shutter to use if the light is 1/3, 2/3 or 1 stop brighter or darker than expected.
 - **Clear / overcast backup exposures**: for when the weather differs from the plan.
 - The gear list.
+
+**Lighting setup picture**: click **Lighting setup picture** in the overview. A separate observer camera shows the whole set from outside: lights, modifiers, stands, reflectors and the view camera on its tripod, the clearest way to show an assistant where things go and how high.
+
+- Leave the view on **Auto**: it finds the direction with the least hidden. Or pick from the camera side, left, right, from behind the subject, or top (top is most like a lighting diagram).
+- Columns, walls or buildings in the way are hidden from the observer only; shadows and reflections stay, and a cut column leaves a dark ring where it stood.
+- A stand or tripod foot hanging over an edge (bridge, step) or going into a wall is reported.
+- The picture goes into `lfsim_shots/setup`, with a .json next to it listing each light's and the camera's position, height and distance. The scene is exactly as before afterwards.
 
 Other exports:
 
@@ -427,6 +437,7 @@ One location is one scene.
 4. Then repeat 4.3 to 4.11.
 5. To switch location: the scene name drop-down at the top right of the Blender window.
 6. To export every location: **Whole project (all locations)** in ⑥. The schedule is laid out per day, including walking time between locations.
+7. Each location has its own sky, weather, sun and render settings; changing one never changes another, also for scenes copied with Blender's own copy.
 
 ### 7.2 Carry on with a project
 
@@ -465,7 +476,7 @@ Overview → **Render settings** (folded by default):
 
 - **Quality**: low while working, higher for final pictures.
 - **Real materials**: real colours and textures on buildings, ground and people; windows reflect the sky. Downloads textures the first time.
-- **Air (haze)** and **Visibility (km)**: distant buildings turn grey as in real air.
+- **Air (haze)** and **Visibility (km)**: distant buildings turn grey as in real air. The sky stays as it is. It only changes how the picture looks, not the meter readings; for haze that really takes light and shows beams, use the hazer in ④.
 - **Wet ground**: after rain.
 - **Far environment**: the parts far from the person are rendered once into an environment image, which makes metering and rendering faster. It is redone automatically when the time, weather or the person's position changes; you normally don't need to touch it.
 
@@ -520,7 +531,7 @@ To move to another computer or back up: **Export my config** writes a .json file
 When your lights or lenses aren't in the database, add them:
 
 - **My light**: easiest is to set up a light in ④ and click **More settings** → **Save as my light**. Or fill one in under **Project → My gear → Add my light**: name, flash or continuous, guide number or 1 m illuminance, colour temperature.
-- **My modifier**: **Add my modifier**: softbox, umbrella, reflector or grid, with size and light loss.
+- **My modifier**: select a light and click **Save as my modifier** under **More settings** (or **Project → My gear → Add my modifier**). It starts from the light's current modifier; set diameter, depth, inner/outer diffusers, grid, beam, light loss, tick "These values are measured" with the distance and source; unticked values show as "estimate" in the light info. It is saved as your own entry; built-in presets are never changed. Built in: Ø60, Ø90, Ø120, Ø150 deep parabolics.
 - **Measured values**: see "Calibrate your lights" in 5.1.
 - **My lens**: in ③ → Advanced enter focal length, maximum aperture and image circle, click **Save as my lens**. Later **Use my lens**; it's also in the new project lens list.
 - To edit the file directly: **Edit my gear library**, then ④ → Advanced → **Reload gear library**.

@@ -7,6 +7,7 @@ import math
 import os
 
 import bpy
+from .colls import face_point as _face_point
 from .. import paths
 from . import refresh
 
@@ -662,7 +663,7 @@ def subject_point(context, target):
     if target is None:
         return context.scene.cursor.location.copy()
     if target.get(ROLE) == "PERSON":
-        return target.matrix_world @ Vector(target.get("lfsim_face", (0, 0, 1.6)))
+        return _face_point(target)
     return target.matrix_world.translation.copy()
 
 
@@ -1050,11 +1051,38 @@ class LFSIM_OT_light_delete(bpy.types.Operator):
 
 
 def light_summary(ld, scene):
+    """Flash: rated Ws, the power setting and what it gives now; continuous: percent and lux. Never the
+    render light's W (that is a Blender unit, not a flash's Ws)."""
     kind, out = current_output(ld, scene)
+    ls = ld.lfsim
     if kind == "lxs":
         n = math.sqrt(out * 100.0 / scene.lfsim_exp.meter_c)
-        return "%s · 1 米 ISO100 %s" % (units.fraction_str(ld.lfsim.power_stops), units.fstop_str(n))
-    return "%d%% · 1 米 %.0f lux" % (round(100 * 2 ** ld.lfsim.power_stops), out)
+        txt = "%s · 1 米 ISO100 %s" % (units.fraction_str(ls.power_stops), units.fstop_str(n))
+        if ls.ws > 0:
+            txt = "额定 %.0f Ws · %s = %.0f Ws · 1 米 ISO100 %s" % (
+                ls.ws, units.fraction_str(ls.power_stops), ls.ws * 2 ** ls.power_stops, units.fstop_str(n))
+        return txt
+    return "%d%% · 1 米 %.0f lux" % (round(100 * 2 ** ls.power_stops), out)
+
+
+def modifier_summary(ls):
+    """One line about the modifier, marked when its numbers are estimates."""
+    from .. import i18n
+    tr = i18n.tr
+    m = db()["modifiers"].get(ls.modifier)
+    if not m or ls.modifier == "none":
+        return None
+    size = m.get("size_x", m.get("size_m"))
+    parts = []
+    if size:
+        parts.append(tr("口径 %.2f m" if m.get("shape") == "DISK" else "宽 %.2f m") % size)
+    if m.get("depth_m"):
+        parts.append(tr("深 %.2f m") % m["depth_m"])
+    beam = m.get("beam_deg", m.get("spread_deg"))
+    if beam:
+        parts.append(tr("光束约 %.0f°") % beam)
+    parts.append(tr("损失 %.1f 档") % m.get("loss_stops", 0.0))
+    return " · ".join(parts) + tr(" (估计)" if m.get("estimate", True) else " (实测)")
 
 
 classes = (

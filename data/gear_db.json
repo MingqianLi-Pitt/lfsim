@@ -538,7 +538,8 @@
    "name": "裸灯 / 自带灯头",
    "kind": "spot",
    "loss_stops": 0.0,
-   "proxy": "none"
+   "proxy": "none",
+   "estimate": true
   },
   "std_reflector": {
    "name": "标准反光罩 55°",
@@ -547,7 +548,8 @@
    "loss_stops": 0.0,
    "proxy": "cone",
    "size_m": 0.18,
-   "depth_m": 0.12
+   "depth_m": 0.12,
+   "estimate": true
   },
   "wide_reflector": {
    "name": "广角反光罩 90°",
@@ -556,7 +558,8 @@
    "loss_stops": 0.5,
    "proxy": "cone",
    "size_m": 0.22,
-   "depth_m": 0.08
+   "depth_m": 0.08,
+   "estimate": true
   },
   "tele_reflector": {
    "name": "长焦反光罩 30°",
@@ -565,7 +568,8 @@
    "loss_stops": -0.7,
    "proxy": "cone",
    "size_m": 0.25,
-   "depth_m": 0.25
+   "depth_m": 0.25,
+   "estimate": true
   },
   "reflector_grid10": {
    "name": "反光罩 + 10° 蜂巢",
@@ -574,7 +578,8 @@
    "loss_stops": 1.2,
    "proxy": "cone",
    "size_m": 0.18,
-   "depth_m": 0.15
+   "depth_m": 0.15,
+   "estimate": true
   },
   "reflector_grid20": {
    "name": "反光罩 + 20° 蜂巢",
@@ -583,7 +588,8 @@
    "loss_stops": 0.4,
    "proxy": "cone",
    "size_m": 0.18,
-   "depth_m": 0.14
+   "depth_m": 0.14,
+   "estimate": true
   },
   "reflector_grid30": {
    "name": "反光罩 + 30° 蜂巢",
@@ -592,7 +598,8 @@
    "loss_stops": 0.3,
    "proxy": "cone",
    "size_m": 0.18,
-   "depth_m": 0.14
+   "depth_m": 0.14,
+   "estimate": true
   },
   "reflector_grid40": {
    "name": "反光罩 + 40° 蜂巢",
@@ -601,7 +608,8 @@
    "loss_stops": 0.2,
    "proxy": "cone",
    "size_m": 0.18,
-   "depth_m": 0.14
+   "depth_m": 0.14,
+   "estimate": true
   },
   "snoot": {
    "name": "束光筒 约 12°",
@@ -610,7 +618,8 @@
    "loss_stops": 0.8,
    "proxy": "cone",
    "size_m": 0.08,
-   "depth_m": 0.25
+   "depth_m": 0.25,
+   "estimate": true
   },
   "fresnel_15": {
    "name": "聚光镜头 (调到 15°)",
@@ -619,7 +628,8 @@
    "loss_stops": -1.0,
    "proxy": "cone",
    "size_m": 0.15,
-   "depth_m": 0.2
+   "depth_m": 0.2,
+   "estimate": true
   },
   "fresnel_45": {
    "name": "聚光镜头 (调到 45°)",
@@ -628,7 +638,8 @@
    "loss_stops": -0.3,
    "proxy": "cone",
    "size_m": 0.15,
-   "depth_m": 0.2
+   "depth_m": 0.2,
+   "estimate": true
   },
   "projector": {
    "name": "聚光筒 / 成像镜头 (硬光斑)",
@@ -637,7 +648,8 @@
    "loss_stops": 1.0,
    "proxy": "cone",
    "size_m": 0.12,
-   "depth_m": 0.35
+   "depth_m": 0.35,
+   "estimate": true
   },
   "barn_doors": {
    "name": "挡光板 (四叶)",
@@ -646,7 +658,8 @@
    "loss_stops": 0.1,
    "proxy": "cone",
    "size_m": 0.2,
-   "depth_m": 0.1
+   "depth_m": 0.1,
+   "estimate": true
   },
   "bare_dome": {
    "name": "裸灯 + 柔光罩 (全向)",
@@ -655,7 +668,8 @@
    "loss_stops": 0.8,
    "proxy": "none",
    "size_m": 0.18,
-   "depth_m": 0.12
+   "depth_m": 0.12,
+   "estimate": true
   },
   "softbox_30x30": {
    "name": "小柔光箱 30×30 (机顶闪)",
@@ -666,7 +680,8 @@
    "spread_deg": 140,
    "loss_stops": 1.5,
    "proxy": "box",
-   "depth_m": 0.25
+   "depth_m": 0.25,
+   "estimate": true
   },
   "softbox_40x40": {
    "name": "柔光箱 40×40",
@@ -677,7 +692,8 @@
    "spread_deg": 140,
    "loss_stops": 1.6,
    "proxy": "box",
-   "depth_m": 0.3
+   "depth_m": 0.3,
+   "estimate": true
   },
   "softbox_60x60": {
    "name": "柔光箱 60×60",
@@ -688,7 +704,8 @@
    "spread_deg": 140,
    "loss_stops": 1.8,
    "proxy": "box",
-   "depth_m": 0.4
+   "depth_m": 0.4,
+   "estimate": true
   },
   "softbox_60x90": {
    "name": "柔光箱 60×90",
@@ -699,7 +716,8 @@
    "spread_deg": 140,
    "loss_stops": 2.0,
    "proxy": "box",
-   "depth_m": 0.45
+   "depth_m": 0.45,
+   "estimate": true
   },
   "softbox_90x120": {
    "name": "柔光箱 90×120",
@@ -710,7 +728,8 @@
    "spread_deg": 140,
    "loss_stops": 2.2,
    "proxy": "box",
-   "depth_m": 0.5
+   "depth_m": 0.5,
+   "estimate": true
   },
   "softbox_120x180": {
    "name": "大柔光箱 120×180",
@@ -721,7 +740,8 @@
    "spread_deg": 140,
    "loss_stops": 2.5,
    "proxy": "box",
-   "depth_m": 0.6
+   "depth_m": 0.6,
+   "estimate": true
   },
   "strip_30x90": {
    "name": "长条柔光箱 30×90",
@@ -732,7 +752,8 @@
    "spread_deg": 140,
    "loss_stops": 1.9,
    "proxy": "box",
-   "depth_m": 0.3
+   "depth_m": 0.3,
+   "estimate": true
   },
   "strip_30x120": {
    "name": "长条柔光箱 30×120",
@@ -743,7 +764,8 @@
    "spread_deg": 140,
    "loss_stops": 2.0,
    "proxy": "box",
-   "depth_m": 0.35
+   "depth_m": 0.35,
+   "estimate": true
   },
   "strip_30x140_grid": {
    "name": "长条 30×140 + 网格",
@@ -754,7 +776,8 @@
    "spread_deg": 50,
    "loss_stops": 2.6,
    "proxy": "box",
-   "depth_m": 0.35
+   "depth_m": 0.35,
+   "estimate": true
   },
   "octa_65": {
    "name": "八角柔光箱 Ø65",
@@ -765,7 +788,8 @@
    "spread_deg": 140,
    "loss_stops": 1.8,
    "proxy": "box",
-   "depth_m": 0.4
+   "depth_m": 0.4,
+   "estimate": true
   },
   "octa_90": {
    "name": "八角柔光箱 Ø90",
@@ -776,7 +800,8 @@
    "spread_deg": 140,
    "loss_stops": 2.0,
    "proxy": "box",
-   "depth_m": 0.5
+   "depth_m": 0.5,
+   "estimate": true
   },
   "octa_120": {
    "name": "八角柔光箱 Ø120",
@@ -787,7 +812,8 @@
    "spread_deg": 140,
    "loss_stops": 2.3,
    "proxy": "box",
-   "depth_m": 0.6
+   "depth_m": 0.6,
+   "estimate": true
   },
   "octa_150": {
    "name": "八角柔光箱 Ø150",
@@ -798,7 +824,8 @@
    "spread_deg": 140,
    "loss_stops": 2.5,
    "proxy": "box",
-   "depth_m": 0.7
+   "depth_m": 0.7,
+   "estimate": true
   },
   "octa_180": {
    "name": "八角柔光箱 Ø180",
@@ -809,7 +836,8 @@
    "spread_deg": 140,
    "loss_stops": 2.7,
    "proxy": "box",
-   "depth_m": 0.8
+   "depth_m": 0.8,
+   "estimate": true
   },
   "octa_90_grid40": {
    "name": "八角 Ø90 + 40° 网格",
@@ -820,7 +848,24 @@
    "spread_deg": 40,
    "loss_stops": 2.5,
    "proxy": "box",
-   "depth_m": 0.5
+   "depth_m": 0.5,
+   "estimate": true
+  },
+  "para_60": {
+   "name": "深口抛物线罩 Ø60",
+   "kind": "area",
+   "shape": "DISK",
+   "size_x": 0.6,
+   "size_y": 0.6,
+   "spread_deg": 60,
+   "loss_stops": 1.3,
+   "proxy": "dish",
+   "depth_m": 0.45,
+   "inner_diffuser": true,
+   "outer_diffuser": true,
+   "grid_deg": null,
+   "estimate": true,
+   "source": "按常见 60 cm 深抛估计，未实测"
   },
   "para_90": {
    "name": "深口抛物线罩 Ø90",
@@ -831,7 +876,8 @@
    "spread_deg": 70,
    "loss_stops": 1.2,
    "proxy": "dish",
-   "depth_m": 0.6
+   "depth_m": 0.6,
+   "estimate": true
   },
   "para_120": {
    "name": "深口抛物线罩 Ø120",
@@ -842,7 +888,8 @@
    "spread_deg": 70,
    "loss_stops": 1.4,
    "proxy": "dish",
-   "depth_m": 0.8
+   "depth_m": 0.8,
+   "estimate": true
   },
   "para_150": {
    "name": "深口抛物线罩 Ø150",
@@ -853,7 +900,8 @@
    "spread_deg": 70,
    "loss_stops": 1.6,
    "proxy": "dish",
-   "depth_m": 1.0
+   "depth_m": 1.0,
+   "estimate": true
   },
   "beauty_dish_42": {
    "name": "雷达罩 Ø42",
@@ -864,7 +912,8 @@
    "spread_deg": 90,
    "loss_stops": 0.9,
    "proxy": "dish",
-   "depth_m": 0.15
+   "depth_m": 0.15,
+   "estimate": true
   },
   "beauty_dish_55": {
    "name": "雷达罩 Ø55",
@@ -875,7 +924,8 @@
    "spread_deg": 90,
    "loss_stops": 1.0,
    "proxy": "dish",
-   "depth_m": 0.18
+   "depth_m": 0.18,
+   "estimate": true
   },
   "beauty_dish_70": {
    "name": "雷达罩 Ø70",
@@ -886,7 +936,8 @@
    "spread_deg": 90,
    "loss_stops": 1.1,
    "proxy": "dish",
-   "depth_m": 0.22
+   "depth_m": 0.22,
+   "estimate": true
   },
   "beauty_dish_55_grid": {
    "name": "雷达罩 Ø55 + 蜂巢",
@@ -897,7 +948,8 @@
    "spread_deg": 40,
    "loss_stops": 1.6,
    "proxy": "dish",
-   "depth_m": 0.2
+   "depth_m": 0.2,
+   "estimate": true
   },
   "beauty_dish_55_sock": {
    "name": "雷达罩 Ø55 + 柔光布",
@@ -908,7 +960,8 @@
    "spread_deg": 110,
    "loss_stops": 1.6,
    "proxy": "dish",
-   "depth_m": 0.18
+   "depth_m": 0.18,
+   "estimate": true
   },
   "umbrella_shoot_85": {
    "name": "透射伞 Ø85",
@@ -919,7 +972,8 @@
    "spread_deg": 170,
    "loss_stops": 1.6,
    "proxy": "umbrella",
-   "depth_m": 0.3
+   "depth_m": 0.3,
+   "estimate": true
   },
   "umbrella_shoot_100": {
    "name": "透射伞 Ø100",
@@ -930,7 +984,8 @@
    "spread_deg": 170,
    "loss_stops": 1.7,
    "proxy": "umbrella",
-   "depth_m": 0.35
+   "depth_m": 0.35,
+   "estimate": true
   },
   "umbrella_shoot_150": {
    "name": "透射伞 Ø150",
@@ -941,7 +996,8 @@
    "spread_deg": 170,
    "loss_stops": 2.0,
    "proxy": "umbrella",
-   "depth_m": 0.5
+   "depth_m": 0.5,
+   "estimate": true
   },
   "umbrella_reflect_100": {
    "name": "反射伞 Ø100 (白/银)",
@@ -952,7 +1008,8 @@
    "spread_deg": 120,
    "loss_stops": 1.5,
    "proxy": "umbrella",
-   "depth_m": 0.4
+   "depth_m": 0.4,
+   "estimate": true
   },
   "umbrella_reflect_150": {
    "name": "反射伞 Ø150",
@@ -963,7 +1020,8 @@
    "spread_deg": 120,
    "loss_stops": 1.7,
    "proxy": "umbrella",
-   "depth_m": 0.55
+   "depth_m": 0.55,
+   "estimate": true
   },
   "umbrella_para_180": {
    "name": "抛物线伞 Ø180",
@@ -974,7 +1032,8 @@
    "spread_deg": 100,
    "loss_stops": 1.8,
    "proxy": "umbrella",
-   "depth_m": 0.8
+   "depth_m": 0.8,
+   "estimate": true
   },
   "lantern_65": {
    "name": "球形灯笼 Ø65 (全向)",
@@ -985,7 +1044,8 @@
    "spread_deg": 180,
    "loss_stops": 1.5,
    "proxy": "box",
-   "depth_m": 0.65
+   "depth_m": 0.65,
+   "estimate": true
   },
   "lantern_85": {
    "name": "球形灯笼 Ø85 (全向)",
@@ -996,7 +1056,8 @@
    "spread_deg": 180,
    "loss_stops": 1.7,
    "proxy": "box",
-   "depth_m": 0.85
+   "depth_m": 0.85,
+   "estimate": true
   },
   "frame_diff_120": {
    "name": "灯前柔光框 120×120 (离灯 1 m)",
@@ -1007,7 +1068,8 @@
    "spread_deg": 160,
    "loss_stops": 1.5,
    "proxy": "box",
-   "depth_m": 1.0
+   "depth_m": 1.0,
+   "estimate": true
   }
  },
  "reflectors": {

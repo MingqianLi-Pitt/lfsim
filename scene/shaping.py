@@ -5,6 +5,7 @@ portrait patterns, and an interactive orbit for lights and reflectors."""
 import math
 
 import bpy
+from .colls import face_point as _face_point
 
 from .. import i18n
 
@@ -96,7 +97,7 @@ def light_subject(light_ob):
 
 def _point_of(ob):
     if ob.get(ROLE) == "PERSON":
-        return ob.matrix_world @ Vector(ob.get("lfsim_face", (0, 0, 1.6)))
+        return _face_point(ob)
     return ob.matrix_world.translation.copy()
 
 

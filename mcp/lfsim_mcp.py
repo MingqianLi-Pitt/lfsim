@@ -20,7 +20,7 @@ import sys
 import time
 
 PROTOCOL = "2025-06-18"
-VERSION = "1.3.2"
+VERSION = "1.4.0"
 
 # ---------------------------------------------------------------------------
 # talking to Blender
@@ -122,8 +122,9 @@ TOOLS = [
              "unless you give z or height (sitting, on a step): then they keep that height (hold_height).",
      obj({"name": S, "position": POSITION}, ["name", "position"])),
     ("set_person", "hold_height=true for a sitting, kneeling or raised person: keeps its height above the ground "
-                   "when moved instead of falling to the surface below.",
-     obj({"name": S, "hold_height": B})),
+                   "when moved instead of falling to the surface below. face_target: an Empty at the face, or the "
+                   "armature plus face_bone (head or eye bone); meters, light aim and focus then follow it.",
+     obj({"name": S, "hold_height": B, "face_target": S, "face_bone": S})),
     ("turn", "Turn a person or prop to face 'camera', an object, or a compass bearing (0 = north, 90 = east).",
      obj({"name": S, "face_toward": S, "bearing": N}, ["name"])),
     ("delete", "Delete an object (a light goes with its stand and modifier).", obj({"name": S}, ["name"])),
@@ -172,12 +173,22 @@ TOOLS = [
                "FALSE (false colour in stops from mid grey), GG (ground glass, upside down). "
                "Takes seconds to minutes; use long_side 600–1000 while iterating.",
      obj({"look": dict(S, enum=["FILM", "PHOTO", "FALSE", "GG"]), "long_side": I, "file_name": S})),
+    ("render_setup", "Lighting-setup picture (布光图): the set from a separate observer camera with lights, modifiers, "
+                     "stands and the view camera on a tripod, framed automatically, occluding buildings hidden from "
+                     "the observer only. Returns the picture(s) and a layout (positions, heights, distances) with "
+                     "warnings such as a stand or tripod foot hanging over an edge. Nothing in the scene changes. "
+                     "scenes/shots: names to do several at once.",
+     obj({"view": dict(S, enum=["AUTO_3Q", "FRONT", "SIDE_L", "SIDE_R", "BACK", "TOP"]), "show_camera": B,
+          "show_stands": B, "show_modifiers": B, "cutaway": dict(S, enum=["AUTO", "NONE"]), "long_side": I,
+          "file_name": S, "scenes": {"type": "array", "items": S}, "shots": {"type": "array", "items": S}})),
     ("save_shot", "Save the current setup as a named shot (camera, lights, exposure, time).",
      obj({"name": S, "notes": S, "sheets": I, "overwrite": B}, ["name"])),
     ("switch_shot", "Restore a saved shot.", obj({"name": S}, ["name"])),
     ("export_plan", "Export the shooting plan (HTML) for this location, or all_locations.",
      obj({"all_locations": B, "previews": B})),
-    ("check", "Run the pre-shoot checks and list warnings.", obj({})),
+    ("check", "Run the pre-shoot checks and list warnings, including what does not take part in the physical "
+              "simulation (ordinary cameras or lights, glowing materials, a non-LFSim sky): renders of such scenes "
+              "are not exposure references.", obj({})),
     ("save_file", "Save the .blend (path needed if never saved).", obj({"path": S})),
 ]
 
@@ -202,6 +213,17 @@ def call_tool(name, args):
         with open(r["path"], "rb") as fh:
             png = base64.b64encode(fh.read()).decode("ascii")
         return [{"type": "image", "data": png, "mimeType": "image/png"}, _text(r)]
+    if name == "render_setup":
+        r = send("render_setup", args, timeout=3600)
+        items = r.get("results") if isinstance(r, dict) and "results" in r else [r]
+        content = []
+        for it in items:
+            if it.get("png") and os.path.exists(it["png"]):
+                with open(it["png"], "rb") as fh:
+                    content.append({"type": "image", "data": base64.b64encode(fh.read()).decode("ascii"),
+                                    "mimeType": "image/png"})
+        content.append(_text(r))
+        return content
     if name == "import_site":
         wait = float(args.pop("wait_s", 90))
         st = send("import_site", args)

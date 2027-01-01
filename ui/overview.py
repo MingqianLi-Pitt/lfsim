@@ -398,6 +398,7 @@ class LFSIM_PT_overview(bpy.types.Panel):
         row = lay.row(align=True)
         row.operator("lfsim.preview_render", icon='RENDER_STILL').look = scene.lfsim_look
         row.prop(scene, "lfsim_look", text="")
+        lay.operator("lfsim.render_setup", text="出一张布光图 (看灯、灯架、机位)", icon='OUTLINER_OB_LIGHT')
         camera_panel.draw_view_buttons(lay)
         draw_toggle(lay, scene)
         lay.operator("lfsim.quick_check", text="一键检查 (穿帮、宽容度、器材)", icon='CHECKMARK')
@@ -483,6 +484,8 @@ def draw_render_settings(layout, context):
     sub = row.row(align=True)
     sub.enabled = rs.haze
     sub.prop(rs, "visibility_km")
+    if rs.haze:
+        col.label(text="薄雾只改变成片的样子，不影响测光读数 (要参与光路用 ④ 的造雾机)", icon='INFO')
     col.prop(rs, "wet", toggle=True)
     draw_far_env(layout.box().column(align=True), context.scene)
     t = context.scene.get("lfsim_timing")

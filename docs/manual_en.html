@@ -2,7 +2,7 @@
 h1{font-size:26px}h2{margin-top:36px;border-bottom:1px solid #ddd;padding-bottom:4px}h3{margin-top:24px}
 table{border-collapse:collapse;width:100%}td,th{border:1px solid #ddd;padding:6px 8px;vertical-align:top}th{background:#f5f5f5;text-align:left}
 code{background:#f3f3f3;padding:1px 4px;border-radius:3px}</style></head><body><h1>LFSim manual</h1>
-<p>For LFSim 1.3.2 and Blender 5.3.</p>
+<p>For LFSim 1.4.0 and Blender 5.3.</p>
 <h2>What this manual gets you</h2>
 <p>Work through chapters 1 to 6 and you will have prepared, shot and reviewed one real large format location shoot:</p>
 <ul>
@@ -83,7 +83,7 @@ code{background:#f3f3f3;padding:1px 4px;border-radius:3px}</style></head><body><
 <ol>
 <li>Open Blender, menu <strong>Edit → Preferences</strong>.</li>
 <li>Choose <strong>Get Extensions</strong> on the left, click the small arrow <strong>⌄</strong> at the top right, choose <strong>Install from Disk…</strong>.</li>
-<li>Pick <code>lfsim-1.3.2.zip</code> and click <strong>Install from Disk</strong>. Don't unzip it.</li>
+<li>Pick <code>lfsim-1.4.0.zip</code> and click <strong>Install from Disk</strong>. Don't unzip it.</li>
 <li>For the "sculpture" and "real human" people you also need MPFB: type <code>MPFB</code> in the search box at the top of the same page and click <strong>Install</strong>. Without it people are mannequins.</li>
 <li>Close Preferences, quit Blender and open it again.</li>
 </ol>
@@ -190,6 +190,8 @@ code{background:#f3f3f3;padding:1px 4px;border-radius:3px}</style></head><body><
 <li>Look: in ① click <strong>Mannequin / Sculpture / Real person</strong>. Use the mannequin or the sculpture while working and switch to the real person for final pictures; it's slower.</li>
 <li>A second person: <strong>Add person</strong>, fill in name and height, then move the mouse over the ground and click to place.</li>
 <li>Sitting on steps, kneeling, standing on a box: select the person, tick <strong>Keep height above ground</strong> in ①, then <strong>G</strong> and <strong>Z</strong> to the height you want. Moving her afterwards keeps that height instead of putting her back on the ground.</li>
+<li>With your own person model or armature, or when she sits, looks down or turns: in ① → <strong>Face position and ground</strong> set a <strong>Face target</strong>: an Empty at the face, or the armature plus a head or eye bone. Meters, light aim and focus then follow the real face; its position is shown below.</li>
+<li>When roofs, props or furniture make people or stands land in the wrong place: put the real ground in a collection and pick it as <strong>Ground collection</strong>; only objects in it count as ground.</li>
 </ol>
 <p>You should see: the person stands on the ground, not floating or sunk.</p>
 <h3>4.5 Set up the camera and compose</h3>
@@ -329,6 +331,7 @@ code{background:#f3f3f3;padding:1px 4px;border-radius:3px}</style></head><body><
 <li>reciprocity needs many stops and the colour will shift;</li>
 <li>the sun is below the horizon and the blue hour is over;</li>
 <li>the forecast weather is risky.</li>
+<li><strong>Metering trust</strong>: the camera is an ordinary camera, there are ordinary Blender lights, glowing materials, a non-LFSim sky, or two cameras share camera data. Then renders show positions only and are not an exposure reference.</li>
 </ul>
 <p>Switch to each shot and check it.</p>
 <h3>4.13 Export the shooting plan</h3>
@@ -343,6 +346,13 @@ code{background:#f3f3f3;padding:1px 4px;border-radius:3px}</style></head><body><
 <li><strong>If the reading on site differs</strong>: what shutter to use if the light is 1/3, 2/3 or 1 stop brighter or darker than expected.</li>
 <li><strong>Clear / overcast backup exposures</strong>: for when the weather differs from the plan.</li>
 <li>The gear list.</li>
+</ul>
+<p><strong>Lighting setup picture</strong>: click <strong>Lighting setup picture</strong> in the overview. A separate observer camera shows the whole set from outside: lights, modifiers, stands, reflectors and the view camera on its tripod, the clearest way to show an assistant where things go and how high.</p>
+<ul>
+<li>Leave the view on <strong>Auto</strong>: it finds the direction with the least hidden. Or pick from the camera side, left, right, from behind the subject, or top (top is most like a lighting diagram).</li>
+<li>Columns, walls or buildings in the way are hidden from the observer only; shadows and reflections stay, and a cut column leaves a dark ring where it stood.</li>
+<li>A stand or tripod foot hanging over an edge (bridge, step) or going into a wall is reported.</li>
+<li>The picture goes into <code>lfsim_shots/setup</code>, with a .json next to it listing each light's and the camera's position, height and distance. The scene is exactly as before afterwards.</li>
 </ul>
 <p>Other exports:</p>
 <ul>
@@ -414,6 +424,7 @@ code{background:#f3f3f3;padding:1px 4px;border-radius:3px}</style></head><body><
 <li>Then repeat 4.3 to 4.11.</li>
 <li>To switch location: the scene name drop-down at the top right of the Blender window.</li>
 <li>To export every location: <strong>Whole project (all locations)</strong> in ⑥. The schedule is laid out per day, including walking time between locations.</li>
+<li>Each location has its own sky, weather, sun and render settings; changing one never changes another, also for scenes copied with Blender's own copy.</li>
 </ol>
 <h3>7.2 Carry on with a project</h3>
 <ol>
@@ -447,7 +458,7 @@ code{background:#f3f3f3;padding:1px 4px;border-radius:3px}</style></head><body><
 <ul>
 <li><strong>Quality</strong>: low while working, higher for final pictures.</li>
 <li><strong>Real materials</strong>: real colours and textures on buildings, ground and people; windows reflect the sky. Downloads textures the first time.</li>
-<li><strong>Air (haze)</strong> and <strong>Visibility (km)</strong>: distant buildings turn grey as in real air.</li>
+<li><strong>Air (haze)</strong> and <strong>Visibility (km)</strong>: distant buildings turn grey as in real air. The sky stays as it is. It only changes how the picture looks, not the meter readings; for haze that really takes light and shows beams, use the hazer in ④.</li>
 <li><strong>Wet ground</strong>: after rain.</li>
 <li><strong>Far environment</strong>: the parts far from the person are rendered once into an environment image, which makes metering and rendering faster. It is redone automatically when the time, weather or the person's position changes; you normally don't need to touch it.</li>
 </ul>
@@ -490,7 +501,7 @@ code{background:#f3f3f3;padding:1px 4px;border-radius:3px}</style></head><body><
 <p>When your lights or lenses aren't in the database, add them:</p>
 <ul>
 <li><strong>My light</strong>: easiest is to set up a light in ④ and click <strong>More settings</strong> → <strong>Save as my light</strong>. Or fill one in under <strong>Project → My gear → Add my light</strong>: name, flash or continuous, guide number or 1 m illuminance, colour temperature.</li>
-<li><strong>My modifier</strong>: <strong>Add my modifier</strong>: softbox, umbrella, reflector or grid, with size and light loss.</li>
+<li><strong>My modifier</strong>: select a light and click <strong>Save as my modifier</strong> under <strong>More settings</strong> (or <strong>Project → My gear → Add my modifier</strong>). It starts from the light's current modifier; set diameter, depth, inner/outer diffusers, grid, beam, light loss, tick "These values are measured" with the distance and source; unticked values show as "estimate" in the light info. It is saved as your own entry; built-in presets are never changed. Built in: Ø60, Ø90, Ø120, Ø150 deep parabolics.</li>
 <li><strong>Measured values</strong>: see "Calibrate your lights" in 5.1.</li>
 <li><strong>My lens</strong>: in ③ → Advanced enter focal length, maximum aperture and image circle, click <strong>Save as my lens</strong>. Later <strong>Use my lens</strong>; it's also in the new project lens list.</li>
 <li>To edit the file directly: <strong>Edit my gear library</strong>, then ④ → Advanced → <strong>Reload gear library</strong>.</li>

@@ -382,35 +382,75 @@ class LFSIM_OT_gear_add_head(bpy.types.Operator):
 class LFSIM_OT_gear_add_modifier(bpy.types.Operator):
     bl_idname = "lfsim.gear_add_modifier"
     bl_label = "添加我的附件"
-    bl_description = "Add a softbox, umbrella, reflector or grid of yours"
+    bl_description = ("Save a softbox, deep parabolic, umbrella, reflector or grid of yours as its own preset "
+                      "(starts from the selected light's modifier; built-in presets are never changed)")
 
     name: StringProperty(name="名字", default="我的柔光箱")
-    kind: EnumProperty(name="类型", items=(("area", "面光源 (柔光箱/伞/八角)", ""),
+    kind: EnumProperty(name="类型", items=(("area", "面光源 (柔光箱/深抛/伞/八角)", ""),
                                          ("spot", "聚光 (反光罩/蜂巢/束光筒)", "")))
     shape: EnumProperty(name="形状", items=(("RECTANGLE", "长方形", ""), ("SQUARE", "正方形", ""),
-                                          ("DISK", "圆 / 八角", "")))
-    size_x: FloatProperty(name="宽 (m)", default=0.6, min=0.05)
+                                          ("DISK", "圆 / 八角 / 深抛", "")))
+    size_x: FloatProperty(name="宽或口径 (m)", default=0.6, min=0.05)
     size_y: FloatProperty(name="高 (m)", default=0.9, min=0.05)
-    beam: FloatProperty(name="光束角 (°)", default=40.0, min=5, max=180)
-    grid: BoolProperty(name="带网格", default=False)
+    depth: FloatProperty(name="深度 (m)", default=0.4, min=0.0, max=2.0)
+    inner: BoolProperty(name="内柔光布", default=True)
+    outer: BoolProperty(name="外柔光布", default=True)
+    grid_deg: FloatProperty(name="蜂巢角度 (°，0 = 没有)", default=0.0, min=0.0, max=90.0)
+    beam: FloatProperty(name="光束角 (°)", default=40.0, min=5, max=180,
+                        description="Spread of the light leaving the modifier (measure it if you can)")
     loss: FloatProperty(name="光损失 (档)", default=2.0, min=0.0, max=6.0,
-                        description="How much dimmer than the bare reflector at 1 m (measure it if you can)")
+                        description="How much dimmer than the bare reflector at the same distance")
+    measured: BoolProperty(name="这些值是实测的", default=False,
+                           description="Untick if they are guesses: LFSim then marks them as estimates")
+    distance: FloatProperty(name="测光距离 (m)", default=1.0, min=0.1, max=20.0)
+    source: StringProperty(name="数据来源", default="",
+                           description="Where the numbers come from: your meter readings, the maker's sheet …")
 
     def invoke(self, context, event):
-        return context.window_manager.invoke_props_dialog(self, width=380)
+        from ..scene import gear
+        ob = _colls_active(context)
+        if ob is not None and ob.type == 'LIGHT' and getattr(ob.data, "lfsim", None):
+            m = gear.db()["modifiers"].get(ob.data.lfsim.modifier)
+            if m:
+                self.name = "我的 " + m.get("name", "附件")
+                self.kind = "spot" if m.get("kind") == "spot" else "area"
+                if m.get("shape") in ("RECTANGLE", "SQUARE", "DISK"):
+                    self.shape = m["shape"]
+                self.size_x = m.get("size_x", m.get("size_m", self.size_x))
+                self.size_y = m.get("size_y", self.size_x)
+                self.depth = m.get("depth_m", self.depth)
+                self.inner = bool(m.get("inner_diffuser", self.inner))
+                self.outer = bool(m.get("outer_diffuser", self.outer))
+                self.grid_deg = float(m.get("grid_deg") or 0.0)
+                self.beam = m.get("beam_deg", m.get("spread_deg", self.beam))
+                self.loss = m.get("loss_stops", self.loss)
+        return context.window_manager.invoke_props_dialog(self, width=420)
 
     def execute(self, context):
+        from ..scene import gear
         p, data = _user_gear()
+        builtin = set(json.load(open(gear.DB_FILE, encoding="utf-8"))["modifiers"])
+        key = _slug(self.name)
+        n = 2
+        while key in builtin:                     # never overwrite a built-in preset
+            key = _slug(self.name) + "_%d" % n
+            n += 1
+        common = {"name": self.name, "loss_stops": self.loss, "estimate": not self.measured,
+                  "source": self.source or ("实测" if self.measured else "估计"), "measured_distance_m": self.distance,
+                  "inner_diffuser": self.inner, "outer_diffuser": self.outer,
+                  "grid_deg": self.grid_deg or None, "depth_m": self.depth}
         if self.kind == "area":
-            m = {"name": self.name, "kind": "area", "shape": self.shape, "size_x": self.size_x,
-                 "size_y": self.size_x if self.shape != "RECTANGLE" else self.size_y,
-                 "spread_deg": 40 if self.grid else 140, "loss_stops": self.loss, "proxy": "box",
-                 "depth_m": 0.4}
+            m = dict(common, kind="area", shape=self.shape, size_x=self.size_x,
+                     size_y=self.size_x if self.shape != "RECTANGLE" else self.size_y,
+                     spread_deg=self.grid_deg if self.grid_deg else self.beam,
+                     proxy="dish" if self.shape == "DISK" and self.depth >= 0.3 else "box")
         else:
-            m = {"name": self.name, "kind": "spot", "beam_deg": self.beam, "loss_stops": self.loss,
-                 "proxy": "cone", "size_m": 0.18, "depth_m": 0.14}
-        data["modifiers"][_slug(self.name)] = m
+            m = dict(common, kind="spot", beam_deg=self.grid_deg or self.beam, proxy="cone", size_m=self.size_x)
+        data["modifiers"][key] = m
         _save_user_gear(p, data)
+        ob = _colls_active(context)
+        if ob is not None and ob.type == 'LIGHT' and getattr(ob.data, "lfsim", None):
+            ob.data.lfsim.modifier = key
         i18n.report(self, {'INFO'}, "已添加：%s" % self.name)
         return {'FINISHED'}
 

@@ -4,9 +4,50 @@ from .colls import ROLE
 from ..core import expocalc, optics, units, weather
 
 
+def _emissive(mat):
+    if mat is None or not mat.use_nodes or mat.name.startswith("LFSim") or mat.get("lfsim_haze"):
+        return False
+    for n in mat.node_tree.nodes:
+        if n.bl_idname == 'ShaderNodeEmission':
+            st = n.inputs.get("Strength")
+            if st is not None and (st.is_linked or st.default_value > 0.0):
+                return True
+        elif n.bl_idname == 'ShaderNodeBsdfPrincipled':
+            st, col = n.inputs.get("Emission Strength"), n.inputs.get("Emission Color")
+            if st is not None and col is not None and (st.is_linked or st.default_value > 0.0) and \
+                    (col.is_linked or max(col.default_value[:3]) > 0.0):
+                return True
+    return False
+
+
+def physical_warnings(scene):
+    """Things in the scene that don't take part in the physical simulation, so a render of it is
+    not an exposure reference (display scenes with ordinary cameras, lights or glowing materials)."""
+    from . import camera as lfcam
+    out = []
+    cam = scene.camera
+    if cam is not None and not (cam.type == 'CAMERA' and lfcam.is_lfsim(cam.data)):
+        out.append("当前相机「%s」是普通相机：构图、移轴、景深不按大画幅算" % cam.name)
+    plain = [o.name for o in scene.objects if o.type == 'LIGHT' and o.get(ROLE) != "SUN" and o.visible_get()
+             and not getattr(getattr(o.data, "lfsim", None), "head", "")]
+    if plain:
+        out.append("普通 Blender 灯不参与测光、不按真实输出：%s" % "、".join(plain[:3]) + (" 等" if len(plain) > 3 else ""))
+    glow = sorted({o.name for o in scene.objects if o.type == 'MESH' and o.visible_get() and not o.hide_render
+                   and any(_emissive(s.material) for s in o.material_slots)})
+    if glow:
+        out.append("自发光材质会让亮度不真实：%s" % "、".join(glow[:3]) + (" 等" if len(glow) > 3 else ""))
+    if scene.lfsim_sky.enabled and scene.world is not None and not scene.world.get("lfsim_sky"):
+        out.append("天空「%s」不是 LFSim 的天空：环境光不按真实天空算" % scene.world.name)
+    cams = [o for o in scene.objects if o.type == 'CAMERA']
+    shared = sorted({o.name for o in cams if sum(1 for c in cams if c.data == o.data) > 1})
+    if shared:
+        out.append("这些相机共用同一份相机数据，改一台的对焦、移轴会改到另一台：%s" % "、".join(shared[:4]))
+    return out
+
+
 def collect_warnings(scene):
     from . import camera as lfcam, sky, meter, forecast
-    out = []
+    out = [("测光可信度", w) for w in physical_warnings(scene)]
     cam = scene.camera
     if cam is not None and cam.type == 'CAMERA' and lfcam.is_lfsim(cam.data):
         out += [("相机", w) for w in optics.camera_warnings(cam.data.lfsim)]

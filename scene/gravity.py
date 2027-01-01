@@ -54,13 +54,17 @@ def _is_surface(ob, cache):
 def ground_z(scene, dg, x, y, top, skip, cache=None):
     """Height of the first walkable surface below (x, y, top), or None."""
     cache = {} if cache is None else cache
+    gc = getattr(scene, "lfsim_ground_coll", None)
+    allowed = cache.get("_ground") if "_ground" in cache else None
+    if gc is not None and allowed is None:
+        allowed = cache["_ground"] = {o.name for o in gc.all_objects}
     origin = Vector((x, y, top))
     for _i in range(40):
         hit, loc, _n, _f, ob, _m = scene.ray_cast(dg, origin, DOWN, distance=1.0e5)
         if not hit:
             return None
         ob = getattr(ob, "original", ob)
-        if ob.name in skip or not _is_surface(ob, cache):
+        if ob.name in skip or not _is_surface(ob, cache) or (gc is not None and ob.name not in allowed):
             origin = loc + DOWN * 0.001
             continue
         return loc.z
@@ -252,7 +256,21 @@ classes = (
 )
 
 
+def _is_armature_or_empty(self, ob):
+    return ob.type in {'EMPTY', 'ARMATURE', 'MESH'} and ob != self
+
+
 def register():
+    bpy.types.Object.lfsim_face_target = bpy.props.PointerProperty(
+        type=bpy.types.Object, name="脸部目标", poll=_is_armature_or_empty,
+        description="An Empty at the face, or the person's armature (then pick a head or eye bone). "
+                    "Meters, light aim and focus use it instead of the stored face height")
+    bpy.types.Object.lfsim_face_bone = bpy.props.StringProperty(
+        name="骨骼", description="Bone of the face target armature to use (head, eye …)")
+    bpy.types.Scene.lfsim_ground_coll = bpy.props.PointerProperty(
+        type=bpy.types.Collection, name="地面集合",
+        description="Only objects in this collection count as ground for people, stands and tripods "
+                    "(leave empty: any walkable surface; use it to skip roofs, props, furniture)")
     bpy.types.Object.lfsim_hold_height = BoolProperty(
         name="保持离地高度", default=False,
         description="坐着、跪着、站在箱子或台子上的人：移动时保持现在的离地高度，不自动落到地面")
@@ -276,3 +294,6 @@ def unregister():
         bpy.utils.unregister_class(c)
     del bpy.types.Scene.lfsim_gravity
     del bpy.types.Object.lfsim_hold_height
+    del bpy.types.Scene.lfsim_ground_coll
+    del bpy.types.Object.lfsim_face_bone
+    del bpy.types.Object.lfsim_face_target

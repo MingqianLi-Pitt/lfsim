@@ -8,6 +8,7 @@ from .doc import E
 from mathutils import Vector
 import html
 import math
+from ..scene.colls import face_point as _face_point
 
 
 def subject(scene):
@@ -16,7 +17,7 @@ def subject(scene):
             return o.matrix_world.translation.copy(), o.name
     for o in scene.objects:
         if o.get(ROLE) == "PERSON" and not o.name.startswith(("杆上", "地面")):
-            return o.matrix_world @ Vector(o.get("lfsim_face", (0, 0, 1.6))), o.name
+            return _face_point(o), o.name
     return scene.cursor.location.copy(), "3D 游标"
 
 
