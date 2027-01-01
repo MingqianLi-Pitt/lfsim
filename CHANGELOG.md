@@ -1,5 +1,20 @@
 # 更新记录 / Changelog
 
+## 1.5.0
+
+扫描的真实场地，和自己的人物模型。Scanned real locations, and your own people.
+
+- **真实场地（高斯泼溅）**：导入手机或无人机扫的 .ply / .spz（Blender 5.3 原生泼溅），自动找地面放平、放到 3D 游标处；可换地面、翻转、调比例、转向、位置和背景亮度。一帧一个文件的 4D 扫描可以挑帧。
+  Real locations as Gaussian splats (.ply / .spz, native in Blender 5.3): levelled on their floor at the 3D cursor; floor choice, flip, scale, turn, position and backdrop brightness; 4D sequences pick a frame.
+- 泼溅只当背景：所有测光都不算它，一键检查会提醒；可以加一块相机看不见、但会反光的地面（按地面反光率）。
+  Splats are backdrop only: never metered, flagged by the check; a camera-invisible reflecting floor can be added.
+- **自己的人物模型**：把扫描或 AI 生成的人物（.glb .gltf .fbx .obj .ply .vrm）换到人物上，按身高缩放、站在原地、面朝她的方向，脸上自动放测光点。
+  Your own person model, scaled to her height, in her place and facing her way, with a face meter point.
+- **自动绑骨**：调用你电脑上装的 SkinTokens 或 UniRig（MIT 开源，不随 LFSim 分发），后台运行，完成后自动换上带骨骼的模型，测光点绑在头的骨头上（没有骨头名字也能找到头）。也可以接自定义命令。模型不离开这台电脑。
+  Automatic rigging with SkinTokens or UniRig installed on your computer (MIT, not bundled), in the background; the face point rides on the head bone (found even without bone names). Custom commands too. Nothing leaves the computer.
+- AI 控制新增：use_own_model、auto_rig、rig_status、import_splat、set_splat；状态里列出泼溅场地。
+  New AI commands for the above; status lists splat locations.
+
 ## 1.4.3
 
 代码整理，功能和数值不变。Code reorganisation; no change in behaviour or numbers.

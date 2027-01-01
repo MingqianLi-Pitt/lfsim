@@ -65,8 +65,10 @@ class _RenderState:
                      "volume_bounces": 0, "transparent_max_bounces": 8, "caustics_reflective": False,
                      "caustics_refractive": False, "texture_limit_render": '1024'}
 
-    def __init__(self, scene):
+    def __init__(self, scene, hide_splats=True):
         self.scene = scene
+        self.hide_splats = hide_splats
+        self.hidden = []
 
     def __enter__(self):
         sc = self.scene
@@ -105,6 +107,12 @@ class _RenderState:
                     pass
         # keep the synced scene between the many small renders
         r.use_persistent_data = True
+        if self.hide_splats:
+            # a captured splat is only a backdrop: its brightness is not measured light, it must not
+            # reach a meter (see splatsite)
+            self.hidden = [o for o in sc.objects if o.get("lfsim_role") == "SITE_SPLAT" and not o.hide_render]
+            for o in self.hidden:
+                o.hide_render = True
         from . import camera as lfcam
         lfcam.SUSPEND += 1
         self.suspended = True
@@ -114,6 +122,12 @@ class _RenderState:
     def __exit__(self, *a):
         sc = self.scene
         r = sc.render
+        for o in self.hidden:
+            try:
+                o.hide_render = False
+            except ReferenceError:
+                pass
+        self.hidden = []
         sc.camera = self.camera
         from . import camera as lfcam
         if getattr(self, "suspended", False):

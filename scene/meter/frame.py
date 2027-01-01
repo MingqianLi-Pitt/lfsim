@@ -25,7 +25,7 @@ def analyze_frame(scene, long_side=240, samples=48):
     if cached is not None and cached[0] == state_key(scene) and cached[1] == long_side:
         return cached[2], cached[3]
     farenv.ensure(scene)
-    with perf.timed(scene, "曝光分析"), _RenderState(scene):
+    with perf.timed(scene, "曝光分析"), _RenderState(scene, hide_splats=False):
         rx, ry = scene.render.resolution_x, scene.render.resolution_y
         k = long_side / max(rx, ry)
         scene.render.resolution_x = max(8, round(rx * k))

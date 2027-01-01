@@ -1,6 +1,6 @@
 # LFSim manual
 
-For LFSim 1.4.3 and Blender 5.3.
+For LFSim 1.5.0 and Blender 5.3.
 
 ## What this manual gets you
 
@@ -43,7 +43,7 @@ The whole manual uses one example: a full-length portrait of "Model A" at "Locat
 
 1. Open Blender, menu **Edit → Preferences**.
 2. Choose **Get Extensions** on the left, click the small arrow **⌄** at the top right, choose **Install from Disk…**.
-3. Pick `lfsim-1.4.3.zip` and click **Install from Disk**. Don't unzip it.
+3. Pick `lfsim-1.5.0.zip` and click **Install from Disk**. Don't unzip it.
 4. For the "sculpture" and "real human" people you also need MPFB: type `MPFB` in the search box at the top of the same page and click **Install**. Without it people are mannequins.
 5. Close Preferences, quit Blender and open it again.
 
@@ -170,7 +170,7 @@ You should see: looking out from where you'll shoot, the buildings and trees loo
 3. Look: in ① click **Mannequin / Sculpture / Real person**. Use the mannequin or the sculpture while working and switch to the real person for final pictures; it's slower.
 4. A second person: **Add person**, fill in name and height, then move the mouse over the ground and click to place.
 5. Sitting on steps, kneeling, standing on a box: select the person, tick **Keep height above ground** in ①, then **G** and **Z** to the height you want. Moving her afterwards keeps that height instead of putting her back on the ground.
-6. With your own person model or armature, or when she sits, looks down or turns: in ① → **Face position and ground** set a **Face target**: an Empty at the face, or the armature plus a head or eye bone. Meters, light aim and focus then follow the real face; its position is shown below.
+6. To use a scan of the model herself or an AI-made figure, see 7.8. When she sits, looks down or turns: in ① → **Face position and ground** set a **Face target**: an Empty at the face, or the armature plus a head or eye bone. Meters, light aim and focus then follow the real face; its position is shown below.
 7. When roofs, props or furniture make people or stands land in the wrong place: put the real ground in a collection and pick it as **Ground collection**; only objects in it count as ground.
 
 You should see: the person stands on the ground, not floating or sunk.
@@ -508,11 +508,44 @@ To test it yourself: with Blender open and "Allow AI control" ticked, run the tw
 3. The AI looks at every render and then changes positions, lights or exposure. You can watch in Blender, change things yourself, or tell it to stop.
 4. When you like it, ask it to save the shot and export the shooting plan.
 
-**What it can do**: new project, find a place, download the real site, set date, time and weather; add people; move and turn anything (people, camera, lights, reflectors, meter points), including relative positions such as "2 m in front of her, to her left"; set lens, format, movements, focus, focus plane on the ground; add lights and change any light setting (RGB colours included), add reflectors, silks and a hazer; meter (colour included) and apply the suggested exposure; render four looks (film, photo, false colour, ground glass); save shots and export plans.
+**What it can do**: new project, find a place, download the real site, bring in a scanned real location (Gaussian splat), set date, time and weather; add people, give them their own model and rig it; move and turn anything (people, camera, lights, reflectors, meter points), including relative positions such as "2 m in front of her, to her left"; set lens, format, movements, focus, focus plane on the ground; add lights and change any light setting (RGB colours included), add reflectors, silks and a hazer; meter (colour included) and apply the suggested exposure; render four looks (film, photo, false colour, ground glass); save shots and export plans.
 
 **Safety**: off by default. It only accepts connections from this computer, with a password that changes every time you switch it on; untick to disconnect. The AI can only use the operations LFSim gives it (saving the file and exporting plans included), nothing else on your computer.
 
 **Problems**: if the AI says it can't connect, check that "Allow AI control" is still ticked and Blender is open. Renders are slow; ask it to start small (long side 600–1000).
+
+### 7.7 A scanned real location (Gaussian splat)
+
+A downloaded site has only block buildings. To see the place as it really is (walls, steps, trees, paving), scan it first with a phone or a drone into a Gaussian splat file (.ply or .spz) and bring it in as the backdrop. Blender 5.3 shows and renders splats by itself; nothing else to install.
+
+1. In ① open **Real location (Gaussian splat)**, click **Import real location (Gaussian splat)…** and pick the file. It lands at the 3D cursor (Shift + right-click where you want it first).
+2. LFSim finds the largest flat parts of the scan and lays the most floor-like one flat at the cursor's height. If it came out wrong (a wall became the floor), set **Floor** to 1 or 2; if it is upside down, click **Flip** next to it.
+3. **Scale**: a scan has no true size. Measure something of known length with Blender's Measure tool (the ruler in the left toolbar), for example a 2 m door, and enter the factor.
+4. **Turn**: match real north (the viewfinder shows a north arrow). **Position** is where its floor is.
+5. **Backdrop brightness**: the scan's brightness is not a measurement, only a look. Set it by eye so the previews feel like the place.
+6. Click **Add a reflecting floor** and give the floor's reflectance (asphalt about 0.1, concrete 0.25, light stone 0.4). The camera doesn't see this floor, but it bounces sun and lamps onto people, and people and stands stand on it.
+
+**Know this**: a splat is a backdrop that only looks right. LFSim's lights don't light it, it blocks, shadows and bounces nothing, and its brightness is not measured, so no meter counts it, and the check says so. For a wall that should bounce light, build one with boxes in the same place as in 7.3 (it can be hidden from the camera: Object properties → Visibility → Camera off).
+
+**4D locations**: a moving capture (4D Gaussian splatting, exported one file per frame: `xxx_0001.ply`, `xxx_0002.ply`…) is recognised when you import any one of its files; the panel shows **4D frame** to pick the moment you want. Position, scale and brightness stay when the frame changes.
+
+### 7.8 Your own person model, with automatic rigging
+
+You can put a scan of the model herself, or an AI-made figure, on an LFSim person.
+
+1. Select the person, click **Use my own model…** in ① and pick the file (.glb .gltf .fbx .obj .ply .vrm). The model is scaled to her height, stands where she stands and faces her way; the mannequin becomes an invisible handle that you still drag and turn. A meter point is put on the face.
+2. If the model faces the wrong way, click the **turn 90°** button next to it.
+3. **Auto-rig**: without a skeleton a model can't be posed. **Auto-rig** hands the model to the rigging tool installed on your computer, which works in the background (Blender stays usable; the panel shows progress). The rigged model then comes in by itself, with the face meter point on the head bone: turn the head, look down, sit in Pose Mode, and meters, light aim and focus follow the face.
+4. After posing her seated or kneeling, tick **Keep height above ground** in ①.
+
+**Install a rigging tool once** (both MIT open source and free; they run on your own computer, the model is never uploaded):
+
+- **SkinTokens** (recommended: skeleton and skin weights in one go, better results): NVIDIA GPU with at least 14 GB.
+- **UniRig** (the generation before): NVIDIA GPU with at least 8 GB.
+
+Install it as its GitHub page says (get the code, make the Python environment, download the models). Then in **Edit → Preferences → Extensions → LFSim**: choose the **Rigging tool** and set **Tool folder** to the folder with the code. Leave **Python** empty (its .venv is used); with conda, give the full path of that environment's python. When it says "Ready", you're set. **Custom command** runs any other tool: use `{python}`, `{input}` and `{output}` for the Python, the .glb in and the .glb out.
+
+**If it fails**: the panel shows which step failed and the tool's last lines. Usually the GPU ran out of memory, or the Python environment is incomplete.
 
 ## 8 My settings and my gear
 

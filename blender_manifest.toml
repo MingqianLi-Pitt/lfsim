@@ -1,7 +1,7 @@
 schema_version = "1.0.0"
 
 id = "lfsim"
-version = "1.4.3"
+version = "1.5.0"
 name = "LFSim"
 tagline = "Large format and film pre-production simulator for Cycles"
 maintainer = "Chouking"
@@ -17,7 +17,7 @@ tags = ["Camera", "Lighting", "Render"]
 wheels = ["./wheels/tzdata-2026.6-py2.py3-none-any.whl"]
 
 [permissions]
-files = "Write shooting plans and shot sheets next to the .blend file, and your own settings, libraries and gear in your Blender user folder"
+files = "Write shooting plans and shot sheets next to the .blend file, and your own settings, libraries and gear in your Blender user folder; import your own person models and splat captures; hand a model to the rigging tool you installed (SkinTokens, UniRig or your own command) through a temporary folder and run it"
 network = "Address search (nominatim.openstreetmap.org); OpenStreetMap site data (overpass-api.de, overpass.kumi.systems); terrain heights (elevation.nationalmap.gov, api.opentopodata.org, api.open-meteo.com); weather forecasts and time zones (api.open-meteo.com, api.weather.gov); CC0 textures (api.polyhaven.com, dl.polyhaven.org)"
 
 [build]

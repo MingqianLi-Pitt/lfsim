@@ -2,7 +2,7 @@
 h1{font-size:26px}h2{margin-top:36px;border-bottom:1px solid #ddd;padding-bottom:4px}h3{margin-top:24px}
 table{border-collapse:collapse;width:100%}td,th{border:1px solid #ddd;padding:6px 8px;vertical-align:top}th{background:#f5f5f5;text-align:left}
 code{background:#f3f3f3;padding:1px 4px;border-radius:3px}</style></head><body><h1>LFSim manual</h1>
-<p>For LFSim 1.4.3 and Blender 5.3.</p>
+<p>For LFSim 1.5.0 and Blender 5.3.</p>
 <h2>What this manual gets you</h2>
 <p>Work through chapters 1 to 6 and you will have prepared, shot and reviewed one real large format location shoot:</p>
 <ul>
@@ -83,7 +83,7 @@ code{background:#f3f3f3;padding:1px 4px;border-radius:3px}</style></head><body><
 <ol>
 <li>Open Blender, menu <strong>Edit → Preferences</strong>.</li>
 <li>Choose <strong>Get Extensions</strong> on the left, click the small arrow <strong>⌄</strong> at the top right, choose <strong>Install from Disk…</strong>.</li>
-<li>Pick <code>lfsim-1.4.3.zip</code> and click <strong>Install from Disk</strong>. Don't unzip it.</li>
+<li>Pick <code>lfsim-1.5.0.zip</code> and click <strong>Install from Disk</strong>. Don't unzip it.</li>
 <li>For the "sculpture" and "real human" people you also need MPFB: type <code>MPFB</code> in the search box at the top of the same page and click <strong>Install</strong>. Without it people are mannequins.</li>
 <li>Close Preferences, quit Blender and open it again.</li>
 </ol>
@@ -190,7 +190,7 @@ code{background:#f3f3f3;padding:1px 4px;border-radius:3px}</style></head><body><
 <li>Look: in ① click <strong>Mannequin / Sculpture / Real person</strong>. Use the mannequin or the sculpture while working and switch to the real person for final pictures; it's slower.</li>
 <li>A second person: <strong>Add person</strong>, fill in name and height, then move the mouse over the ground and click to place.</li>
 <li>Sitting on steps, kneeling, standing on a box: select the person, tick <strong>Keep height above ground</strong> in ①, then <strong>G</strong> and <strong>Z</strong> to the height you want. Moving her afterwards keeps that height instead of putting her back on the ground.</li>
-<li>With your own person model or armature, or when she sits, looks down or turns: in ① → <strong>Face position and ground</strong> set a <strong>Face target</strong>: an Empty at the face, or the armature plus a head or eye bone. Meters, light aim and focus then follow the real face; its position is shown below.</li>
+<li>To use a scan of the model herself or an AI-made figure, see 7.8. When she sits, looks down or turns: in ① → <strong>Face position and ground</strong> set a <strong>Face target</strong>: an Empty at the face, or the armature plus a head or eye bone. Meters, light aim and focus then follow the real face; its position is shown below.</li>
 <li>When roofs, props or furniture make people or stands land in the wrong place: put the real ground in a collection and pick it as <strong>Ground collection</strong>; only objects in it count as ground.</li>
 </ol>
 <p>You should see: the person stands on the ground, not floating or sunk.</p>
@@ -485,9 +485,36 @@ code{background:#f3f3f3;padding:1px 4px;border-radius:3px}</style></head><body><
 <li>The AI looks at every render and then changes positions, lights or exposure. You can watch in Blender, change things yourself, or tell it to stop.</li>
 <li>When you like it, ask it to save the shot and export the shooting plan.</li>
 </ol>
-<p><strong>What it can do</strong>: new project, find a place, download the real site, set date, time and weather; add people; move and turn anything (people, camera, lights, reflectors, meter points), including relative positions such as "2 m in front of her, to her left"; set lens, format, movements, focus, focus plane on the ground; add lights and change any light setting (RGB colours included), add reflectors, silks and a hazer; meter (colour included) and apply the suggested exposure; render four looks (film, photo, false colour, ground glass); save shots and export plans.</p>
+<p><strong>What it can do</strong>: new project, find a place, download the real site, bring in a scanned real location (Gaussian splat), set date, time and weather; add people, give them their own model and rig it; move and turn anything (people, camera, lights, reflectors, meter points), including relative positions such as "2 m in front of her, to her left"; set lens, format, movements, focus, focus plane on the ground; add lights and change any light setting (RGB colours included), add reflectors, silks and a hazer; meter (colour included) and apply the suggested exposure; render four looks (film, photo, false colour, ground glass); save shots and export plans.</p>
 <p><strong>Safety</strong>: off by default. It only accepts connections from this computer, with a password that changes every time you switch it on; untick to disconnect. The AI can only use the operations LFSim gives it (saving the file and exporting plans included), nothing else on your computer.</p>
 <p><strong>Problems</strong>: if the AI says it can't connect, check that "Allow AI control" is still ticked and Blender is open. Renders are slow; ask it to start small (long side 600–1000).</p>
+<h3>7.7 A scanned real location (Gaussian splat)</h3>
+<p>A downloaded site has only block buildings. To see the place as it really is (walls, steps, trees, paving), scan it first with a phone or a drone into a Gaussian splat file (.ply or .spz) and bring it in as the backdrop. Blender 5.3 shows and renders splats by itself; nothing else to install.</p>
+<ol>
+<li>In ① open <strong>Real location (Gaussian splat)</strong>, click <strong>Import real location (Gaussian splat)…</strong> and pick the file. It lands at the 3D cursor (Shift + right-click where you want it first).</li>
+<li>LFSim finds the largest flat parts of the scan and lays the most floor-like one flat at the cursor's height. If it came out wrong (a wall became the floor), set <strong>Floor</strong> to 1 or 2; if it is upside down, click <strong>Flip</strong> next to it.</li>
+<li><strong>Scale</strong>: a scan has no true size. Measure something of known length with Blender's Measure tool (the ruler in the left toolbar), for example a 2 m door, and enter the factor.</li>
+<li><strong>Turn</strong>: match real north (the viewfinder shows a north arrow). <strong>Position</strong> is where its floor is.</li>
+<li><strong>Backdrop brightness</strong>: the scan's brightness is not a measurement, only a look. Set it by eye so the previews feel like the place.</li>
+<li>Click <strong>Add a reflecting floor</strong> and give the floor's reflectance (asphalt about 0.1, concrete 0.25, light stone 0.4). The camera doesn't see this floor, but it bounces sun and lamps onto people, and people and stands stand on it.</li>
+</ol>
+<p><strong>Know this</strong>: a splat is a backdrop that only looks right. LFSim's lights don't light it, it blocks, shadows and bounces nothing, and its brightness is not measured, so no meter counts it, and the check says so. For a wall that should bounce light, build one with boxes in the same place as in 7.3 (it can be hidden from the camera: Object properties → Visibility → Camera off).</p>
+<p><strong>4D locations</strong>: a moving capture (4D Gaussian splatting, exported one file per frame: <code>xxx_0001.ply</code>, <code>xxx_0002.ply</code>…) is recognised when you import any one of its files; the panel shows <strong>4D frame</strong> to pick the moment you want. Position, scale and brightness stay when the frame changes.</p>
+<h3>7.8 Your own person model, with automatic rigging</h3>
+<p>You can put a scan of the model herself, or an AI-made figure, on an LFSim person.</p>
+<ol>
+<li>Select the person, click <strong>Use my own model…</strong> in ① and pick the file (.glb .gltf .fbx .obj .ply .vrm). The model is scaled to her height, stands where she stands and faces her way; the mannequin becomes an invisible handle that you still drag and turn. A meter point is put on the face.</li>
+<li>If the model faces the wrong way, click the <strong>turn 90°</strong> button next to it.</li>
+<li><strong>Auto-rig</strong>: without a skeleton a model can't be posed. <strong>Auto-rig</strong> hands the model to the rigging tool installed on your computer, which works in the background (Blender stays usable; the panel shows progress). The rigged model then comes in by itself, with the face meter point on the head bone: turn the head, look down, sit in Pose Mode, and meters, light aim and focus follow the face.</li>
+<li>After posing her seated or kneeling, tick <strong>Keep height above ground</strong> in ①.</li>
+</ol>
+<p><strong>Install a rigging tool once</strong> (both MIT open source and free; they run on your own computer, the model is never uploaded):</p>
+<ul>
+<li><strong>SkinTokens</strong> (recommended: skeleton and skin weights in one go, better results): NVIDIA GPU with at least 14 GB.</li>
+<li><strong>UniRig</strong> (the generation before): NVIDIA GPU with at least 8 GB.</li>
+</ul>
+<p>Install it as its GitHub page says (get the code, make the Python environment, download the models). Then in <strong>Edit → Preferences → Extensions → LFSim</strong>: choose the <strong>Rigging tool</strong> and set <strong>Tool folder</strong> to the folder with the code. Leave <strong>Python</strong> empty (its .venv is used); with conda, give the full path of that environment's python. When it says "Ready", you're set. <strong>Custom command</strong> runs any other tool: use <code>{python}</code>, <code>{input}</code> and <code>{output}</code> for the Python, the .glb in and the .glb out.</p>
+<p><strong>If it fails</strong>: the panel shows which step failed and the tool's last lines. Usually the GPU ran out of memory, or the Python environment is incomplete.</p>
 <h2>8 My settings and my gear</h2>
 <h3>8.1 My defaults</h3>
 <p>The add-on's own defaults are neutral. Your usual format, lens, film, person height and time can become your defaults:</p>

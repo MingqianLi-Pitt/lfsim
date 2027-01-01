@@ -4,6 +4,7 @@ import os
 import re
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
+PACKAGE = __package__          # the add-on's module name (its preferences are filed under it)
 
 
 def data(*parts):

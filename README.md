@@ -166,6 +166,13 @@ Edit → Preferences → Get Extensions → 右上角 ⌄ → Install from Disk 
 - **把当前设置存为默认**：以后新建项目自动填上。
 - **导出我的配置 / 导入配置**：存成一个 .json 文件，可以备份，或者拿到另一台电脑。导入时可以选合并或替换。
 
+## 真实场地和自己的人物模型 / Real locations and your own people
+
+- **扫描的真实场地**：手机或无人机扫出的高斯泼溅（.ply / .spz，Blender 5.3 原生支持）当背景，自动找地面放平，可调比例、朝向、亮度；一帧一个文件的 4D 扫描可以挑帧。只当背景，不参与测光；可以加一块会反光的地面。见说明书 7.7。
+  A scanned location (Gaussian splat, native in Blender 5.3) as the backdrop, levelled on its floor; 4D sequences pick a frame. Backdrop only, never metered; a reflecting floor can be added. Manual 7.7.
+- **自己的人物模型 + 自动绑骨**：扫描或 AI 生成的人物按身高放到人物上，脸上放测光点；用你电脑上装的 [SkinTokens](https://github.com/VAST-AI-Research/SkinTokens) 或 [UniRig](https://github.com/VAST-AI-Research/UniRig)（都是 MIT 许可，VAST-AI-Research；LFSim 不带它们）自动绑骨，测光点跟着头的骨头。见说明书 7.8。
+  Your own person model, scaled and placed, with a face meter point; auto-rigged by SkinTokens or UniRig installed on your computer (MIT, VAST-AI-Research; not bundled), the face point following the head bone. Manual 7.8.
+
 ## AI 控制 (MCP) / AI control
 
 在 LFSim 侧边栏「AI 控制」里勾上「允许 AI 控制」，点「复制 MCP 配置」贴到支持 MCP 的 AI 应用里，AI 就能在你的 Blender 里搭场景、测光、出图并看图。见说明书 7.6。
@@ -190,6 +197,7 @@ Four layers; each one imports only from the layers listed above it, with no impo
 三个大模块是包，每个文件只做一件事，包的 `__init__.py` 只列出别处用得到的名字：
 The three large modules are packages with one job per file; each package's `__init__.py` lists only the names used elsewhere:
 
+- 新模块 New modules: `scene/ownmodel.py` 自己的人物模型 · `scene/autorig.py` 自动绑骨 · `scene/splatsite.py` 泼溅场地 · `agent/api/cmd_models.py` 对应的 AI 命令
 - `scene/meter/`：`bake` 渲染测光片 · `points` 测光点 · `fresh` 读数是否过期 · `readings` 读数 · `colour` 色温建议 · `frame` 整幅分析和点测 · `ops` 按钮
 - `scene/gear/`：`catalog` 器材库 · `output` 灯的输出和颜色 · `lightprops` 灯的设置 · `rig` 附件和灯架模型 · `placement` 摆放和寻找 · `info` 文字说明和入镜检查 · `gearops` 按钮
 - `agent/api/`：`cmd_base` 公用 · `cmd_state` 状态和检查 · `cmd_site` 项目和地点 · `cmd_people` 人物和移动 · `cmd_camera` 相机、曝光、测光 · `cmd_lights` 灯和造雾机 · `cmd_outputs` 出图和导出 · `commands` 命令表

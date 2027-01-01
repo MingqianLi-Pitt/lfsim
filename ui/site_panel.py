@@ -30,10 +30,68 @@ def draw_ui(layout, context):
             b.label(text="脸部在 (%.2f, %.2f, %.2f) · 离人物原点 %.2f m" % (fp.x, fp.y, fp.z,
                                                                     (fp - p.matrix_world.translation).length))
             b.prop(context.scene, "lfsim_ground_coll", text="地面集合")
+        _draw_own_model(col, p)
     if not mpfb_available():
         col.label(text="雕塑/真人需要 MPFB 插件 (extensions.blender.org)", icon='INFO')
         return
     col.operator("lfsim.real_human", text="重新生成真人 (性别·长相·发型·衣服)", icon='FILE_REFRESH')
+
+
+def _draw_own_model(col, p):
+    from ..scene.ownmodel import model_root, model_armature
+    from ..scene import autorig
+    root = model_root(p)
+    row = col.row(align=True)
+    row.operator("lfsim.own_model", text="换成自己的模型…" if root is None else "换一个模型…", icon='IMPORT')
+    if root is None:
+        return
+    row.operator("lfsim.own_model_turn", text="", icon='LOOP_FORWARDS')
+    st = autorig.status(p.name)
+    arm = model_armature(root)
+    if st and st["state"] == "running":
+        r = col.row(align=True)
+        r.label(text=st["text"], icon='TIME')
+        r.operator("lfsim.auto_rig_cancel", text="", icon='X')
+        return
+    r = col.row(align=True)
+    ok, why = autorig.check(autorig.prefs())
+    r.enabled = ok
+    r.operator("lfsim.auto_rig", text="自动绑骨" if arm is None else "重新绑骨", icon='ARMATURE_DATA')
+    if not ok:
+        col.label(text=why, icon='INFO')
+        col.label(text="设置在：编辑 → 偏好设置 → 扩展 → LFSim")
+    if st:
+        col.label(text=st["text"], icon='CHECKMARK' if st["state"] == "done" else 'ERROR')
+    elif arm is not None:
+        col.label(text="有骨骼：在姿态模式里摆姿势，脸部测光点跟着头", icon='CHECKMARK')
+
+
+def _draw_splat(lay, context):
+    from ..scene.splatsite import is_splat, splats
+    b = fold(lay, "lfsim_splat_fold", "真实场地 (高斯泼溅)")
+    if b is None:
+        return
+    b.operator("lfsim.import_splat", icon='IMPORT')
+    ob = context.active_object
+    if not is_splat(ob):
+        if splats(context.scene):
+            b.label(text="选中泼溅场地来调整", icon='INFO')
+        return
+    st = ob.lfsim_splat
+    c = b.column(align=True)
+    n = len(ob.get("lfsim_planes") or [])
+    row = c.row(align=True)
+    row.prop(st, "plane", text="地面 (共 %d 个平面)" % n)
+    row.prop(st, "flip", text="", icon='ARROW_LEFTRIGHT')
+    c.prop(st, "scale")
+    c.prop(st, "turn")
+    c.prop(st, "anchor")
+    c.prop(st, "brightness")
+    files = ob.get("lfsim_splat_files") or []
+    if len(files) > 1:
+        c.prop(st, "frame", text="4D 帧 (共 %d)" % len(files))
+    b.operator("lfsim.splat_floor", icon='MESH_PLANE')
+    b.label(text="只是背景：不参与测光", icon='INFO')
 
 
 class LFSIM_PT_site(bpy.types.Panel):
@@ -70,6 +128,7 @@ class LFSIM_PT_site(bpy.types.Panel):
             if hi - lo > 0.5:
                 box.label(text="地形高差 %.0f m" % (hi - lo))
             box.label(text=OSM_CREDIT)
+        _draw_splat(lay, context)
         lay.separator()
         draw_ui(lay, context)
         lay.operator("lfsim.add_person", icon='USER')

@@ -20,7 +20,7 @@ import sys
 import time
 
 PROTOCOL = "2025-06-18"
-VERSION = "1.4.3"
+VERSION = "1.5.0"
 
 # ---------------------------------------------------------------------------
 # talking to Blender
@@ -162,6 +162,26 @@ TOOLS = [
      obj({"position": POSITION, "subject": S, "size": {"type": "array", "items": N}, "visibility_m": N})),
     ("set_hazer", "Change a fog machine's visibility_m, size [w, d, h] or position.",
      obj({"name": S, "visibility_m": N, "size": {"type": "array", "items": N}, "position": POSITION}, ["name"])),
+    ("use_own_model", "Put the user's own body model (a scan or AI figure: .glb .gltf .fbx .obj .ply .vrm, a path on "
+                      "this computer) on a person, at her height and place, with a face point on the skin. facing = "
+                      "where the model looks in its file (NEG_Y for most glTF/FBX).",
+     obj({"path": S, "name": S, "facing": dict(S, enum=["NEG_Y", "POS_Y", "POS_X", "NEG_X"])}, ["path"])),
+    ("auto_rig", "Give a person's own model a skeleton with SkinTokens or UniRig installed on the user's computer "
+                 "(chosen in LFSim's preferences; needs an NVIDIA GPU). Runs in the background, minutes: poll "
+                 "rig_status. Afterwards the face point follows the head bone when posing.",
+     obj({"name": S})),
+    ("rig_status", "Progress of auto_rig for a person (running / done / failed with the tool's last log lines).",
+     obj({"name": S})),
+    ("import_splat", "Bring in a Gaussian-splat capture of the real location (.ply or .spz; a numbered sequence is a "
+                     "4D capture) as the backdrop, levelled on its floor at x, y, z (default the 3D cursor). It is a "
+                     "backdrop only: LFSim's lights don't light it, it casts and bounces nothing, meters ignore it. "
+                     "floor=True adds a matte floor that bounces light (floor_reflectance 0.1 asphalt … 0.4 light stone).",
+     obj({"path": S, "x": N, "y": N, "z": N, "brightness_stops": N, "floor": B, "floor_reflectance": N}, ["path"])),
+    ("set_splat", "Adjust a splat location: floor_plane (0 = biggest flat part; try 1, 2 if the floor is wrong), flip, "
+                  "scale (captures have no true size: set from a known length), turn_deg (to match north), floor "
+                  "position x y z, brightness_stops (looks only), frame of a 4D capture, floor=True.",
+     obj({"name": S, "floor_plane": I, "flip": B, "scale": N, "turn_deg": N, "x": N, "y": N, "z": N,
+          "brightness_stops": N, "frame": I, "floor": B, "floor_reflectance": N}, ["name"])),
     ("set_exposure", "Film, ISO, aperture, shutter (seconds), lens filters (list), compensation (stops).",
      obj({"film": S, "iso": I, "f_number": N, "shutter_s": N, "filters": {"type": "array", "items": S}, "compensation": N})),
     ("meter", "Incident-meter every meter point (lux, suggested aperture, and the colour of the light: kelvin, "

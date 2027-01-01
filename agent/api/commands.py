@@ -3,6 +3,7 @@
 
 from .cmd_base import Error
 from .cmd_camera import meter, set_camera, set_exposure
+from .cmd_models import auto_rig, import_splat, rig_status, set_splat, use_own_model
 from .cmd_lights import add_flag_or_silk, add_hazer, add_light, add_reflector, light_info, set_hazer, set_light
 from .cmd_outputs import export_plan, render, render_setup, save_shot, switch_shot
 from .cmd_people import add_person, delete, move, set_person, set_person_look, turn
@@ -19,7 +20,8 @@ COMMANDS = {
     "set_light": set_light, "light_info": light_info, "add_reflector": add_reflector,
     "add_flag_or_silk": add_flag_or_silk, "add_hazer": add_hazer, "set_hazer": set_hazer, "set_exposure": set_exposure, "meter": meter, "render": render,
     "render_setup": render_setup, "save_shot": save_shot, "switch_shot": switch_shot, "export_plan": export_plan, "check": check,
-    "save_file": save_file,
+    "save_file": save_file, "use_own_model": use_own_model, "auto_rig": auto_rig, "rig_status": rig_status,
+    "import_splat": import_splat, "set_splat": set_splat,
 }
 
 

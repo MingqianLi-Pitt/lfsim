@@ -51,6 +51,11 @@ def _physical_warnings(scene):
         out.append("自发光材质会让亮度不真实：%s" % "、".join(glow[:3]) + (" 等" if len(glow) > 3 else ""))
     if scene.lfsim_sky.enabled and scene.world is not None and not scene.world.get("lfsim_sky"):
         out.append("天空「%s」不是 LFSim 的天空：环境光不按真实天空算" % scene.world.name)
+    sp = [o for o in scene.objects if o.get(ROLE) == "SITE_SPLAT" and o.visible_get()]
+    if sp:
+        floors = {o.get("lfsim_splat_floor") for o in scene.objects if o.get("lfsim_splat_floor")}
+        out.append("泼溅场地只是背景：不挡光、不反光、亮度不是实测，测光不计它%s" %
+                   ("" if all(o.name in floors for o in sp) else "；要地面反光请加一块会反光的地面"))
     cams = [o for o in scene.objects if o.type == 'CAMERA']
     shared = sorted({o.name for o in cams if sum(1 for c in cams if c.data == o.data) > 1})
     if shared:

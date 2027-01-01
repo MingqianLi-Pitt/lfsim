@@ -47,6 +47,9 @@ def status():
                                   output=gear.light_summary(o.data, scene)))
     out["reflectors"] = [_desc(o) for o in gear.reflectors(scene)]
     from ...scene import haze
+    from ...scene import splatsite
+    out["splat_locations"] = [{"name": o.name, "frames": len(o.get("lfsim_splat_files") or []),
+                               "note": "backdrop only, not metered"} for o in splatsite.splats(scene)]
     out["hazers"] = [dict(_desc(o), visibility_m=round(o.lfsim_haze_vis, 1), size=list(o.lfsim_haze_size))
                      for o in haze.hazers(scene)]
     es = scene.lfsim_exp

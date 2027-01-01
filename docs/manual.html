@@ -2,7 +2,7 @@
 h1{font-size:26px}h2{margin-top:36px;border-bottom:1px solid #ddd;padding-bottom:4px}h3{margin-top:24px}
 table{border-collapse:collapse;width:100%}td,th{border:1px solid #ddd;padding:6px 8px;vertical-align:top}th{background:#f5f5f5;text-align:left}
 code{background:#f3f3f3;padding:1px 4px;border-radius:3px}</style></head><body><h1>LFSim 使用说明书</h1>
-<p>适用版本：LFSim 1.4.3，Blender 5.3。</p>
+<p>适用版本：LFSim 1.5.0，Blender 5.3。</p>
 <h2>这份说明能帮你做到什么</h2>
 <p>照着第 1 章到第 6 章做一遍，你会完成一次真实的外景大画幅拍摄：</p>
 <ul>
@@ -83,7 +83,7 @@ code{background:#f3f3f3;padding:1px 4px;border-radius:3px}</style></head><body><
 <ol>
 <li>打开 Blender，菜单 <strong>编辑 → 偏好设置</strong>。</li>
 <li>左边选 <strong>获取扩展</strong>，点右上角的小箭头 <strong>⌄</strong>，选 <strong>从磁盘安装…</strong>。</li>
-<li>找到 <code>lfsim-1.4.3.zip</code>，点 <strong>从磁盘安装</strong>。不用解压。</li>
+<li>找到 <code>lfsim-1.5.0.zip</code>，点 <strong>从磁盘安装</strong>。不用解压。</li>
 <li>想用「雕塑」和「真人」两种人物，还要装 MPFB：同一页上方搜索框输入 <code>MPFB</code>，点 <strong>安装</strong>。不装也能用，人物是木头人。</li>
 <li>关掉偏好设置，关掉 Blender 再打开一次。</li>
 </ol>
@@ -190,7 +190,7 @@ code{background:#f3f3f3;padding:1px 4px;border-radius:3px}</style></head><body><
 <li>换外观：在 ① 里点 <strong>木头人 / 雕塑 / 真人</strong>。平时用木头人或雕塑，最后出图再换真人，真人比较慢。</li>
 <li>要加第二个人：点 <strong>添加人物</strong>，填名字和身高，然后鼠标移到地面上点一下放下。</li>
 <li>坐在台阶上、跪着、站在箱子上：选中人，在 ① 勾上 <strong>保持离地高度</strong>，再按 <strong>G</strong> 然后 <strong>Z</strong> 调到要的高度。之后移动她会保持这个离地高度，不会被放回地面。</li>
-<li>换了自己的人物模型、骨架，或者坐下、低头、回身：在 ① 的 <strong>脸部位置和地面</strong> 里设 <strong>脸部目标</strong>，选一个放在脸上的空物体，或者选骨架再选头或眼睛的骨头。测光点、灯的朝向、对焦都会跟着真正的脸走。下面会显示脸现在的坐标。</li>
+<li>想用模特本人的扫描模型或 AI 生成的人物，见 7.8。坐下、低头、回身：在 ① 的 <strong>脸部位置和地面</strong> 里设 <strong>脸部目标</strong>，选一个放在脸上的空物体，或者选骨架再选头或眼睛的骨头。测光点、灯的朝向、对焦都会跟着真正的脸走。下面会显示脸现在的坐标。</li>
 <li>同一处有屋顶、道具、家具会让人或灯架落错地方时：把真正的地面放进一个集合，在 <strong>地面集合</strong> 里选它，只有这个集合里的东西算地面。</li>
 </ol>
 <p>做对了应该看到：人站在地面上，不飘不陷。</p>
@@ -485,9 +485,36 @@ code{background:#f3f3f3;padding:1px 4px;border-radius:3px}</style></head><body><
 <li>AI 每出一张图都会自己看，再改位置、灯或曝光。你可以随时在 Blender 里看、自己动手改，或者叫它停。</li>
 <li>满意了让它「存成镜头」「导出拍摄方案」。</li>
 </ol>
-<p><strong>它能做什么</strong>：新建项目、搜地点、下载真实场地、改日期时间天气；放人、移动和转向任何东西（人、相机、灯、反光板、测光点），可以说「她左前方 2 米」这种相对位置；设镜头、画幅、移轴、对焦、焦平面贴地；加灯、改灯的任何参数（包括 RGB 灯的颜色）、加反光板、柔光布和造雾机；测光（含色温）并按建议改曝光；出四种图（胶片、照片、伪色、毛玻璃）；存镜头、导出方案。</p>
+<p><strong>它能做什么</strong>：新建项目、搜地点、下载真实场地、导入扫描的真实场地（高斯泼溅）、改日期时间天气；给人换上自己的模型并自动绑骨；放人、移动和转向任何东西（人、相机、灯、反光板、测光点），可以说「她左前方 2 米」这种相对位置；设镜头、画幅、移轴、对焦、焦平面贴地；加灯、改灯的任何参数（包括 RGB 灯的颜色）、加反光板、柔光布和造雾机；测光（含色温）并按建议改曝光；出四种图（胶片、照片、伪色、毛玻璃）；存镜头、导出方案。</p>
 <p><strong>安全</strong>：默认是关的。只接受这台电脑上的连接，而且要一个每次重新生成的口令；取消勾选就断开。AI 只能用 LFSim 给它的这些操作（包括存文件、导出方案），碰不到电脑上别的东西。</p>
 <p><strong>出问题</strong>：AI 说连不上，就看「允许 AI 控制」是不是还勾着、Blender 有没有开着。出图慢是正常的；让它先用小图（长边 600–1000）试。</p>
+<h3>7.7 用扫描的真实场地（高斯泼溅）</h3>
+<p>地图下载的场地只有方块楼。想要现场真正的样子（墙面、台阶、树、地上的砖），可以先用手机或无人机把现场扫一遍，做成高斯泼溅文件（.ply 或 .spz），再放进来当背景。Blender 5.3 自己就能显示和渲染泼溅，不用另装插件。</p>
+<ol>
+<li>在 ① 里展开 <strong>真实场地 (高斯泼溅)</strong>，点 <strong>导入真实场地 (高斯泼溅)…</strong>，选文件。它会放在 3D 游标的位置（想放哪儿，先在那儿 Shift+右键点一下）。</li>
+<li>插件会自己找到扫描里最大的几块平面，把最像地面的那块放平、放到游标的高度。如果放歪了（墙变成了地面），把 <strong>地面</strong> 改成 1 或 2 试试；整个倒过来了，按旁边的 <strong>翻转</strong>。</li>
+<li><strong>比例</strong>：扫描不知道真实尺寸。用 Blender 的测量工具（左边工具栏的尺子）量一段你知道长度的东西（比如一扇门 2 m），算出倍数填进比例。</li>
+<li><strong>转向</strong>：转到跟实际的北一致（取景里有指北箭头）。<strong>位置</strong> 是地面的坐标。</li>
+<li><strong>背景亮度</strong>：扫描的亮度不是实测值，只管好不好看。出预览图时调到跟现场印象差不多就行。</li>
+<li>点 <strong>加一块会反光的地面</strong>，填地面的反光率（沥青约 0.1，水泥约 0.25，浅色石材约 0.4）。这块地面相机看不见，但会把阳光和灯光反到人身上，人和灯架也站在它上面。</li>
+</ol>
+<p><strong>一定要知道</strong>：泼溅只是"看起来像"的背景。LFSim 的灯照不亮它，它不挡光、不投影、不反光，亮度也不是实测，所以测光完全不算它，一键检查会提醒。需要反光的墙，照 7.3 用方块在同样的位置搭一面，相机看不见也行（选中它，在物体属性 → 可见性里关掉相机）。</p>
+<p><strong>4D 场地</strong>：如果扫的是一段会动的画面（4D 高斯泼溅，导出成一帧一个文件：<code>xxx_0001.ply</code>、<code>xxx_0002.ply</code>……），导入其中一个，插件会认出整组，面板里出现 <strong>4D 帧</strong>，拖动它挑你要的那一刻。位置、比例、亮度换帧时都保持不变。</p>
+<h3>7.8 用自己的人物模型，自动绑骨</h3>
+<p>可以把模特本人的扫描模型，或者 AI 生成的人物，换到 LFSim 的人身上。</p>
+<ol>
+<li>选中人物，在 ① 点 <strong>换成自己的模型…</strong>，选文件（.glb .gltf .fbx .obj .ply .vrm）。模型会按这个人的身高缩放，站在她的位置，面朝她的方向；木头人变成相机看不见的"把手"，移动、转向还是拖它。脸上会自动放一个测光点。</li>
+<li>如果模型面朝反了或侧着，点旁边的 <strong>转 90°</strong> 按钮。</li>
+<li><strong>自动绑骨</strong>：模型没有骨骼就不能摆姿势。点 <strong>自动绑骨</strong>，插件会把模型交给你电脑上装好的绑骨工具，后台算（Blender 可以继续用，面板显示进度），算完自动换上带骨骼的模型，脸部测光点绑在头的骨头上。之后在姿态模式里转头、低头、坐下，测光点、灯的朝向和对焦都会跟着脸走。</li>
+<li>摆好姿势后记得在 ① 勾上 <strong>保持离地高度</strong>（坐着、跪着时）。</li>
+</ol>
+<p><strong>绑骨工具要自己装一次</strong>（都是 MIT 开源、免费，在你自己电脑上运行，模型不会上传）：</p>
+<ul>
+<li><strong>SkinTokens</strong>（推荐，骨骼和蒙皮一次生成，效果更好）：需要 NVIDIA 显卡，显存至少 14 GB。</li>
+<li><strong>UniRig</strong>（SkinTokens 的前一代）：需要 NVIDIA 显卡，显存至少 8 GB。</li>
+</ul>
+<p>按它们 GitHub 页面的说明装好（下载代码、建 Python 环境、下载模型）。然后在 <strong>编辑 → 偏好设置 → 扩展 → LFSim</strong> 里：选 <strong>绑骨工具</strong>，<strong>工具所在文件夹</strong> 选你下载代码的文件夹。<strong>Python</strong> 一般留空（会自动用文件夹里的 .venv）；用 conda 的话，填那个环境里 python 的完整路径。下面显示「可以用」就行了。也可以选 <strong>自定义命令</strong> 接别的绑骨工具，命令里用 <code>{python}</code> <code>{input}</code> <code>{output}</code> 代表 Python、输入的 .glb 和输出的 .glb。</p>
+<p><strong>出问题</strong>：面板会显示是哪一步出错和工具最后几行输出。最常见的是显存不够，或者 Python 环境没装好。</p>
 <h2>8 我的配置和我的器材</h2>
 <h3>8.1 我的默认值</h3>
 <p>插件自带的默认值是通用的。你常用的画幅、镜头、胶片、人物身高、时间，可以存成自己的默认值：</p>

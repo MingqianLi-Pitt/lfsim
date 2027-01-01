@@ -61,3 +61,10 @@ from .cmd_outputs import (  # noqa: F401
 from .commands import (  # noqa: F401
     call,
 )
+from .cmd_models import (  # noqa: F401
+    use_own_model,
+    auto_rig,
+    rig_status,
+    import_splat,
+    set_splat,
+)

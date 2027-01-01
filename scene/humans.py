@@ -160,8 +160,8 @@ def make_real_human(person, gender="female", age="young", ethnicity="asian", hai
     bpy.context.view_layer.update()
     relax_arms(rig)
     # stand on the ground: the rig origin is not at the soles once scaled
-    ground = _ground_under(person, rig)
-    rig.matrix_world.translation.z += ground - _lowest_z(bm)
+    ground = ground_under(person, rig)
+    rig.matrix_world.translation.z += ground - lowest_z(bm)
     bpy.context.view_layer.update()
     rig.parent = person
     rig.matrix_parent_inverse = person.matrix_world.inverted()
@@ -206,7 +206,7 @@ def make_real_human(person, gender="female", age="young", ethnicity="asian", hai
     return rig
 
 
-def _lowest_z(ob):
+def lowest_z(ob):
     dg = bpy.context.evaluated_depsgraph_get()
     ev = ob.evaluated_get(dg)
     me = ev.to_mesh()
@@ -215,7 +215,7 @@ def _lowest_z(ob):
     return z
 
 
-def _ground_under(person, rig):
+def ground_under(person, rig):
     """Height of whatever she stands on (lawns sit a few cm above the terrain)."""
     base = person.matrix_world.translation
     own = {person, rig} | set(person.children_recursive) | set(rig.children_recursive)
