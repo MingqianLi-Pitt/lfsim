@@ -3,7 +3,7 @@
 from ..scene.forecast import stored
 from ..scene.sky import state
 from ..core.sun import current_datetime, hm, is_dst, sun_events, utc_offset
-from ..core.weather import COND_NAMES, advice, day_summary, rows_for_day
+from ..core.weather import AGREE, COND_NAMES, advice, day_summary, rows_for_day
 import bpy
 from ..scene import library
 import math
@@ -35,10 +35,33 @@ class LFSIM_PT_sky(bpy.types.Panel):
             row.operator("lfsim.sky_time", text=t).which = w
         col = lay.column(align=True)
         col.prop(s, "condition")
+        if s.condition in {"CLEAR", "LIGHT_OVERCAST"}:
+            col.prop(s, "air")
         col.prop(s, "ground")
         alt, az, md = state(scene)
         box = lay.box().column(align=True)
         box.label(text="%s · 太阳高度 %.1f° 方位 %.0f°" % (hm(s.hour), alt, az))
+        if md.get("forecast_missing"):
+            box.label(text="预报里没有这个时间 (或还没获取)：先按阴天算", icon='ERROR')
+        elif md.get("forecast"):
+            f = md["forecast"]
+            if f.get("near_horizon"):
+                box.label(text="预报 · 太阳很低：按云量估计", icon='INFO')
+            else:
+                box.label(text="预报 · 直射 %.0f W/m² · 散射 %.0f W/m² · 晴朗度 %.1f" % (
+                    f["dni"], f["dhi"], f["clearness"]))
+            if f.get("haze_cut"):
+                box.label(text="预报有霾：直射减 %.0f W/m²" % f["haze_cut"])
+            if f.get("agree"):
+                sp = f.get("spread") or {}
+                box.label(text="%s (云量差 %d%%，直射差 %d W/m²)" % (
+                    AGREE[f["agree"]], int(sp.get("cloud", 0)), int(sp.get("dni", 0))),
+                    icon={"GOOD": 'CHECKMARK', "SOME": 'INFO', "POOR": 'ERROR'}[f["agree"]])
+            ch = f.get("change")
+            if ch and ((ch.get("cloud") is not None and abs(ch["cloud"]) >= 10)
+                       or (ch.get("dni") is not None and abs(ch["dni"]) >= 80)):
+                box.label(text="比上次获取 (%s)：云量 %+d%%，直射 %+d W/m²" % (
+                    ch.get("since") or "?", int(ch.get("cloud") or 0), int(ch.get("dni") or 0)), icon='INFO')
         horiz = md["diffuse_lux"] + md["beam_lux"] * max(math.sin(math.radians(alt)), 0)
         horiz *= s.calibration
         box.label(text="水平照度约 %.0f lux · 入射 EV %.1f" % (
@@ -104,6 +127,8 @@ class LFSIM_PT_forecast(bpy.types.Panel):
             lay.label(text="还没有预报 (需要联网)")
             return
         lay.label(text="更新于 %s%s" % (fc["fetched"], " · NWS+Open-Meteo" if fc["nws"] else " · Open-Meteo"))
+        if "models" in fc.get("extras", ()):
+            lay.label(text="对比 ECMWF · GFS · ICON")
         s = scene.lfsim_sky
         base = _dt.date(s.year, s.month, s.day)
         for k in range(4):
@@ -122,6 +147,8 @@ class LFSIM_PT_forecast(bpy.types.Panel):
                 if int(r["time"][11:13]) % 2 == 1:
                     line.append("%s:%s" % (r["time"][11:13], COND_NAMES[r["cond"]]))
             box.label(text="  ".join(line))
+            if sm.get("agree"):
+                box.label(text=AGREE[sm["agree"]], icon={"GOOD": 'CHECKMARK', "SOME": 'INFO', "POOR": 'ERROR'}[sm["agree"]])
             for a in advice(sm):
                 box.label(text=a, icon='ERROR')
 

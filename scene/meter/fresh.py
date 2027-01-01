@@ -31,7 +31,9 @@ def _state_key(scene):
     """Everything that changes a reading, rounded: readings taken under another key are out of date."""
     from .. import exposure
     sk, t = scene.lfsim_sky, scene.lfsim_exp
+    st = scene.get("lfsim_sky_state") or {}
     parts = [sk.year, sk.month, sk.day, round(sk.hour, 2), sk.condition, round(sk.calibration, 3),
+             round(float(st.get("diffuse", 0.0))), round(float(st.get("beam", 0.0))), sk.ground, sk.use_sun,
              t.film, round(expocalc.shutter_seconds(t), 5), t.filter1, t.filter2, round(t.exposure_comp, 2)]
     try:
         n, _bf = exposure.aperture(scene)
@@ -71,7 +73,9 @@ def is_fresh(scene, stored):
 def _contrib_key(scene):
     """state_key without the power and on/off of artificial lights."""
     sk = scene.lfsim_sky
+    st = scene.get("lfsim_sky_state") or {}
     parts = [sk.year, sk.month, sk.day, round(sk.hour, 2), sk.condition, round(sk.calibration, 3),
+             round(float(st.get("diffuse", 0.0))), round(float(st.get("beam", 0.0))), sk.ground, sk.use_sun,
              sk.ground, sk.use_sun]
     rs = getattr(scene, "lfsim_real", None)
     if rs is not None:

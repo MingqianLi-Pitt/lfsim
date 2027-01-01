@@ -26,11 +26,17 @@ def status():
         from ...scene import sky
         alt, az, _m = sky.state(scene)
     except Exception:
-        pass
+        _m = {}
     out["time"] = {"date": "%04d-%02d-%02d" % (sk.year, sk.month, sk.day), "hour": round(sk.hour, 2),
                    "clock": sun.hm(sk.hour), "weather": sk.condition,
                    "sun_altitude": None if alt is None else round(alt, 1),
-                   "sun_bearing": None if az is None else round(az, 0)}
+                   "sun_bearing": None if az is None else round(az, 0), "air": sk.air,
+                   "diffuse_lux": round(_m.get("diffuse_lux", 0.0)) if _m else None,
+                   "sun_lux": round(_m.get("beam_lux", 0.0)) if _m else None}
+    if _m and _m.get("forecast"):
+        out["time"]["forecast"] = _m["forecast"]      # includes agree (GOOD/SOME/POOR), spread, change, linke
+    if _m and _m.get("forecast_missing"):
+        out["time"]["forecast_missing"] = "no forecast for this hour: treated as OVERCAST"
     cam = scene.camera
     if cam is not None and lfcam.is_lfsim(cam.data):
         s = cam.data.lfsim

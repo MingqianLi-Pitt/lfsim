@@ -118,8 +118,9 @@ def site_status():
     return s
 
 
-def set_time(date=None, hour=None, weather=None, use_forecast=False, jump=None):
-    """date "YYYY-MM-DD", hour 0–24 (15.5 = 15:30), weather from list_presets("weather"),
+def set_time(date=None, hour=None, weather=None, use_forecast=False, jump=None, air=None):
+    """date "YYYY-MM-DD", hour 0–24 (15.5 = 15:30), weather from list_presets("weather") (FORECAST follows
+    the fetched forecast's irradiance hour by hour), air = CLEAN | NORMAL | HAZY | VERY_HAZY for sunny skies,
     jump = "NOON" | "GOLDEN" | "SUNSET" | "BLUE" to go straight there."""
     scene = _scene()
     sk = scene.lfsim_sky
@@ -135,6 +136,11 @@ def set_time(date=None, hour=None, weather=None, use_forecast=False, jump=None):
         if weather not in valid:
             raise Error("天气可以是：" + ", ".join(valid))
         sk.condition = weather
+    if air:
+        from ...core.irradiance import AIR_TL
+        if air not in AIR_TL:
+            raise Error("air 可以是：" + ", ".join(AIR_TL))
+        sk.air = air
     if use_forecast:
         bpy.ops.lfsim.fetch_forecast('EXEC_DEFAULT')
         bpy.ops.lfsim.apply_forecast('EXEC_DEFAULT')

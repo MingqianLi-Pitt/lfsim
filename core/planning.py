@@ -9,7 +9,10 @@ import math
 def horizontal_lux(sk, hour, condition=None):
     d = datetime.datetime(sk.year, sk.month, max(1, min(sk.day, 28)), 0, 0) + datetime.timedelta(hours=hour)
     alt, _az = sun.solar_position(sk.latitude, sk.longitude, d, sun.utc_offset(sk, d))
-    md = sun.sky_model(alt, condition or sk.condition)
+    if condition and condition != sk.condition:
+        md = sun.sky_model(alt, condition, getattr(sk, "air", "NORMAL"), d.timetuple().tm_yday)
+    else:
+        md = sun.model_for(sk, alt, d)
     lux = md["diffuse_lux"] + (md["beam_lux"] * max(math.sin(math.radians(alt)), 0.0) if sk.use_sun else 0.0)
     return max(lux * sk.calibration, 1e-4), alt
 

@@ -125,8 +125,15 @@ class LFSIM_PT_site(bpy.types.Panel):
             if s["estimated"]:
                 box.label(text="%d 栋高度是估计值 (偏红色)：选中后在「高级」里改高度" % s["estimated"], icon='ERROR')
             lo, hi = s["terrain_range"]
+            src = s.get("terrain_source")
             if hi - lo > 0.5:
                 box.label(text="地形高差 %.0f m" % (hi - lo))
+            if src:
+                box.label(text="地形：%s" % src)
+            if src and ("20 m" in src or "90 m" in src):
+                box.label(text="这里地形数据较粗：小坡、台阶可能看不出来", icon='ERROR')
+            if s.get("walls"):
+                box.label(text="墙和挡土墙 %d 段" % s["walls"])
             box.label(text=OSM_CREDIT)
         _draw_splat(lay, context)
         lay.separator()

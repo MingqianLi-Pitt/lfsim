@@ -82,6 +82,13 @@ def collect_warnings(scene):
             out.append(("曝光", "画面 %.0f%% 高光超出胶片宽容度" % zs["over"]))
         if zs["under"] > 15:
             out.append(("曝光", "画面 %.0f%% 暗部会死黑" % zs["under"]))
+    if (scene.get("lfsim_sky_state") or {}).get("forecast_missing"):
+        out.append(("天空", "天气选了按预报，但预报里没有这个时间：现在按阴天算 (先获取预报，预报只有 16 天)"))
+    _f = (scene.get("lfsim_sky_state") or {}).get("forecast") or {}
+    if _f.get("agree") == "POOR":
+        _sp = _f.get("spread") or {}
+        out.append(("天空", "这个时间三家天气模型分歧很大 (云量差 %d%%)：光线可能和模拟完全不一样，准备阴晴两套方案"
+                    % int(_sp.get("cloud", 0))))
     es = scene.lfsim_exp
     t = expocalc.shutter_seconds(es)
     if t >= 0.25 and any(o.get(ROLE) == "PERSON" and o.visible_get() and o.name.find("杆上") < 0

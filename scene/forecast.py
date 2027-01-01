@@ -10,19 +10,38 @@ import bpy
 from .. import i18n
 
 from ..core import sun
-from ..core.weather import COND_NAMES, fetch, rows_for_day
+from ..core.weather import AGREE, COND_NAMES, air_for_linke, fetch, irradiance_at, rows_for_day
 
 UA = "LFSim Blender add-on (large format pre-production; contact via the add-on page)"
+
+
+_PARSED = {}        # scene name -> (raw text, parsed): the sky asks many times while planning
 
 
 def stored(scene):
     raw = scene.get("lfsim_forecast")
     if not raw:
         return None
+    hit = _PARSED.get(scene.name)
+    if hit is not None and hit[0] == raw:
+        return hit[1]
     try:
-        return json.loads(raw)
+        fc = json.loads(raw)
     except ValueError:
         return None
+    _PARSED[scene.name] = (raw, fc)
+    return fc
+
+
+def _lookup(sk, when):
+    """The sky's forecast hook: irradiance for the location's own forecast at a local time."""
+    scene = sk.id_data
+    fc = stored(scene) if isinstance(scene, bpy.types.Scene) else None
+    return irradiance_at(fc, when) if fc else None
+
+
+def has_irradiance(fc):
+    return any(r.get("dni") is not None for r in (fc or {}).get("rows", []))
 
 
 class LFSIM_OT_fetch_forecast(bpy.types.Operator):
@@ -36,12 +55,16 @@ class LFSIM_OT_fetch_forecast(bpy.types.Operator):
             return {'CANCELLED'}
         s = context.scene.lfsim_sky
         try:
-            fc = fetch(s.latitude, s.longitude, sun.utc_offset(s))
+            fc = fetch(s.latitude, s.longitude, sun.utc_offset(s), previous=stored(context.scene))
         except Exception as ex:
             i18n.report(self, {'ERROR'}, "获取失败：%s" % ex)
             return {'CANCELLED'}
         context.scene["lfsim_forecast"] = json.dumps(fc)
-        i18n.report(self, {'INFO'}, "预报已更新 (%d 小时%s)" % (len(fc["rows"]), "，含 NWS 云量" if fc["nws"] else ""))
+        from . import sky
+        sky.apply(context.scene)             # a sky set to "by forecast" takes the new numbers
+        extra = ("，含 NWS 云量" if fc["nws"] else "") + ("，含三家模型对比" if "models" in fc["extras"] else "") \
+            + ("，含空气浑浊度" if "aod" in fc["extras"] else "")
+        i18n.report(self, {'INFO'}, "预报已更新 (%d 小时%s)" % (len(fc["rows"]), extra))
         return {'FINISHED'}
 
 
@@ -64,9 +87,17 @@ class LFSIM_OT_apply_forecast(bpy.types.Operator):
             i18n.report(self, {'ERROR'}, "预报里没有 %d-%02d-%02d %02d:00 (预报只覆盖 16 天)" % (s.year, s.month, s.day, h))
             return {'CANCELLED'}
         r = rows[0]
-        s.condition = r["cond"]
-        i18n.report(self, {'INFO'}, "%s 云量 %s%% → %s" % (r["time"], r.get("nws_cloud", r["cloud"]),
-                                                   COND_NAMES[r["cond"]]))
+        if r.get("linke") is not None:
+            s.air = air_for_linke(r["linke"])   # for clear-sky times the forecast says nothing about
+        if has_irradiance(fc):
+            s.condition = "FORECAST"          # follows the forecast hour by hour when the time changes
+            i18n.report(self, {'INFO'}, "%s 直射 %.0f W/m²、散射 %.0f W/m²，云量 %s%% → 按预报%s" % (
+                r["time"], r.get("dni") or 0, r.get("dhi") or 0, r.get("nws_cloud", r["cloud"]),
+                ("，" + AGREE[r["agree"]]) if r.get("agree") else ""))
+        else:
+            s.condition = r["cond"]
+            i18n.report(self, {'INFO'}, "%s 云量 %s%% → %s" % (r["time"], r.get("nws_cloud", r["cloud"]),
+                                                       COND_NAMES[r["cond"]]))
         return {'FINISHED'}
 
 
@@ -102,8 +133,11 @@ classes = (
 def register():
     for c in classes:
         bpy.utils.register_class(c)
+    sun.IRRADIANCE_LOOKUP = _lookup
 
 
 def unregister():
+    sun.IRRADIANCE_LOOKUP = None
+    _PARSED.clear()
     for c in reversed(classes):
         bpy.utils.unregister_class(c)

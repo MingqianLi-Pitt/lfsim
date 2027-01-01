@@ -18,6 +18,7 @@ from bpy.props import StringProperty, EnumProperty, FloatProperty, IntProperty, 
 from mathutils import Vector
 
 from ..core import units
+from ..core.irradiance import AIR
 
 
 import datetime as _dtm
@@ -27,7 +28,7 @@ from ..core.sun import (
     _saturate,
     _sky_shape_integrals,
     current_datetime,
-    sky_model,
+    model_for,
     solar_position,
     sun_events,
     utc_offset,
@@ -217,8 +218,9 @@ def _apply_tz_results():
 
 def state(scene):
     s = scene.lfsim_sky
-    alt, az = solar_position(s.latitude, s.longitude, current_datetime(s), utc_offset(s))
-    model = sky_model(alt, s.condition)
+    when = current_datetime(s)
+    alt, az = solar_position(s.latitude, s.longitude, when, utc_offset(s))
+    model = model_for(s, alt, when)
     return alt, az, model
 
 
@@ -279,7 +281,9 @@ def apply(scene):
     hr = lz / (1.0 + md["b"])
     scene["lfsim_sky_state"] = {"alt": alt, "az": az, "diffuse": ed, "beam": beam,
                                 "horiz": units.w_to_lux(e_total_h),
-                                "horizon_rgb": [hr * c for c in hc]}
+                                "horizon_rgb": [hr * c for c in hc],
+                                "forecast": md.get("forecast") or {},
+                                "forecast_missing": bool(md.get("forecast_missing"))}
     try:
         from . import realism
         realism.apply_haze(scene)
@@ -312,6 +316,9 @@ class LFSimSkySettings(bpy.types.PropertyGroup):
     use_sun: BoolProperty(name="直射阳光", default=True, update=_on_update)
     calibration: FloatProperty(name="校准系数", default=1.0, min=0.001, max=1000.0,
                                update=_on_update)
+    air: EnumProperty(name="空气", items=[(k, n, "Linke turbidity %.1f" % tl) for k, n, tl in AIR],
+                      default="NORMAL", update=_on_update,
+                      description="How clear the air is on a sunny day: haze takes direct sun and adds sky light")
 
 
 class LFSIM_OT_sky_apply(bpy.types.Operator):

@@ -50,7 +50,11 @@ def overpass_query(lat, lon, radius):
             "node[\"natural\"=\"tree\"]{a};way[\"natural\"=\"tree_row\"]{a};"
             "way[\"highway\"]{a};"
             "way[\"landuse\"~\"grass|meadow|recreation_ground\"]{a};"
-            "way[\"leisure\"~\"park|garden|pitch\"]{a};"
+            "relation[\"landuse\"~\"grass|meadow|recreation_ground\"]{a};"
+            "way[\"leisure\"~\"park|garden|pitch\"]{a};relation[\"leisure\"~\"park|garden|pitch\"]{a};"
+            "way[\"amenity\"=\"parking\"]{a};way[\"place\"=\"square\"]{a};way[\"area:highway\"]{a};"
+            "way[\"natural\"=\"water\"]{a};relation[\"natural\"=\"water\"]{a};"
+            "way[\"barrier\"~\"^(retaining_wall|wall|city_wall)$\"]{a};"
             "node[\"tourism\"=\"artwork\"]{a};way[\"tourism\"=\"artwork\"]{a};"
             ");out body;>;out skel qt;").replace("{a}", a)
 
@@ -73,15 +77,17 @@ def fetch_osm(lat, lon, radius):
     raise err
 
 
-def fetch_elevations(points):
+def fetch_elevations(points, with_source=False):
     """points: [(lat, lon)] -> [metres]. USGS 10 m NED through OpenTopoData
     (US, 100 points per request, 1 request per second); elsewhere or on
-    failure the Copernicus 90 m DEM through Open-Meteo."""
+    failure the Copernicus 90 m DEM through Open-Meteo. with_source: also say which."""
     try:
-        return _fetch_opentopodata(points, "ned10m")
+        v = _fetch_opentopodata(points, "ned10m")
+        return (v, "USGS NED 10 m") if with_source else v
     except Exception as ex:
         print("LFSim terrain: OpenTopoData:", ex)
-    return _fetch_open_meteo(points)
+    v = _fetch_open_meteo(points)
+    return (v, "Copernicus DEM 90 m") if with_source else v
 
 
 def _fetch_opentopodata(points, dataset):
@@ -199,6 +205,24 @@ def _join_rings(ways):
     return rings
 
 
+def surface_kind(tags):
+    """What covers the ground inside an area: grass, paved, water, or None."""
+    if tags.get("natural") == "water":
+        return "water"
+    if tags.get("amenity") == "parking" or tags.get("place") == "square" or "area:highway" in tags or (
+            tags.get("highway") and tags.get("area") == "yes"):
+        return "paved"
+    if tags.get("leisure") == "pitch":
+        surf = tags.get("surface", "grass")
+        return "grass" if surf in ("grass", "artificial_turf", "dirt") else "paved"
+    if tags.get("landuse") in ("grass", "meadow", "recreation_ground") or tags.get("leisure") in ("park", "garden"):
+        return "grass"
+    return None
+
+
+WALL_H = {"retaining_wall": 1.2, "wall": 1.5, "city_wall": 4.0}
+
+
 def parse(js, frame):
     nodes, ways, rels = {}, {}, []
     for e in js.get("elements", []):
@@ -221,10 +245,19 @@ def parse(js, frame):
             pts = pts[:-1]
         return pts if len(pts) >= 3 else None
 
-    out = {"buildings": [], "trees": [], "roads": [], "lawns": [], "artworks": []}
+    out = {"buildings": [], "trees": [], "roads": [], "lawns": [], "artworks": [], "surfaces": [], "walls": []}
     used_ways = set()
     for r in rels:
         tags = r.get("tags", {})
+        kind = surface_kind(tags)
+        if kind and tags.get("type") == "multipolygon":
+            outers = [ways[m["ref"]]["nodes"] for m in r.get("members", [])
+                      if m["type"] == "way" and m.get("role") in ("outer", "") and m["ref"] in ways]
+            for ring in _join_rings(outers):
+                pts = ring_xy(ring)
+                if pts:
+                    out["surfaces"].append({"kind": kind, "tags": tags, "ring": pts})
+            continue
         if "building" not in tags and "building:part" not in tags:
             continue
         outers = [ways[m["ref"]]["nodes"] for m in r.get("members", [])
@@ -248,14 +281,22 @@ def parse(js, frame):
             if pts:
                 out["buildings"].append({"id": "w%d" % w["id"], "tags": tags, "ring": pts})
         elif "highway" in tags and tags.get("area") != "yes":
-            pts = ring_xy(ids) if False else [frame.xy(nodes[i]["lat"], nodes[i]["lon"]) for i in ids if i in nodes]
+            if tags.get("tunnel") in ("yes", "building_passage", "culvert") or tags.get("covered") == "yes":
+                continue                      # under the ground or under a roof: not on the surface
+            pts = [frame.xy(nodes[i]["lat"], nodes[i]["lon"]) for i in ids if i in nodes]
             if len(pts) >= 2:
                 out["roads"].append({"tags": tags, "line": pts})
-        elif closed and (tags.get("landuse") in ("grass", "meadow", "recreation_ground")
-                         or tags.get("leisure") in ("park", "garden", "pitch")):
+        elif tags.get("barrier") in WALL_H:
+            pts = [frame.xy(nodes[i]["lat"], nodes[i]["lon"]) for i in ids if i in nodes]
+            if len(pts) >= 2:
+                out["walls"].append({"tags": tags, "line": pts})
+        elif closed and surface_kind(tags):
             pts = ring_xy(ids)
             if pts:
-                out["lawns"].append({"tags": tags, "ring": pts})
+                kind = surface_kind(tags)
+                out["surfaces"].append({"kind": kind, "tags": tags, "ring": pts})
+                if kind == "grass":
+                    out["lawns"].append({"tags": tags, "ring": pts})
         elif tags.get("natural") == "tree_row":
             for i in ids[::2]:
                 if i in nodes:
@@ -377,8 +418,15 @@ def geocode(query):
     return float(res[0]["lat"]), float(res[0]["lon"]), res[0].get("display_name", q)
 
 
-def download_dem(lat0, lon0, radius, step=2.0):
+def dem_step(radius):
+    """Ground grid spacing: 1 m for sites up to 300 m across a radius, coarser beyond (at most 601 points a
+    side, so the terrain stays light). USGS 3DEP serves lidar at 1 m in most of the US."""
+    return max(1.0, round(radius / 300.0, 2))
+
+
+def download_dem(lat0, lon0, radius, step=None):
     """Network part only (no bpy): the raw TIFF bytes."""
+    step = step or dem_step(radius)
     n = int(round(2 * radius / step)) + 1
     half = radius + step / 2.0
     dlat = math.degrees(half / R_EARTH)

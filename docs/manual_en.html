@@ -2,7 +2,7 @@
 h1{font-size:26px}h2{margin-top:36px;border-bottom:1px solid #ddd;padding-bottom:4px}h3{margin-top:24px}
 table{border-collapse:collapse;width:100%}td,th{border:1px solid #ddd;padding:6px 8px;vertical-align:top}th{background:#f5f5f5;text-align:left}
 code{background:#f3f3f3;padding:1px 4px;border-radius:3px}</style></head><body><h1>LFSim manual</h1>
-<p>For LFSim 1.5.0 and Blender 5.3.</p>
+<p>For LFSim 1.6.0 and Blender 5.3.</p>
 <h2>What this manual gets you</h2>
 <p>Work through chapters 1 to 6 and you will have prepared, shot and reviewed one real large format location shoot:</p>
 <ul>
@@ -83,7 +83,7 @@ code{background:#f3f3f3;padding:1px 4px;border-radius:3px}</style></head><body><
 <ol>
 <li>Open Blender, menu <strong>Edit → Preferences</strong>.</li>
 <li>Choose <strong>Get Extensions</strong> on the left, click the small arrow <strong>⌄</strong> at the top right, choose <strong>Install from Disk…</strong>.</li>
-<li>Pick <code>lfsim-1.5.0.zip</code> and click <strong>Install from Disk</strong>. Don't unzip it.</li>
+<li>Pick <code>lfsim-1.6.0.zip</code> and click <strong>Install from Disk</strong>. Don't unzip it.</li>
 <li>For the "sculpture" and "real human" people you also need MPFB: type <code>MPFB</code> in the search box at the top of the same page and click <strong>Install</strong>. Without it people are mannequins.</li>
 <li>Close Preferences, quit Blender and open it again.</li>
 </ol>
@@ -181,8 +181,11 @@ code{background:#f3f3f3;padding:1px 4px;border-radius:3px}</style></head><body><
 <li><strong>Building heights</strong>: orbit around. If a building is clearly too low or too high (buildings without a height use a default number of floors), left-click it, then ① → Advanced → <strong>Set building height</strong>, in metres or floors. Estimate from street view, photos or the number of floors: about 3 m a floor.</li>
 <li><strong>Trees</strong>: ① → Advanced → <strong>Winter (bare trees let light through)</strong>. On for winter, off for summer. Then click the small refresh button next to <strong>Import real site</strong> to rebuild with the new setting without downloading again.</li>
 <li><strong>Range</strong>: only buildings within the <strong>radius</strong> in ① are downloaded. If a tall building further away blocks the sun, increase the radius and click <strong>Import real site</strong> again.</li>
+<li><strong>Terrain</strong>: the grey box says where the terrain data came from. In most of the US it is <strong>USGS 3DEP</strong>, one point every metre (a little coarser when the radius is over 300 m), so grassy slopes, mounds and river banks show. If it says 20 m or 90 m there is no fine data here: small slopes and steps may not show, and you get a yellow warning.</li>
+<li><strong>Things on the ground</strong>: lawns, squares, car parks and water are painted onto the terrain and follow the slope. Paths and roads follow the ground between junctions too; a bridge is a straight deck and doesn't drop into the valley; roads in tunnels are left out. Steps are drawn at about 16 cm a step, and retaining walls and walls are real walls (1.2 m and 1.5 m when the map gives no height). All of this comes from OpenStreetMap: what the map doesn't have, the scene doesn't either.</li>
 </ol>
-<p>You should see: looking out from where you'll shoot, the buildings and trees look like you remember, or like street view.</p>
+<p>You should see: looking out from where you'll shoot, the buildings and trees look like you remember, or like street view; on a slope, the person stands with their feet on the grass.</p>
+<p>Sites downloaded before 1.6 download once more when you click <strong>Import real site</strong>, to get the 1 m terrain.</p>
 <h3>4.4 Place the person</h3>
 <ol>
 <li>Select the mannequin (left-click), press <strong>G</strong>, drag it to where she'll stand, left-click.</li>
@@ -236,9 +239,13 @@ code{background:#f3f3f3;padding:1px 4px;border-radius:3px}</style></head><body><
 <ol>
 <li>In ② fill in year, month, day and time. Decimals work: 15.5 is 15:30.</li>
 <li>Four buttons jump to <strong>Noon</strong>, <strong>Golden</strong>, <strong>Sunset</strong>, <strong>Blue hour</strong>.</li>
-<li>Pick the nearest weather: clear, thin cloud, overcast and so on.</li>
-<li>If the shoot is within 16 days: open <strong>Weather forecast</strong>, click <strong>Get weather forecast</strong>, then <strong>Use the forecast weather</strong>.</li>
+<li>Pick the nearest weather: clear, thin cloud, overcast and so on. For clear or thin cloud there is also <strong>Air</strong>: very clear (after rain, winter, high altitude), normal, hazy (muggy summer, cities), very hazy. The hazier the air, the weaker the direct sun, the brighter the sky, and the softer the shadows.</li>
+<li>If the shoot is within 16 days: open <strong>Weather forecast</strong>, click <strong>Get weather forecast</strong>, then <strong>Use the forecast weather</strong>. The weather becomes <strong>By forecast</strong>: the direct sun and sky light come straight from that hour's forecast irradiance (how much direct sun, how much sky light), converted to illuminance; if the forecast is half cloudy, you get half cloudy. The grey box shows the forecast direct, diffuse and clearness.</li>
 </ol>
+<p><strong>How far to trust it</strong>: when fetching, LFSim also gets three independent weather models: European (ECMWF), American (GFS) and German (ICON). The grey box says whether the three <strong>agree</strong>, <strong>differ somewhat</strong> or <strong>disagree strongly</strong> for that hour (by how much cloud and direct sun), and the forecast panel has a line for each day. When they disagree strongly the one-click check warns you: the light may be nothing like the simulation, so plan for both sun and cloud. Three models can also be wrong together; agreement just makes it more trustworthy.</p>
+<p><strong>Has the forecast changed</strong>: click <strong>Get weather forecast</strong> again and it remembers the previous numbers. When cloud or direct sun for the same hour changes a lot, the grey box says e.g. "Since the last fetch: cloud +40%, direct −300 W/m²". The closer the shoot and the steadier the forecast from fetch to fetch, the more you can rely on it.</p>
+<p><strong>Air from the forecast</strong>: forecasts within 5 days also carry aerosol optical depth (haze and dust in the air), which LFSim turns into turbidity: <strong>Use the forecast weather</strong> picks the <strong>Air</strong> setting for you, and under By forecast heavy haze takes some direct sun and brightens the sky, shown as "Haze in the forecast: direct sun reduced by …".</p>
+<p>If a <strong>By forecast</strong> time is outside the forecast, or no forecast has been fetched, it uses overcast for now, with a warning in the grey box and in the one-click check. Forecasts are wrong sometimes too: fetch again a day or two before the shoot.</p>
 <p>You should see: the grey box shows the sun's height and direction, sunrise and sunset, golden hour and blue hour, and the modelled illuminance.</p>
 <p><strong>Not sure which time is best?</strong> Both tools below make a page of small pictures to compare in the browser:</p>
 <ul>

@@ -20,7 +20,7 @@ import sys
 import time
 
 PROTOCOL = "2025-06-18"
-VERSION = "1.5.0"
+VERSION = "1.6.0"
 
 # ---------------------------------------------------------------------------
 # talking to Blender
@@ -108,9 +108,12 @@ TOOLS = [
      obj({"radius": dict(N, description="m, default 250"), "terrain": B, "winter": dict(B, description="bare trees"),
           "wait_s": dict(N, description="seconds to wait, default 90")})),
     ("site_status", "Progress of import_site: idle / running / done / error.", obj({})),
-    ("set_time", "Date, time and weather. jump: NOON | GOLDEN | SUNSET | BLUE goes straight to that light.",
+    ("set_time", "Date, time and weather. jump: NOON | GOLDEN | SUNSET | BLUE goes straight to that light. "
+                 "use_forecast fetches the forecast and sets weather FORECAST: sun and sky light then follow the "
+                 "forecast's direct and diffuse irradiance for whatever date and hour is set. air (sunny skies): "
+                 "CLEAN | NORMAL | HAZY | VERY_HAZY.",
      obj({"date": S, "hour": dict(N, description="0–24, 15.5 = 15:30"), "weather": dict(S, description="see list_presets weather"),
-          "use_forecast": B, "jump": S})),
+          "use_forecast": B, "jump": S, "air": dict(S, enum=["CLEAN", "NORMAL", "HAZY", "VERY_HAZY"])})),
     ("set_building_height", "Correct one site building's height (metres, or floors).",
      obj({"name": S, "height": N, "floors": I}, ["name"])),
     ("add_person", "Add a person standing on the ground.",

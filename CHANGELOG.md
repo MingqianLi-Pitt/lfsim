@@ -1,5 +1,24 @@
 # 更新记录 / Changelog
 
+## 1.6.0
+
+天空跟着天气预报走，地面跟着真实地形走。Sky from the forecast, ground from the real terrain.
+
+- **按预报的天空**：获取预报后，天气变成「按预报」。直射太阳和天空散射直接用预报那个小时的直射、散射辐照度，用 Perez 光效模型换算成照度，天空的样子按晴朗度在晴和阴之间过渡；半阴半晴就算半阴半晴。超出预报范围时先按阴天算并提醒。
+  "By forecast" weather: sun and sky light from the forecast's direct and diffuse irradiance (Perez luminous efficacy), sky shape by clearness between clear and overcast; falls back to overcast with a warning outside the forecast.
+- **空气通透度**：晴天和薄云可以选很通透、一般、有霾、很浊（Ineichen 晴空模型 + Linke 浑浊度）。空气越浊，直射越弱、天空越亮、影子越淡。晴天的照度也改用这个模型，数值比以前更贴近实测。
+  Air clarity for clear and thin-cloud skies (Ineichen clear sky with Linke turbidity); clear-sky levels now use this model.
+- **地面的真实形状**：草坪、广场、停车场、水面直接画在地形上，跟着坡走（以前是平铺的一片，草坡会被盖平或穿进地里）。步道和路在路口之间也贴着地面起伏；桥是直的桥面；隧道不画；台阶按级画出；挡土墙和围墙是真的墙。
+  Lawns, squares, car parks and water are painted onto the terrain and follow slopes (previously a flat sheet that hid or cut through slopes). Paths follow the ground between junctions; bridges are straight decks; tunnels are left out; steps and retaining walls are built.
+- **预报可信度**：同时取 ECMWF、GFS、ICON 三家模型，每小时、每天标出一致、有分歧、分歧很大；分歧很大时一键检查提醒。再次获取时对比上一次，同一小时变化大就标出来。
+  Forecast confidence: ECMWF, GFS and ICON compared hour by hour and day by day, with a check warning on strong disagreement; changes since the previous fetch are shown.
+- **空气从预报来**：用 Open-Meteo 的气溶胶光学厚度和露点换算 Linke 浑浊度（Ineichen 2008），自动选「空气」；按预报时霾大会减直射、加天空光。
+  Air from the forecast: aerosol optical depth and dew point give the Linke turbidity (Ineichen 2008), setting Air automatically; forecast haze trims direct sun into sky light.
+- **1 米地形**：美国 USGS 3DEP 地形改为每 1 米一个点（大范围时稍粗），场地面板写出地形来源和精度，数据粗时提醒。旧的场地缓存会重新下载一次。
+  1 m USGS 3DEP terrain (coarser for large radii); the site panel shows the terrain source and warns when it is coarse. Old site caches download again once.
+- AI 控制：set_time 新增 air；状态里有空气、天空和太阳照度、预报读数。
+  AI: set_time takes air; status reports air, sky and sun illuminance and the forecast reading.
+
 ## 1.5.0
 
 扫描的真实场地，和自己的人物模型。Scanned real locations, and your own people.

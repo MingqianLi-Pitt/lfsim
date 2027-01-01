@@ -12,7 +12,12 @@ CONDITIONS = [
     ("LIGHT_OVERCAST", "薄云 (太阳隐约)", ""),
     ("OVERCAST", "阴天", ""),
     ("HEAVY_OVERCAST", "厚阴天", ""),
+    ("FORECAST", "按预报", "Sun and sky light from the forecast's direct and diffuse irradiance for the scene's date "
+                          "and time (get the forecast first)"),
 ]
+
+# The scene layer plugs in the forecast: (settings, local datetime) -> {"dni", "dhi", "dew", "cloud"} or None
+IRRADIANCE_LOOKUP = None
 
 
 GROUNDS = {
@@ -114,13 +119,6 @@ def _clear_diffuse(h):
     return _TWILIGHT[-1][1]
 
 
-def _clear_beam(h):
-    if h <= 0.3:
-        return 0.0
-    s = math.sin(math.radians(h))
-    return 127500.0 * math.exp(-0.21 / s)
-
-
 def _overcast_diffuse(h, factor):
     f4 = 300.0 + 21000.0 * math.sin(math.radians(4.0))
     if h >= 4.0:
@@ -139,11 +137,91 @@ def sun_cct(h):
     return 2000.0 + 3700.0 * (1.0 - math.exp(-max(h, 0.0) / 9.0))
 
 
-def sky_model(h, condition):
+def _clear_levels(h, air="NORMAL", doy=172):
+    """(diffuse, beam) lux of a clear sky: Ineichen-Perez with the air's turbidity and Perez efficacy while
+    the sun is up, the measured twilight curve below, joined at 4 degrees."""
+    from . import irradiance as irr
+    tl = irr.AIR_TL.get(air, 3.0)
+
+    def day(hh):
+        _g, dni, dhi = irr.ineichen(hh, doy, tl)
+        bl, dl, _e = irr.efficacy_lux(hh, dni, dhi, 10.0, doy)
+        return dl, bl
+    if h >= 4.0:
+        return day(h)
+    d4, _b4 = day(4.0)
+    diffuse = _clear_diffuse(h) * d4 / _clear_diffuse(4.0)
+    beam = day(h)[1] if h > 0.3 else 0.0
+    return diffuse, beam
+
+
+def _forecast_model(h, data, air, doy):
+    """Sky from forecast irradiance: levels from Perez efficacy, shape between the overcast and the clear
+    sky by the Perez clearness. Near the horizon (where hourly irradiance says little) the cloud cover
+    class takes over."""
+    from . import irradiance as irr
+    from .weather import condition_for
+    cls = sky_model(h, condition_for(data.get("cloud"), 0.0), air, doy)
+    if h < 4.0:
+        cls["forecast"] = {"dni": data.get("dni"), "dhi": data.get("dhi"), "clearness": None, "near_horizon": True}
+        for k in ("agree", "spread", "change", "linke"):
+            if data.get(k) is not None:
+                cls["forecast"][k] = data[k]
+        return cls
+    dni, dhi = max(data.get("dni") or 0.0, 0.0), max(data.get("dhi") or 0.0, 0.0)
+    haze = None
+    if data.get("linke"):
+        # weather models mostly use climatological aerosol: cap the direct sun at the clear-sky value for the
+        # forecast haze; about half the light the haze takes out of the beam comes back as sky light
+        cap = irr.ineichen(h, doy, data["linke"])[1] * 1.05
+        if dni > cap:
+            haze = dni - cap
+            dhi += 0.5 * haze * math.sin(math.radians(h))
+            dni = cap
+    beam, ed, eps = irr.efficacy_lux(h, dni, dhi, data.get("dew", 10.0) if data.get("dew") is not None else 10.0, doy)
+    f = irr.clear_fraction(eps)
+    clear = sky_model(h, "CLEAR", air, doy)
+    over = sky_model(h, "OVERCAST", air, doy)
+    md = {k: (over[k] + (clear[k] - over[k]) * f) if isinstance(clear[k], float) else clear[k]
+          for k in clear}
+    md.update(diffuse_lux=ed, beam_lux=beam)
+    md["sun_angle"] = 0.53 if dni >= 120.0 else 0.53 + (12.0 - 0.53) * (1.0 - dni / 120.0)   # WMO sunshine
+    u = max(0.0, min(1.0, (h - 4.0) / 4.0))         # blend in from the class model above the horizon
+    for k in ("diffuse_lux", "beam_lux"):
+        md[k] = cls[k] + (md[k] - cls[k]) * u
+    md["forecast"] = {"dni": dni, "dhi": dhi, "clearness": round(eps, 2), "near_horizon": False}
+    if haze:
+        md["forecast"]["haze_cut"] = round(haze)
+    for k in ("agree", "spread", "change", "linke"):
+        if data.get(k) is not None:
+            md["forecast"][k] = data[k]
+    return md
+
+
+def model_for(sk, alt, when):
+    """The sky model for settings sk at local datetime when (forecast-aware)."""
+    air = getattr(sk, "air", "NORMAL")
+    doy = when.timetuple().tm_yday
+    data = None
+    if sk.condition == "FORECAST" and IRRADIANCE_LOOKUP is not None:
+        try:
+            data = IRRADIANCE_LOOKUP(sk, when)
+        except Exception:
+            data = None
+    md = sky_model(alt, sk.condition, air, doy, data)
+    return md
+
+
+def sky_model(h, condition, air="NORMAL", doy=172, data=None):
     """Return a dict of photometric targets and shape parameters."""
+    if condition == "FORECAST":
+        if data is not None:
+            return _forecast_model(h, data, air, doy)
+        md = sky_model(h, "OVERCAST", air, doy)
+        md["forecast_missing"] = True
+        return md
     if condition == "CLEAR":
-        ed = _clear_diffuse(h)
-        beam = _clear_beam(h)
+        ed, beam = _clear_levels(h, air, doy)
         zen = _lerp(20000.0, 12000.0, (h + 8.0) / 18.0)
         hor = _lerp(9000.0, 7000.0, h / 20.0)
         glow_frac = _lerp(0.35, 0.10, h / 25.0) if h > -8 else 0.1
@@ -154,7 +232,7 @@ def sky_model(h, condition):
     else:
         factor = {"LIGHT_OVERCAST": 1.7, "OVERCAST": 1.0, "HEAVY_OVERCAST": 0.45}[condition]
         ed = _overcast_diffuse(h, factor)
-        beam = _clear_beam(h) * (0.15 if condition == "LIGHT_OVERCAST" else 0.0)
+        beam = _clear_levels(h, air, doy)[1] * (0.15 if condition == "LIGHT_OVERCAST" else 0.0)
         zen = _lerp(9500.0, 6500.0, (h + 4.0) / 14.0)
         hor = _lerp(8500.0, 6800.0, (h + 4.0) / 14.0)
         glow_frac = {"LIGHT_OVERCAST": 0.12, "OVERCAST": 0.05, "HEAVY_OVERCAST": 0.02}[condition]

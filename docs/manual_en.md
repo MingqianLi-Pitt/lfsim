@@ -1,6 +1,6 @@
 # LFSim manual
 
-For LFSim 1.5.0 and Blender 5.3.
+For LFSim 1.6.0 and Blender 5.3.
 
 ## What this manual gets you
 
@@ -43,7 +43,7 @@ The whole manual uses one example: a full-length portrait of "Model A" at "Locat
 
 1. Open Blender, menu **Edit → Preferences**.
 2. Choose **Get Extensions** on the left, click the small arrow **⌄** at the top right, choose **Install from Disk…**.
-3. Pick `lfsim-1.5.0.zip` and click **Install from Disk**. Don't unzip it.
+3. Pick `lfsim-1.6.0.zip` and click **Install from Disk**. Don't unzip it.
 4. For the "sculpture" and "real human" people you also need MPFB: type `MPFB` in the search box at the top of the same page and click **Install**. Without it people are mannequins.
 5. Close Preferences, quit Blender and open it again.
 
@@ -160,8 +160,12 @@ The map comes from OpenStreetMap. It's good enough in most places, but not every
 2. **Building heights**: orbit around. If a building is clearly too low or too high (buildings without a height use a default number of floors), left-click it, then ① → Advanced → **Set building height**, in metres or floors. Estimate from street view, photos or the number of floors: about 3 m a floor.
 3. **Trees**: ① → Advanced → **Winter (bare trees let light through)**. On for winter, off for summer. Then click the small refresh button next to **Import real site** to rebuild with the new setting without downloading again.
 4. **Range**: only buildings within the **radius** in ① are downloaded. If a tall building further away blocks the sun, increase the radius and click **Import real site** again.
+5. **Terrain**: the grey box says where the terrain data came from. In most of the US it is **USGS 3DEP**, one point every metre (a little coarser when the radius is over 300 m), so grassy slopes, mounds and river banks show. If it says 20 m or 90 m there is no fine data here: small slopes and steps may not show, and you get a yellow warning.
+6. **Things on the ground**: lawns, squares, car parks and water are painted onto the terrain and follow the slope. Paths and roads follow the ground between junctions too; a bridge is a straight deck and doesn't drop into the valley; roads in tunnels are left out. Steps are drawn at about 16 cm a step, and retaining walls and walls are real walls (1.2 m and 1.5 m when the map gives no height). All of this comes from OpenStreetMap: what the map doesn't have, the scene doesn't either.
 
-You should see: looking out from where you'll shoot, the buildings and trees look like you remember, or like street view.
+You should see: looking out from where you'll shoot, the buildings and trees look like you remember, or like street view; on a slope, the person stands with their feet on the grass.
+
+Sites downloaded before 1.6 download once more when you click **Import real site**, to get the 1 m terrain.
 
 ### 4.4 Place the person
 
@@ -224,8 +228,16 @@ To set all movements back to zero: ③ → Movements → **Zero movements**.
 
 1. In ② fill in year, month, day and time. Decimals work: 15.5 is 15:30.
 2. Four buttons jump to **Noon**, **Golden**, **Sunset**, **Blue hour**.
-3. Pick the nearest weather: clear, thin cloud, overcast and so on.
-4. If the shoot is within 16 days: open **Weather forecast**, click **Get weather forecast**, then **Use the forecast weather**.
+3. Pick the nearest weather: clear, thin cloud, overcast and so on. For clear or thin cloud there is also **Air**: very clear (after rain, winter, high altitude), normal, hazy (muggy summer, cities), very hazy. The hazier the air, the weaker the direct sun, the brighter the sky, and the softer the shadows.
+4. If the shoot is within 16 days: open **Weather forecast**, click **Get weather forecast**, then **Use the forecast weather**. The weather becomes **By forecast**: the direct sun and sky light come straight from that hour's forecast irradiance (how much direct sun, how much sky light), converted to illuminance; if the forecast is half cloudy, you get half cloudy. The grey box shows the forecast direct, diffuse and clearness.
+
+**How far to trust it**: when fetching, LFSim also gets three independent weather models: European (ECMWF), American (GFS) and German (ICON). The grey box says whether the three **agree**, **differ somewhat** or **disagree strongly** for that hour (by how much cloud and direct sun), and the forecast panel has a line for each day. When they disagree strongly the one-click check warns you: the light may be nothing like the simulation, so plan for both sun and cloud. Three models can also be wrong together; agreement just makes it more trustworthy.
+
+**Has the forecast changed**: click **Get weather forecast** again and it remembers the previous numbers. When cloud or direct sun for the same hour changes a lot, the grey box says e.g. "Since the last fetch: cloud +40%, direct −300 W/m²". The closer the shoot and the steadier the forecast from fetch to fetch, the more you can rely on it.
+
+**Air from the forecast**: forecasts within 5 days also carry aerosol optical depth (haze and dust in the air), which LFSim turns into turbidity: **Use the forecast weather** picks the **Air** setting for you, and under By forecast heavy haze takes some direct sun and brightens the sky, shown as "Haze in the forecast: direct sun reduced by …".
+
+If a **By forecast** time is outside the forecast, or no forecast has been fetched, it uses overcast for now, with a warning in the grey box and in the one-click check. Forecasts are wrong sometimes too: fetch again a day or two before the shoot.
 
 You should see: the grey box shows the sun's height and direction, sunrise and sunset, golden hour and blue hour, and the modelled illuminance.
 

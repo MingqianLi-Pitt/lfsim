@@ -2,7 +2,7 @@
 h1{font-size:26px}h2{margin-top:36px;border-bottom:1px solid #ddd;padding-bottom:4px}h3{margin-top:24px}
 table{border-collapse:collapse;width:100%}td,th{border:1px solid #ddd;padding:6px 8px;vertical-align:top}th{background:#f5f5f5;text-align:left}
 code{background:#f3f3f3;padding:1px 4px;border-radius:3px}</style></head><body><h1>LFSim 使用说明书</h1>
-<p>适用版本：LFSim 1.5.0，Blender 5.3。</p>
+<p>适用版本：LFSim 1.6.0，Blender 5.3。</p>
 <h2>这份说明能帮你做到什么</h2>
 <p>照着第 1 章到第 6 章做一遍，你会完成一次真实的外景大画幅拍摄：</p>
 <ul>
@@ -83,7 +83,7 @@ code{background:#f3f3f3;padding:1px 4px;border-radius:3px}</style></head><body><
 <ol>
 <li>打开 Blender，菜单 <strong>编辑 → 偏好设置</strong>。</li>
 <li>左边选 <strong>获取扩展</strong>，点右上角的小箭头 <strong>⌄</strong>，选 <strong>从磁盘安装…</strong>。</li>
-<li>找到 <code>lfsim-1.5.0.zip</code>，点 <strong>从磁盘安装</strong>。不用解压。</li>
+<li>找到 <code>lfsim-1.6.0.zip</code>，点 <strong>从磁盘安装</strong>。不用解压。</li>
 <li>想用「雕塑」和「真人」两种人物，还要装 MPFB：同一页上方搜索框输入 <code>MPFB</code>，点 <strong>安装</strong>。不装也能用，人物是木头人。</li>
 <li>关掉偏好设置，关掉 Blender 再打开一次。</li>
 </ol>
@@ -181,8 +181,11 @@ code{background:#f3f3f3;padding:1px 4px;border-radius:3px}</style></head><body><
 <li><strong>对楼高</strong>：转着看一圈，哪栋楼明显太矮或太高（没写高度的楼会按默认层数估），左键选中它，① → 高级 → <strong>设建筑高度</strong>，填米数或层数。高度可以用地图的街景、照片或楼层数估：一层大约 3 米。</li>
 <li><strong>树</strong>：① → 高级 → <strong>冬季 (落叶树半透光)</strong>。冬天拍勾上，夏天去掉。改完点 <strong>导入真实场地</strong> 右边的刷新小按钮，按新设置重建场地，不用重新下载。</li>
 <li><strong>范围</strong>：只在 ① 的 <strong>半径</strong> 范围内下载。远处有高楼会挡太阳，就把半径调大，再点 <strong>导入真实场地</strong>。</li>
+<li><strong>地形</strong>：灰框里写着地形数据从哪来。美国大部分地方是 <strong>USGS 3DEP</strong>，每 1 米一个点（半径超过 300 米时会稍粗一点），草坡、土丘、河岸都能看出来。写着 20 m 或 90 m 的，说明这里没有精细数据，小坡和台阶可能看不出来，会有黄色提醒。</li>
+<li><strong>地面上的东西</strong>：草坪、广场、停车场、水面直接画在地形上，跟着坡走。步道和路在两个路口之间也贴着地面起伏；桥是一条直的桥面，不会跟着掉到河谷里；隧道里的路不画。台阶按一级约 16 厘米画出来，挡土墙和围墙是一道道墙（没写高度的挡土墙按 1.2 米、围墙按 1.5 米）。这些都来自 OpenStreetMap，地图上没画的就没有。</li>
 </ol>
-<p>做对了应该看到：从拍摄位置看出去，楼和树的样子跟你记忆里、街景里差不多。</p>
+<p>做对了应该看到：从拍摄位置看出去，楼和树的样子跟你记忆里、街景里差不多；有坡的地方，人站在坡上，脚落在草坡上。</p>
+<p>1.6 以前下载过的场地，点 <strong>导入真实场地</strong> 会重新下载一次，换成 1 米的地形。</p>
 <h3>4.4 摆人</h3>
 <ol>
 <li>选中木头人（左键点它），按 <strong>G</strong> 拖到她要站的地方，左键确认。</li>
@@ -236,10 +239,14 @@ code{background:#f3f3f3;padding:1px 4px;border-radius:3px}</style></head><body><
 <ol>
 <li>② 里填年、月、日和时间。时间可以写小数：15.5 就是 15:30。</li>
 <li>四个按钮直接跳到 <strong>正午</strong>、<strong>金色</strong>、<strong>日落</strong>、<strong>蓝调</strong>。</li>
-<li>天气选一个最接近的：晴、薄云、阴天之类。</li>
-<li>拍摄日期在 16 天以内：展开 <strong>天气预报</strong>，点 <strong>获取天气预报</strong>，再点 <strong>用预报的天气</strong>。</li>
+<li>天气选一个最接近的：晴、薄云、阴天之类。选晴或薄云时下面还有 <strong>空气</strong>：很通透（雨后、冬天、高原）、一般、有霾（夏天闷热、城市）、很浊。空气越浊，直射的太阳越弱、天空的散射越亮，影子也越淡。</li>
+<li>拍摄日期在 16 天以内：展开 <strong>天气预报</strong>，点 <strong>获取天气预报</strong>，再点 <strong>用预报的天气</strong>。天气会变成 <strong>按预报</strong>：直射太阳和天空散射的亮度直接用预报里那个小时的辐照度（太阳直射多少、天空散射多少），换算成照度；预报说半阴半晴，就算出半阴半晴。灰框里会写预报的直射、散射和晴朗度。</li>
 </ol>
 <p>做对了应该看到：灰框里写太阳高度、方位、日出日落、金色时段和蓝调的时间，以及模型估的照度。</p>
+<p><strong>这个预报靠不靠谱</strong>：获取预报时，LFSim 还会同时取欧洲（ECMWF）、美国（GFS）、德国（ICON）三家独立的天气模型。灰框里会写这一小时三家是 <strong>一致</strong>、<strong>有分歧</strong> 还是 <strong>分歧很大</strong>（云量差多少、直射差多少），天气预报面板里每天也有一行。分歧很大时一键检查会提醒：这时光线可能和模拟完全不一样，准备阴晴两套方案。三家一致也可能一起错，只是更值得信。</p>
+<p><strong>预报变了没有</strong>：再点一次 <strong>获取天气预报</strong>，它会记住上一次的数。同一小时的云量或直射变化大时，灰框里写「比上次获取：云量 +40%，直射 −300 W/m²」。离拍摄越近，连续几次获取都差不多，越可以放心。</p>
+<p><strong>空气从预报来</strong>：5 天以内的预报还带气溶胶光学厚度（空气里的霾和尘），LFSim 换算成浑浊度：点 <strong>用预报的天气</strong> 时 <strong>空气</strong> 会自动选好；按预报时霾大就把直射减掉一些、天空亮一些，灰框里写「预报有霾：直射减多少」。</p>
+<p><strong>按预报</strong> 的时间超出预报范围，或者还没获取预报时，会先按阴天算，灰框和一键检查里都有提醒。预报本身也有误差，拍前一两天再获取一次。</p>
 <p><strong>不确定哪个时间最好</strong>，用下面两个工具，它们都会生成一页小图放在浏览器里对比：</p>
 <ul>
 <li><strong>对比渲染</strong>：⑥ → <strong>对比渲染</strong> → <strong>按时间对比</strong>，选从几点到几点、每隔几分钟。同一个镜头在不同时间各渲染一张，自动测光。<strong>按天气对比</strong> 是同一时间晴、薄云、阴、厚阴各一张。</li>

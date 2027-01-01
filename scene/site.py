@@ -99,6 +99,9 @@ def _materials():
         "road": materials.flat("LFSim 沥青", (0.09, 0.09, 0.09), 0.9),
         "path": materials.flat("LFSim 步道", (0.30, 0.29, 0.27), 0.9),
         "lawn": materials.flat("LFSim 草坪 (冬)", (0.13, 0.13, 0.07), 0.95),
+        "paved": materials.flat("LFSim 铺地", (0.24, 0.23, 0.21), 0.85),
+        "water": materials.flat("LFSim 水面", (0.02, 0.03, 0.035), 0.05),
+        "wall": materials.flat("LFSim 挡土墙", (0.36, 0.34, 0.31), 0.9),
         "bark": materials.flat("LFSim 树干", (0.10, 0.08, 0.06)),
         "crown_winter": materials.flat("LFSim 冬季树冠 (落叶)", (0.12, 0.09, 0.07), 0.9, 0.25),
         "crown_ever": materials.flat("LFSim 常绿树冠", (0.05, 0.09, 0.04), 0.9),
@@ -174,10 +177,26 @@ def build_buildings(coll, items, terrain, mats):
     return made
 
 
-def build_terrain(coll, terrain, mats):
-    """Grid built with numpy in one go, then flat stretches merged
-    (limited dissolve, 0.5°): slopes keep full detail, lawns and plazas drop
-    most of their vertices. No cracks, unlike stitched LOD rings."""
+SURFACE_ORDER = ("grass", "paved", "water")        # later kinds win where areas overlap
+
+
+def _inside(px, py, ring):
+    """Which of the points (numpy arrays) are inside the polygon ring."""
+    import numpy as np
+    c = np.zeros(px.shape, dtype=bool)
+    n = len(ring)
+    for i in range(n):
+        x1, y1 = ring[i]
+        x2, y2 = ring[i - 1]
+        hit = ((y1 > py) != (y2 > py)) & (px < (x2 - x1) * (py - y1) / ((y2 - y1) or 1e-12) + x1)
+        c ^= hit
+    return c
+
+
+def build_terrain(coll, terrain, mats, surfaces=()):
+    """Grid built with numpy in one go; lawns, paving and water are the terrain's own faces (they follow
+    every slope, unlike flat polygons laid over it), then flat stretches of one kind are merged
+    (limited dissolve, 0.5°): slopes keep full detail. No cracks, unlike stitched LOD rings."""
     import numpy as np
     n, st, r = terrain.n, terrain.step, terrain.r
     xs = -r + np.arange(n) * st
@@ -196,22 +215,61 @@ def build_terrain(coll, terrain, mats):
     me.polygons.foreach_set("loop_start", np.arange(0, quads.size, 4, dtype=np.int32))
     me.update(calc_edges=True)
     me.validate()
+    gm = bpy.data.materials.get("LFSim 地面") or materials.flat("LFSim 地面", (0.12, 0.13, 0.08), 0.95)
+    me.materials.append(gm)
+    slot = {}
+    if surfaces:
+        cx = (-r + (i.ravel() + 0.5) * st)
+        cy = (-r + (j.ravel() + 0.5) * st)
+        mi = np.zeros(len(quads), dtype=np.int32)
+        for kind in SURFACE_ORDER:
+            for sf in (x for x in surfaces if x["kind"] == kind):
+                ring = sf["ring"]
+                xs_ = [p[0] for p in ring]
+                ys_ = [p[1] for p in ring]
+                box = (cx >= min(xs_)) & (cx <= max(xs_)) & (cy >= min(ys_)) & (cy <= max(ys_))
+                if not box.any():
+                    continue
+                idx = np.nonzero(box)[0]
+                inside = _inside(cx[idx], cy[idx], ring)
+                if not inside.any():
+                    continue
+                if kind not in slot:
+                    me.materials.append(mats["lawn" if kind == "grass" else kind])
+                    slot[kind] = len(me.materials) - 1
+                mi[idx[inside]] = slot[kind]
+        me.polygons.foreach_set("material_index", mi)
     if n > 60:
         bm = bmesh.new()
         bm.from_mesh(me)
-        bmesh.ops.dissolve_limit(bm, angle_limit=math.radians(0.5), verts=bm.verts, edges=bm.edges)
+        bmesh.ops.dissolve_limit(bm, angle_limit=math.radians(0.5), verts=bm.verts, edges=bm.edges,
+                                 delimit={'MATERIAL'})
         bm.to_mesh(me)
         bm.free()
     me.polygons.foreach_set("use_smooth", np.ones(len(me.polygons), dtype=bool))
-    gm = bpy.data.materials.get("LFSim 地面") or materials.flat("LFSim 地面", (0.12, 0.13, 0.08), 0.95)
-    me.materials.append(gm)
     ob = bpy.data.objects.new("地形" if not terrain.is_flat() else "地面 (平)", me)
     ob[ROLE] = "SITE_GROUND"
     coll.objects.link(ob)
     return ob
 
 
-def _ribbon(bm, line, width, terrain, lift):
+def _densify(line, step):
+    """Extra points along a polyline every `step` metres, so it can follow the ground between its nodes."""
+    out = [line[0]]
+    for (x0, y0), (x1, y1) in zip(line, line[1:]):
+        d = math.hypot(x1 - x0, y1 - y0)
+        k = max(1, int(math.ceil(d / step)))
+        for m in range(1, k + 1):
+            out.append((x0 + (x1 - x0) * m / k, y0 + (y1 - y0) * m / k))
+    return out
+
+
+def _is_bridge(tags):
+    return tags.get("bridge") not in (None, "no")
+
+
+def _ribbon(bm, line, width, zf):
+    """A strip along line; zf(point index, x, y) gives its height."""
     pts = [Vector((x, y, 0)) for x, y in line]
     left, right = [], []
     for i, p in enumerate(pts):
@@ -224,7 +282,7 @@ def _ribbon(bm, line, width, terrain, lift):
         nrm = Vector((-d.y, d.x, 0)) * (width / 2)
         for side, lst in ((nrm, left), (-nrm, right)):
             q = p + side
-            lst.append(bm.verts.new((q.x, q.y, terrain.z(q.x, q.y) + lift)))
+            lst.append(bm.verts.new((q.x, q.y, zf(i, q.x, q.y))))
     for i in range(len(pts) - 1):
         try:
             bm.faces.new((right[i], right[i + 1], left[i + 1], left[i]))
@@ -232,15 +290,52 @@ def _ribbon(bm, line, width, terrain, lift):
             pass
 
 
+def _stairs(bm, line, width, terrain, lift):
+    """Steps that climb from the ground at one end to the ground at the other: risers of about 16 cm."""
+    total = sum(math.hypot(b[0] - a[0], b[1] - a[1]) for a, b in zip(line, line[1:]))
+    if total < 0.3:
+        return
+    z0 = terrain.z(*line[0]) + lift
+    z1 = terrain.z(*line[-1]) + lift
+    n = max(1, int(round(abs(z1 - z0) / 0.16)))
+    pts = _densify(line, total / (n * 4))           # four points per tread
+    dist = [0.0]
+    for a, b in zip(pts, pts[1:]):
+        dist.append(dist[-1] + math.hypot(b[0] - a[0], b[1] - a[1]))
+
+    def zf(i, x, y):
+        k = min(n - 1, int(dist[i] / total * n))
+        return z0 + (z1 - z0) * (k + (1 if z1 > z0 else 0)) / n if n > 1 else max(z0, z1)
+    _ribbon(bm, pts, width, zf)
+
+
 def build_roads(coll, roads, terrain, mats):
     bm_r, bm_p = bmesh.new(), bmesh.new()
+    step = max(terrain.step, 0.5)
     for r in roads:
-        hw = r["tags"].get("highway", "")
-        w = parse_length(r["tags"].get("width")) or ROAD_W.get(hw)
+        tags = r["tags"]
+        hw = tags.get("highway", "")
+        w = parse_length(tags.get("width")) or ROAD_W.get(hw)
         if w is None:
             continue
         foot = hw in ("footway", "path", "cycleway", "steps", "pedestrian")
-        _ribbon(bm_p if foot else bm_r, r["line"], w, terrain, 0.03 if foot else 0.02)
+        lift = 0.03 if foot else 0.02
+        bm = bm_p if foot else bm_r
+        if hw == "steps" and not _is_bridge(tags):
+            _stairs(bm, r["line"], w, terrain, lift)
+            continue
+        line = _densify(r["line"], step)
+        if _is_bridge(tags):
+            # a deck straight from ground to ground, not draped into the valley it crosses
+            za = terrain.z(*line[0]) + lift
+            zb = terrain.z(*line[-1]) + lift
+            lens = [0.0]
+            for a, b in zip(line, line[1:]):
+                lens.append(lens[-1] + math.hypot(b[0] - a[0], b[1] - a[1]))
+            tot = lens[-1] or 1.0
+            _ribbon(bm, line, w, lambda i, x, y: za + (zb - za) * lens[i] / tot)
+        else:
+            _ribbon(bm, line, w, lambda i, x, y: terrain.z(x, y) + lift)
     obs = []
     for bm, nm, mat in ((bm_r, "道路", mats["road"]), (bm_p, "步道", mats["path"])):
         me = bpy.data.meshes.new("lfsim_" + nm)
@@ -254,21 +349,62 @@ def build_roads(coll, roads, terrain, mats):
     return obs
 
 
-def build_lawns(coll, lawns, terrain, mats):
+def build_walls(coll, walls, terrain, mats):
+    """Retaining walls stand from below the low side to just above the high side; other walls stand
+    their height (tagged, or a default) above the ground."""
+    from ..core.osm import WALL_H
+    if not walls:
+        return None
     bm = bmesh.new()
-    for l in lawns:
-        ring = _ccw(l["ring"])
-        vs = [bm.verts.new((x, y, terrain.z(x, y) + 0.01)) for x, y in ring]
-        try:
-            bm.faces.new(vs)
-        except ValueError:
-            pass
-    me = bpy.data.meshes.new("lfsim_lawn")
+    step = max(terrain.step, 0.5)
+    for wl in walls:
+        tags = wl["tags"]
+        kind = tags.get("barrier")
+        h = parse_length(tags.get("height")) or WALL_H.get(kind, 1.5)
+        t = parse_length(tags.get("width")) or (0.35 if kind == "retaining_wall" else 0.25)
+        line = _densify(wl["line"], step)
+        tops, bots = [], []
+        for i, (x, y) in enumerate(line):
+            a = line[max(i - 1, 0)]
+            b = line[min(i + 1, len(line) - 1)]
+            d = Vector((b[0] - a[0], b[1] - a[1], 0))
+            d = d.normalized() if d.length > 1e-6 else Vector((1, 0, 0))
+            nrm = Vector((-d.y, d.x, 0)) * 0.8
+            zl = terrain.z(x + nrm.x, y + nrm.y)
+            zr = terrain.z(x - nrm.x, y - nrm.y)
+            zc = terrain.z(x, y)
+            lo = min(zl, zr, zc) - 0.3
+            hi = (max(zl, zr, zc) + 0.15) if kind == "retaining_wall" and not tags.get("height") else zc + h
+            bots.append(lo)
+            tops.append(max(hi, lo + 0.3))
+        left, right = [], []
+        for i, (x, y) in enumerate(line):
+            a = line[max(i - 1, 0)]
+            b = line[min(i + 1, len(line) - 1)]
+            d = Vector((b[0] - a[0], b[1] - a[1], 0))
+            d = d.normalized() if d.length > 1e-6 else Vector((1, 0, 0))
+            o = Vector((-d.y, d.x, 0)) * (t / 2)
+            left.append((bm.verts.new((x + o.x, y + o.y, bots[i])), bm.verts.new((x + o.x, y + o.y, tops[i]))))
+            right.append((bm.verts.new((x - o.x, y - o.y, bots[i])), bm.verts.new((x - o.x, y - o.y, tops[i]))))
+        for i in range(len(line) - 1):
+            for q in ((left[i][0], left[i + 1][0], left[i + 1][1], left[i][1]),
+                      (right[i + 1][0], right[i][0], right[i][1], right[i + 1][1]),
+                      (left[i][1], left[i + 1][1], right[i + 1][1], right[i][1])):
+                try:
+                    bm.faces.new(q)
+                except ValueError:
+                    pass
+        for end in (0, len(line) - 1):
+            try:
+                bm.faces.new((left[end][0], left[end][1], right[end][1], right[end][0]))
+            except ValueError:
+                pass
+    me = bpy.data.meshes.new("lfsim_walls")
     bm.to_mesh(me)
     bm.free()
-    me.materials.append(mats["lawn"])
-    ob = bpy.data.objects.new("草坪", me)
-    ob[ROLE] = "SITE_GROUND"
+    me.materials.append(mats["wall"])
+    ob = bpy.data.objects.new("墙和挡土墙", me)
+    ob[ROLE] = "SITE_BUILDING"
     coll.objects.link(ob)
     return ob
 
@@ -362,7 +498,12 @@ def build_site(scene, osm_json, lat0, lon0, radius, elevations=None, terrain_ste
     frame = Frame(lat0, lon0)
     data = parse(osm_json, frame)
     terrain = Terrain(radius, terrain_step)
+    src = "平地 (没有高程数据)"
+    if isinstance(elevations, dict):
+        src = elevations.get("src") or src
+        elevations = elevations.get("h")
     if dem:
+        src = "USGS 3DEP %.1f m" % dem["step"]
         terrain = Terrain(radius, dem["step"])
         nn, hh = dem["n"], dem["h"]
         terrain.n = nn
@@ -377,14 +518,15 @@ def build_site(scene, osm_json, lat0, lon0, radius, elevations=None, terrain_ste
         # keep the origin at exactly z = 0
         z0 = terrain.z(0, 0)
         terrain.h = [[v - z0 for v in row] for row in terrain.h]
+    if not dem and not elevations:
+        src = "平地 (没有高程数据)"
     clear_site(scene)
     coll = _site_collection(scene)
     mats = _materials()
     blds = build_buildings(coll, data["buildings"], terrain, mats)
-    build_terrain(coll, terrain, mats)
+    build_terrain(coll, terrain, mats, data.get("surfaces", ()))
     build_roads(coll, data["roads"], terrain, mats)
-    if data["lawns"]:
-        build_lawns(coll, data["lawns"], terrain, mats)
+    build_walls(coll, data.get("walls", ()), terrain, mats)
     build_trees(coll, data["trees"], terrain, mats, winter)
     scene["lat"], scene["lon"] = lat0, lon0
     from . import sky
@@ -393,8 +535,10 @@ def build_site(scene, osm_json, lat0, lon0, radius, elevations=None, terrain_ste
     est = sum(1 for b in blds if b["lfsim_height_estimated"])
     stats = {"buildings": len(blds), "estimated": est, "trees": len(data["trees"]),
              "roads": len(data["roads"]), "lawns": len(data["lawns"]),
+             "surfaces": len(data.get("surfaces", ())), "walls": len(data.get("walls", ())),
              "artworks": [(a["tags"].get("name", ""), a["xy"]) for a in data["artworks"]],
-             "terrain_range": (min(min(r) for r in terrain.h), max(max(r) for r in terrain.h))}
+             "terrain_range": (min(min(r) for r in terrain.h), max(max(r) for r in terrain.h)),
+             "terrain_source": src}
     scene["lfsim_site_stats"] = json.dumps(stats, ensure_ascii=False)
     scene["lfsim_site_origin"] = (lat0, lon0)
     return stats, terrain
@@ -539,7 +683,8 @@ def site_cache_dir():
 
 
 def _cache_name(lat, lon, radius, terrain):
-    return "%.5f_%.5f_%d_%d" % (lat, lon, int(round(radius)), 1 if terrain else 0)
+    # v2: finer ground (1 m) and more map features than sites cached before 1.6
+    return "%.5f_%.5f_%d_%d_v2" % (lat, lon, int(round(radius)), 1 if terrain else 0)
 
 
 def download_site(lat, lon, radius, terrain, stage=None, cache_dir=None):
@@ -572,7 +717,8 @@ def download_site(lat, lon, radius, terrain, stage=None, cache_dir=None):
         t = Terrain(radius, 20.0)
         fr = Frame(lat, lon)
         pts = [fr.latlon(x, y) for x, y in t.grid_points()] + [(lat, lon)]
-        return None, fetch_elevations(pts)
+        vals, src = fetch_elevations(pts, with_source=True)
+        return None, {"h": vals, "src": src + " · 20 m 网格"}
 
     say("下载建筑、树、道路和地形 (同时进行)")
     warn = None
