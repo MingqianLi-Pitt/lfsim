@@ -132,7 +132,7 @@ def add_person(scene, collection, name, height, pose, clothes, location, facing)
     return ob
 
 
-def _facing_to(src, dst):
+def facing_to(src, dst):
     d = Vector(dst) - Vector(src)
     return math.atan2(-d.x, d.y)
 
@@ -161,7 +161,7 @@ class LFSIM_OT_add_person(bpy.types.Operator):
         loc = scene.cursor.location.copy()
         facing = 0.0
         if scene.camera is not None:
-            facing = _facing_to(loc, scene.camera.matrix_world.translation)
+            facing = facing_to(loc, scene.camera.matrix_world.translation)
         ob = add_person(scene, _coll(scene, "LFSim 人物"), self.name, self.height, self.pose,
                         self.clothes, loc, facing)
         for o in _colls_selected(context):
@@ -199,7 +199,7 @@ class LFSIM_OT_place_click(bpy.types.Operator):
         origin = view3d_utils.region_2d_to_origin_3d(region, rv3d, co)
         direction = view3d_utils.region_2d_to_vector_3d(region, rv3d, co)
         ob = context.scene.objects.get(self.target)
-        skip = gravity._skip_set([ob]) if ob is not None else set()
+        skip = gravity.skip_set([ob]) if ob is not None else set()
         cache = {}
         dg = context.view_layer.depsgraph
         for _i in range(20):
@@ -207,7 +207,7 @@ class LFSIM_OT_place_click(bpy.types.Operator):
             if not hit:
                 return None
             hob = getattr(hob, "original", hob)
-            if hob.name not in skip and gravity._is_surface(hob, cache):
+            if hob.name not in skip and gravity.is_surface(hob, cache):
                 return loc
             origin = loc + direction * 0.001
         return None
@@ -238,7 +238,7 @@ class LFSIM_OT_place_click(bpy.types.Operator):
             self._end(context)
             cam = context.scene.camera
             if cam is not None and ob.get(ROLE) == "PERSON":
-                ob.rotation_euler.z = _facing_to(ob.location, cam.matrix_world.translation)
+                ob.rotation_euler.z = facing_to(ob.location, cam.matrix_world.translation)
             return {'FINISHED'}
         return {'RUNNING_MODAL'}
 

@@ -173,7 +173,7 @@ Tick "Allow AI control" in the LFSim sidebar, click "Copy MCP config" and paste 
 
 - `mcp/lfsim_mcp.py`：独立的 MCP 服务，只用 Python 标准库。Standalone MCP server, standard library only.
 - `agent/bridge.py`：Blender 里的接收端，只听本机，要口令，默认关。The receiver in Blender: local only, token, off by default.
-- `agent/api.py`：所有命令，也可以在 Blender 的 Python 里直接用。Every command; also usable from Blender's Python.
+- `agent/api/`：所有命令，按人物、相机和曝光、灯、出图分文件，也可以在 Blender 的 Python 里直接用。Every command, one file per area; also usable from Blender's Python.
 
 ## 代码结构 / Code layout
 
@@ -186,6 +186,13 @@ Four layers; each one imports only from the layers listed above it, with no impo
 | `scene/` | Blender 里的东西：相机、曝光、灯、测光、天空、场地、人物、胶片和毛玻璃预览、镜头、项目、资料库 · Blender data: camera, exposure, lights, meter, sky, site, people, film and ground-glass previews, shots, project, library | 用 · yes |
 | `export/` | 拍摄方案、拍摄单、对比渲染、时间扫描；共用的页面在 `doc.py`、预览在 `previews.py`、各段内容在 `sections.py` · plan, shot sheets, contact sheets, time sweep; shared page shell in `doc.py`, previews in `previews.py`, blocks in `sections.py` | 用 · yes |
 | `ui/` | 侧边栏，每个编号面板一个文件（`site_panel` = ①…`shots_panel` = ⑥），总览、新建项目、新手帮助 · sidebar, one module per numbered panel, overview, new project, newcomer help | 用 · yes |
+
+三个大模块是包，每个文件只做一件事，包的 `__init__.py` 只列出别处用得到的名字：
+The three large modules are packages with one job per file; each package's `__init__.py` lists only the names used elsewhere:
+
+- `scene/meter/`：`bake` 渲染测光片 · `points` 测光点 · `fresh` 读数是否过期 · `readings` 读数 · `colour` 色温建议 · `frame` 整幅分析和点测 · `ops` 按钮
+- `scene/gear/`：`catalog` 器材库 · `output` 灯的输出和颜色 · `lightprops` 灯的设置 · `rig` 附件和灯架模型 · `placement` 摆放和寻找 · `info` 文字说明和入镜检查 · `gearops` 按钮
+- `agent/api/`：`cmd_base` 公用 · `cmd_state` 状态和检查 · `cmd_site` 项目和地点 · `cmd_people` 人物和移动 · `cmd_camera` 相机、曝光、测光 · `cmd_lights` 灯和造雾机 · `cmd_outputs` 出图和导出 · `commands` 命令表
 
 根目录 / Root: `i18n.py`（中文界面和英文翻译 · Chinese UI, English translation）、`paths.py`（插件文件在哪 · where the add-on's files are）。
 

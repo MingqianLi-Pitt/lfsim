@@ -114,7 +114,7 @@ pa = next(o for o in A.objects if o.get("lfsim_role") == "PERSON" and o.name == 
 bpy.ops.mesh.primitive_plane_add(size=50, location=(0, 0, 0))      # a ground to land on
 bpy.ops.object.select_all(action='DESELECT')
 dg = bpy.context.evaluated_depsgraph_get()
-t(gravity.ground_z(A, dg, pa.location.x, pa.location.y, 2.0, gravity._skip_set([pa])) is not None, "test ground found")
+t(gravity.ground_z(A, dg, pa.location.x, pa.location.y, 2.0, gravity.skip_set([pa])) is not None, "test ground found")
 gravity.settle(A, dg, moving=True)
 pa.lfsim_hold_height = True
 pa.location.z = 0.45

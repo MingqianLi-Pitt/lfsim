@@ -74,11 +74,11 @@ def settings(scene):
 
 def aperture(scene):
     """True f-number (the marked one's real value: f/11 is 11.3) and bellows factor (>= 1)."""
-    n, bf = _marked_aperture(scene)
+    n, bf = scene_marked_aperture(scene)
     return units.true_aperture(n), bf
 
 
-def _marked_aperture(scene):
+def scene_marked_aperture(scene):
     s = settings(scene)
     cam_obj = scene.camera
     if cam_obj is not None and cam_obj.type == 'CAMERA':
@@ -129,6 +129,46 @@ def recommended_aperture(scene, ambient_lux, flash_lux_s=0.0):
     h *= 2.0 ** (-filter_loss_stops(s) + s.exposure_comp + personal_bias(s))
     n_eff = math.sqrt(max(h, 1e-12) * s.iso / s.meter_c)
     return n_eff / math.sqrt(bf)
+
+
+def search_shutter(scene, enough, lo=1e-5, hi=3600.0):
+    """The shutter time at which enough() turns True (it must grow with the time), by bisection.
+    While searching the shutter is written straight into the stored values, so nothing refreshes
+    on every step, and put back afterwards. Returns (seconds, "short" | "long" | None): "short" when
+    even lo is already enough, "long" when even hi is not."""
+    es = settings(scene)
+    was = (es.use_custom_shutter, es.custom_shutter)
+    a, b = math.log2(lo), math.log2(hi)
+    try:
+        es["use_custom_shutter"] = True
+        es["custom_shutter"] = lo
+        if enough():
+            return lo, "short"
+        es["custom_shutter"] = hi
+        if not enough():
+            return hi, "long"
+        for _ in range(50):
+            mid = (a + b) / 2
+            es["custom_shutter"] = 2.0 ** mid
+            if enough():
+                b = mid
+            else:
+                a = mid
+    finally:
+        es["use_custom_shutter"], es["custom_shutter"] = was
+    return 2.0 ** ((a + b) / 2), None
+
+
+def solve_shutter_for(scene, delta_stops):
+    """Set a custom shutter that adds delta stops of exposure, reciprocity included.
+    Returns (old seconds, new seconds)."""
+    s = settings(scene)
+    t0 = shutter_seconds(s)
+    want = exposure_stops(scene) + delta_stops
+    t, _edge = search_shutter(scene, lambda: exposure_stops(scene) >= want)
+    s.use_custom_shutter = True             # one real update at the end
+    s.custom_shutter = t
+    return t0, t
 
 
 @refresh.on_exposure(10)

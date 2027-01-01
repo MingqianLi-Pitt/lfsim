@@ -341,7 +341,7 @@ class LFSIM_OT_loupe_here(bpy.types.Operator):
         ob = _colls_active(context)
         if ob is None or scene.camera is None:
             return {'CANCELLED'}
-        p = lfcam._target_point(ob)
+        p = lfcam.target_point(ob)
         u, v, front = lfcam.project_point(scene, scene.camera, p)
         if not front or not (0 <= u <= 1 and 0 <= v <= 1):
             i18n.report(self, {'ERROR'}, "物体不在画面里")

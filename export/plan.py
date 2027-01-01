@@ -376,10 +376,10 @@ class LFSIM_OT_new_location(bpy.types.Operator):
             new.cycles.samples = src.cycles.samples
         except Exception:
             pass
-        shots._set_props(new.lfsim_exp, shots._props(src.lfsim_exp, shots.EXP_KEYS),
+        shots.set_props(new.lfsim_exp, shots.shot_props(src.lfsim_exp, shots.EXP_KEYS),
                          ["film"] + [k for k in shots.EXP_KEYS if k != "film"])
-        sky_vals = shots._props(src.lfsim_sky, shots.SKY_KEYS)
-        shots._set_props(new.lfsim_sky, sky_vals, list(shots.SKY_KEYS))
+        sky_vals = shots.shot_props(src.lfsim_sky, shots.SKY_KEYS)
+        shots.set_props(new.lfsim_sky, sky_vals, list(shots.SKY_KEYS))
         if src.camera is not None and lfcam.is_lfsim(src.camera.data):
             cd = src.camera.data.copy()
             co = bpy.data.objects.new("相机 · " + self.name, cd)

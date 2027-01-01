@@ -385,7 +385,7 @@ def build_site(scene, osm_json, lat0, lon0, radius, elevations=None, terrain_ste
     build_roads(coll, data["roads"], terrain, mats)
     if data["lawns"]:
         build_lawns(coll, data["lawns"], terrain, mats)
-    trees = build_trees(coll, data["trees"], terrain, mats, winter)
+    build_trees(coll, data["trees"], terrain, mats, winter)
     scene["lat"], scene["lon"] = lat0, lon0
     from . import sky
     sky.set_location(scene, lat0, lon0)

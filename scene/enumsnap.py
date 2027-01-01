@@ -47,7 +47,7 @@ def _values(grp, p):
     sec = DYNAMIC.get((type(grp).__name__, p.identifier))
     if sec is not None:
         from . import gear
-        return {k: i for i, (k, _l, _d) in enumerate(gear._enum(sec))}
+        return {k: i for i, (k, _l, _d) in enumerate(gear.gear_enum(sec))}
     return {e.identifier: e.value for e in p.enum_items}
 
 

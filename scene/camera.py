@@ -641,7 +641,7 @@ class LFSIM_OT_focus_plane_on_ground(bpy.types.Operator):
 # Panel
 # ---------------------------------------------------------------------------
 
-def _target_point(ob):
+def target_point(ob):
     if ob.get("lfsim_role") == "PERSON":
         return _face_point(ob)
     if ob.type == 'MESH' and len(ob.data.vertices):
@@ -669,7 +669,7 @@ class LFSIM_OT_focus_selected(bpy.types.Operator):
             i18n.report(self, {'ERROR'}, "先选中要对焦的物体")
             return {'CANCELLED'}
         lens, axis = lens_axis(cam_obj)
-        d = (_target_point(ob) - lens).dot(axis)
+        d = (target_point(ob) - lens).dot(axis)
         s = cam_obj.data.lfsim
         if d * 1000.0 <= s.focal_length * 1.01:
             i18n.report(self, {'ERROR'}, "物体太近，无法对焦")
@@ -694,7 +694,7 @@ class LFSIM_OT_aim_level(bpy.types.Operator):
         if cam_obj is None or ob is None or ob == cam_obj:
             i18n.report(self, {'ERROR'}, "先选中要对准的物体")
             return {'CANCELLED'}
-        d = _target_point(ob) - cam_obj.matrix_world.translation
+        d = target_point(ob) - cam_obj.matrix_world.translation
         cam_obj.rotation_mode = 'XYZ'
         cam_obj.rotation_euler = (math.radians(90.0), 0.0, math.atan2(-d.x, d.y))
         return {'FINISHED'}
@@ -717,7 +717,7 @@ class LFSIM_OT_focus_three(bpy.types.Operator):
         if len(sel) != 3:
             i18n.report(self, {'ERROR'}, "需要正好选中 3 个物体 (现在 %d 个)" % len(sel))
             return {'CANCELLED'}
-        pts = [_target_point(o) for o in sel]
+        pts = [target_point(o) for o in sel]
         t, sw, e, err = solve_focus_three_points(cam_obj, pts)
         if err > 0.05 or e <= cam_obj.data.lfsim.focal_length:
             i18n.report(self, {'ERROR'}, "这三个点无法同时对焦 (误差 %.2f mm)" % err)
@@ -901,7 +901,7 @@ def _to_world(cam_obj, v_cycles_mm, is_point=True):
 SUSPEND = 0   # >0 while meter renders run: the shader keeps the taking aperture
 
 
-def _relative(scene, subj, p):
+def bearing_from_camera(scene, subj, p):
     cam = scene.camera
     c = (cam.matrix_world.translation - subj) if cam else Vector((0, -1, 0))
     c.z = 0

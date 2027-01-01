@@ -9,7 +9,7 @@ from bpy.props import BoolProperty
 
 from ..core import units, expocalc
 from ..core.expocalc import ZONE_COLOURS
-from .comp import LFSIM_GROUPS, for_scene, is_kind, bind_render_layers  # noqa: F401 (re-exported)
+from .comp import for_scene, is_kind, bind_render_layers
 
 GROUP = "LFSim Film"
 

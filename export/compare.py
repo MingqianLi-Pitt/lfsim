@@ -21,7 +21,6 @@ from . import previews
 
 
 def _variants(op, scene):
-    s = scene.lfsim_sky
     if op.mode == 'TIME':
         out = []
         h = op.start_hour

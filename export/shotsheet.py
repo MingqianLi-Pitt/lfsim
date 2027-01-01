@@ -13,7 +13,7 @@ from .. import i18n
 from bpy.props import BoolProperty, IntProperty, StringProperty
 
 from ..core import units, expocalc, optics, sun
-from ..scene.camera import _relative
+from ..scene.camera import bearing_from_camera
 from ..core.expocalc import ZONE_COLOURS
 from ..scene.colls import ROLE
 from ..core.planning import schedule_html
@@ -120,7 +120,7 @@ def _light_table(scene, subj):
         ls = ld.lfsim
         h = gear.head(ld) or {}
         m = gear.modifier(ld)
-        side, el, dist = _relative(scene, subj, ob.matrix_world.translation)
+        side, el, dist = bearing_from_camera(scene, subj, ob.matrix_world.translation)
         gels = [units.GELS[g][0] for g in (ls.gel1, ls.gel2) if g != "NONE"]
         _loss, mired = gear.gel_loss_and_mired(ls)
         st = gear.db()["stands"].get(ls.stand, {})
@@ -133,7 +133,7 @@ def _light_table(scene, subj):
                           units.shift_kelvin(ls.cct, mired), (" · " + "、".join(gels)) if gels else "",
                           html.escape(st.get("name", ""))))
     for ob in gear.reflectors(scene):
-        side, el, dist = _relative(scene, subj, ob.matrix_world.translation)
+        side, el, dist = bearing_from_camera(scene, subj, ob.matrix_world.translation)
         f = gear.db()["reflector_faces"].get(ob.get("lfsim_face", "WHITE"), {})
         rf = gear.db()["reflectors"].get(ob.get("lfsim_reflector", ""), {})
         lights.append("<tr><td>反光板</td><td>%s</td><td>%s</td><td>—</td><td>%s · 仰角 %.0f°<br>距 %.2f m · 中心高 %.2f m"
@@ -143,7 +143,7 @@ def _light_table(scene, subj):
     for ob in scene.objects:
         if ob.get(ROLE) != "PANEL":
             continue
-        side, el, dist = _relative(scene, subj, ob.matrix_world.translation)
+        side, el, dist = bearing_from_camera(scene, subj, ob.matrix_world.translation)
         lab = shaping.PANELS.get(ob.get("lfsim_panel"), (ob.name,))[0]
         lights.append("<tr><td>控光</td><td>%s</td><td>%s</td><td>—</td><td>%s · 仰角 %.0f°<br>距 %.2f m · 中心高 %.2f m"
                       "</td><td>—</td><td>C 架 / 手持</td></tr>" % (

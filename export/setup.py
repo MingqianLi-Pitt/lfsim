@@ -24,7 +24,7 @@ from ..scene.colls import face_point as _face_point
 from mathutils import Matrix, Vector
 
 from ..scene.colls import ROLE
-from ..scene.renderstate import save_image_format, set_image_format, restore_image_format
+from ..scene.renderstate import png_output
 
 GEAR_ROLES = {"LIGHT", "PROXY", "STAND", "STAND_BASE", "REFLECTOR", "PANEL", "METER", "HAZE", "SUN"}
 TEMP = "lfsim_setup_temp"
@@ -301,7 +301,6 @@ def render_setup(scene, view="AUTO_3Q", show_camera=True, show_stands=True, show
         "camera": cam, "res": (r.resolution_x, r.resolution_y, r.resolution_percentage),
         "filepath": r.filepath, "use_comp": r.use_compositing, "comp": scene.compositing_node_group,
         "samples": getattr(scene.cycles, "samples", None),
-        "fmt": save_image_format(r.image_settings),
     }
     proxy_coll = gear.proxy_collection(scene)
     saved["proxy_hide"] = proxy_coll.hide_render
@@ -383,9 +382,9 @@ def render_setup(scene, view="AUTO_3Q", show_camera=True, show_stands=True, show
         os.makedirs(folder, exist_ok=True)
         stamp = time.strftime("%Y%m%d-%H%M%S")
         png = path or os.path.join(folder, "%s_布光图_%s.png" % (_safe(scene.name), stamp))
-        r.filepath = png
-        set_image_format(r.image_settings, 'PNG', '8')    # the user's output may be a video or EXR
-        bpy.ops.render.render(write_still=True, scene=scene.name)
+        with png_output(scene):                 # the user's output may be a video or EXR
+            r.filepath = png
+            bpy.ops.render.render(write_still=True, scene=scene.name)
         out.update(png=png, view={"direction_deg": round(off, 1), "elevation_deg": round(math.degrees(el), 1),
                                   "observer": [round(x, 2) for x in pos]})
         js = os.path.splitext(png)[0] + ".json"
@@ -403,7 +402,6 @@ def render_setup(scene, view="AUTO_3Q", show_camera=True, show_stands=True, show
         scene.camera = saved["camera"]
         r.resolution_x, r.resolution_y, r.resolution_percentage = saved["res"]
         r.filepath = saved["filepath"]
-        restore_image_format(r.image_settings, saved["fmt"])
         r.use_compositing = saved["use_comp"]
         if scene.compositing_node_group != saved["comp"]:
             scene.compositing_node_group = saved["comp"]

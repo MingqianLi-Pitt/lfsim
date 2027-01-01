@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Temporary render settings for meter and environment renders (restored afterwards)."""
 
+from contextlib import contextmanager
+
 # Blender 5: the output's media type (image / multilayer / video) limits which file formats can be
 # set, so it is saved, set and restored first.
 IMG_KEYS = ("media_type", "file_format", "color_mode", "color_depth")
@@ -22,6 +24,22 @@ def set_image_format(im, file_format, color_depth=None, color_mode=None):
     if color_depth is not None:
         im.color_depth = color_depth
     return saved
+
+
+@contextmanager
+def png_output(scene, percentage=None):
+    """Write 8-bit PNGs for the time of the block (at percentage of the resolution when given),
+    then put the user's output settings back."""
+    r = scene.render
+    saved = (r.filepath, r.resolution_percentage, save_image_format(r.image_settings))
+    try:
+        if percentage is not None:
+            r.resolution_percentage = percentage
+        set_image_format(r.image_settings, 'PNG', '8')
+        yield r
+    finally:
+        r.filepath, r.resolution_percentage = saved[0], saved[1]
+        restore_image_format(r.image_settings, saved[2])
 
 
 def restore_image_format(im, saved):

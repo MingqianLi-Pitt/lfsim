@@ -1,5 +1,15 @@
 # 更新记录 / Changelog
 
+## 1.4.3
+
+代码整理，功能和数值不变。Code reorganisation; no change in behaviour or numbers.
+
+- 测光、器材、AI 命令三个大文件拆成包，每个文件只做一件事；包只对外公开别处用得到的名字，没有循环引用。
+  The meter, gear and AI command modules are now packages with one job per file; each exposes only what is used elsewhere, with no import cycles.
+- 搜索快门、临时改渲染输出这两件事各只留一份实现；跨文件调用的内部函数改成正式的名字。
+  One implementation each for the shutter search and temporary PNG output; helpers used across files have proper public names.
+- 删掉没用的函数、变量和导入。Unused functions, variables and imports removed.
+
 ## 1.4.2
 
 第二轮代码复查后的修正。Fixes from a second code review.

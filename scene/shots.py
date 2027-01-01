@@ -32,11 +32,11 @@ def _mat(m):
     return [list(r) for r in m]
 
 
-def _props(pg, keys):
+def shot_props(pg, keys):
     return {k: getattr(pg, k) for k in keys}
 
 
-def _set_props(pg, values, order=None):
+def set_props(pg, values, order=None):
     for k in (order or values.keys()):
         if k in values:
             try:
@@ -51,9 +51,9 @@ def capture(scene):
     if cam is not None:
         d["camera_matrix"] = _mat(cam.matrix_world)
         if cam.type == 'CAMERA' and hasattr(cam.data, "lfsim"):
-            d["camera_lfsim"] = _props(cam.data.lfsim, CAM_KEYS)
-    d["exposure"] = _props(scene.lfsim_exp, EXP_KEYS)
-    d["sky"] = _props(scene.lfsim_sky, SKY_KEYS)
+            d["camera_lfsim"] = shot_props(cam.data.lfsim, CAM_KEYS)
+    d["exposure"] = shot_props(scene.lfsim_exp, EXP_KEYS)
+    d["sky"] = shot_props(scene.lfsim_sky, SKY_KEYS)
     d["film"] = scene.lfsim_film.enabled
     d["shot_name"] = scene.lfsim_shot.name
     d["notes"] = scene.lfsim_shot.notes
@@ -66,7 +66,7 @@ def capture(scene):
             e = {"name": ob.name, "role": role, "matrix": _mat(ob.matrix_world),
                  "hide_render": ob.hide_render}
             if role == "LIGHT" and ob.type == 'LIGHT':
-                e["light"] = _props(ob.data.lfsim, LIGHT_KEYS)
+                e["light"] = shot_props(ob.data.lfsim, LIGHT_KEYS)
             if role == "REFLECTOR":
                 e["face"] = ob.get("lfsim_face", "WHITE")
             objs.append(e)
@@ -84,11 +84,11 @@ def restore(scene, d):
         if "camera_lfsim" in d and hasattr(cam.data, "lfsim"):
             # body/lens first: their update callbacks overwrite other fields
             order = ["body", "lens"] + [k for k in CAM_KEYS if k not in ("body", "lens")]
-            _set_props(cam.data.lfsim, d["camera_lfsim"], order)
+            set_props(cam.data.lfsim, d["camera_lfsim"], order)
     order = ["film"] + [k for k in EXP_KEYS if k != "film"]
-    _set_props(scene.lfsim_exp, d.get("exposure", {}), order)
+    set_props(scene.lfsim_exp, d.get("exposure", {}), order)
     order = ["location"] + [k for k in SKY_KEYS if k != "location"]
-    _set_props(scene.lfsim_sky, d.get("sky", {}), order)
+    set_props(scene.lfsim_sky, d.get("sky", {}), order)
     for e in d.get("objects", []):
         ob = find(scene, e["name"])
         if ob is None:
@@ -99,10 +99,10 @@ def restore(scene, d):
             vals = e["light"]
             if vals.get("modifier") != ob.data.lfsim.modifier:
                 ob.data.lfsim.modifier = vals["modifier"]
-            _set_props(ob.data.lfsim, {k: v for k, v in vals.items() if k != "modifier"})
+            set_props(ob.data.lfsim, {k: v for k, v in vals.items() if k != "modifier"})
         if "face" in e and e["face"] != ob.get("lfsim_face"):
             ob.data.materials.clear()
-            ob.data.materials.append(gear._reflector_material(e["face"]))
+            ob.data.materials.append(gear.reflector_material(e["face"]))
             ob["lfsim_face"] = e["face"]
     scene.lfsim_film.enabled = d.get("film", False)
     from . import meter

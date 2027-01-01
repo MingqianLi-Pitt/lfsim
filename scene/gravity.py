@@ -37,7 +37,7 @@ def transforming():
     return False
 
 
-def _is_surface(ob, cache):
+def is_surface(ob, cache):
     r = cache.get(ob.name)
     if r is not None:
         return r
@@ -64,7 +64,7 @@ def ground_z(scene, dg, x, y, top, skip, cache=None):
         if not hit:
             return None
         ob = getattr(ob, "original", ob)
-        if ob.name in skip or not _is_surface(ob, cache) or (gc is not None and ob.name not in allowed):
+        if ob.name in skip or not is_surface(ob, cache) or (gc is not None and ob.name not in allowed):
             origin = loc + DOWN * 0.001
             continue
         return loc.z
@@ -76,7 +76,7 @@ def height_above_ground(scene, ob, dg=None):
     scene is not the context's (a batch over locations)."""
     p = ob.matrix_world.translation
     dg = dg or bpy.context.evaluated_depsgraph_get()
-    g = ground_z(scene, dg, p.x, p.y, p.z + 0.01, _skip_set([ob]))
+    g = ground_z(scene, dg, p.x, p.y, p.z + 0.01, skip_set([ob]))
     return p.z - (0.0 if g is None else g)
 
 
@@ -96,7 +96,7 @@ def _kind(ob, scene):
     return None
 
 
-def _skip_set(objs):
+def skip_set(objs):
     s = set()
     for o in objs:
         s.add(o.name)
@@ -110,7 +110,7 @@ def update_stands(scene, dg, light, cache):
     if not stands:
         return
     p = light.location if light.parent is None else light.matrix_world.translation
-    skip = _skip_set([light] + stands)
+    skip = skip_set([light] + stands)
     g = ground_z(scene, dg, p.x, p.y, p.z + 0.01, skip, cache)
     g = 0.0 if g is None else g
     for o in stands:
@@ -135,7 +135,7 @@ def settle(scene, dg, moving=None):
     on = getattr(scene, "lfsim_gravity", True)
     cache = {}
     sel = [o for o in scene.objects if o.select_get()] if moving else []
-    base_skip = _skip_set(sel)
+    base_skip = skip_set(sel)
     n = 0
     _BUSY = True
     try:
@@ -144,7 +144,7 @@ def settle(scene, dg, moving=None):
             if kind is None:
                 continue
             x, y, z = ob.location
-            skip = base_skip | _skip_set([ob])
+            skip = base_skip | skip_set([ob])
             st = _STATE.get(ob.name)
             if st is None:
                 g = ground_z(scene, dg, x, y, z + 0.05, skip, cache)
@@ -238,7 +238,7 @@ class LFSIM_OT_drop_to_ground(bpy.types.Operator):
         for ob in context.selected_objects:
             while ob.parent is not None and ob.get(ROLE) != "PERSON":
                 ob = ob.parent
-            skip = _skip_set([ob])
+            skip = skip_set([ob])
             p = ob.location
             g = ground_z(scene, dg, p.x, p.y, p.z + 0.05, skip)
             if g is None:

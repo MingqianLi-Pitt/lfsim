@@ -319,9 +319,8 @@ def light_rows(scene, subj):
             continue
         ld = ob.data
         ls = ld.lfsim
-        h = gear.head(ld) or {}
         m = gear.modifier(ld)
-        side, el, dist = camera._relative(scene, subj, ob.matrix_world.translation)
+        side, el, dist = camera.bearing_from_camera(scene, subj, ob.matrix_world.translation)
         gels = [units.GELS[g][0] for g in (ls.gel1, ls.gel2) if g != "NONE"]
         _loss, mired = gear.gel_loss_and_mired(ls)
         st = gear.db()["stands"].get(ls.stand, {})
@@ -334,7 +333,7 @@ def light_rows(scene, subj):
             name, st.get("name", "灯架"), side, dist, ob.matrix_world.translation.z,
             m.get("name", "裸灯"), gear.light_summary(ld, scene)))
     for ob in gear.reflectors(scene):
-        side, el, dist = camera._relative(scene, subj, ob.matrix_world.translation)
+        side, el, dist = camera.bearing_from_camera(scene, subj, ob.matrix_world.translation)
         f = gear.db()["reflector_faces"].get(ob.get("lfsim_face", "WHITE"), {})
         rf = gear.db()["reflectors"].get(ob.get("lfsim_reflector", ""), {})
         rows.append(["反光板", rf.get("name", ob.name), f.get("name", ""), "—",
@@ -345,7 +344,7 @@ def light_rows(scene, subj):
     for ob in scene.objects:
         if ob.get(ROLE) != "PANEL":
             continue
-        side, el, dist = camera._relative(scene, subj, ob.matrix_world.translation)
+        side, el, dist = camera.bearing_from_camera(scene, subj, ob.matrix_world.translation)
         lab = shaping.PANELS.get(ob.get("lfsim_panel"), (ob.name,))[0]
         rows.append(["控光", lab, ob.get("lfsim_panel_light", ""), "—",
                      "%s，距 %.1f m，中心高 %.1f m" % (side, dist, ob.matrix_world.translation.z), "—", "C 架 / 手持"])

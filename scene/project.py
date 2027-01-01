@@ -136,7 +136,6 @@ def brief_html():
             "%s (%.2f m%s)" % (q.name, q.height, "，" + q.note if q.note else "") for q in p.people)))
     if not rows:
         return ""
-    total = sum(sc.lfsim_shot.sheets for sc in bpy.data.scenes)
     planned = 0
     for sc in bpy.data.scenes:
         for it in sc.lfsim_shots:
@@ -170,7 +169,7 @@ class LFSIM_OT_record_sheet(bpy.types.Operator):
         r.time = datetime.datetime.now().strftime("%m-%d %H:%M")
         # stored as marked on the lens and shutter, the same way the shooter will type what was used
         es = scene.lfsim_exp
-        n = exposure._marked_aperture(scene)[0]
+        n = exposure.scene_marked_aperture(scene)[0]
         r.planned_n = r.n = n
         r.planned_t = r.t = es.custom_shutter if es.use_custom_shutter else float(es.shutter)
         pts = meter.meter_points(scene)

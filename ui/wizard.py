@@ -15,7 +15,7 @@ from ..scene import refresh, perf, recipes
 
 from .. import i18n
 
-from ..scene.colls import ROLE, active as _colls_active, selected as _colls_selected
+from ..scene.colls import ROLE, active as _colls_active, scene_coll, selected as _colls_selected
 
 from bpy.props import BoolProperty, EnumProperty, FloatProperty, IntProperty, StringProperty
 from mathutils import Vector
@@ -141,7 +141,7 @@ class LFSIM_OT_new_project(bpy.types.Operator):
     def execute(self, context):
         from ..scene import project, camera as lfcam, meter
         scene = context.scene
-        removed = remove_factory_defaults(scene)
+        remove_factory_defaults(scene)
         from ..scene import config
         config.apply_scene_defaults(scene)
         scene["lfsim_gpu"] = perf.setup_gpu(scene)
@@ -194,9 +194,9 @@ class LFSIM_OT_new_project(bpy.types.Operator):
         person = None
         if self.person:
             from ..scene import scenekit
-            person = scenekit.add_person(scene, scenekit._coll(scene, "LFSim 人物"), self.person, self.height,
+            person = scenekit.add_person(scene, scene_coll(scene, "LFSim 人物"), self.person, self.height,
                                          "STAND", "MID", Vector((0, 0, 0)),
-                                         scenekit._facing_to((0, 0, 0), cam.location))
+                                         scenekit.facing_to((0, 0, 0), cam.location))
             context.view_layer.update()
             face = person.matrix_world @ Vector(person["lfsim_face"])
             mp = meter.add_meter_point(context, location=face, name="测光点 · " + self.person)

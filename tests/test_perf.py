@@ -115,7 +115,7 @@ def old_render(loc,n,hidden=()):
     rest=[(o,o.hide_render) for o in hidden]
     for o in hidden: o.hide_render=True
     try:
-        with M._RenderState(sc):
+        with importlib.import_module(L + ".scene.renderstate")._RenderState(sc):
             sc.camera=mcam; sc.render.resolution_x=sc.render.resolution_y=4; sc.cycles.samples=128
             a=M._render(sc, M._tmp("old"))
     finally:

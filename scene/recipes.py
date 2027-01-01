@@ -63,7 +63,7 @@ def apply_site(scene, name):
 
 
 def _rel(scene, subj, p):
-    side, el, dist = camera._relative(scene, subj, p)
+    side, el, dist = camera.bearing_from_camera(scene, subj, p)
     cam = scene.camera
     c = (cam.matrix_world.translation - subj) if cam else None
     from mathutils import Vector

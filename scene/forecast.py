@@ -82,7 +82,6 @@ class LFSIM_OT_use_blosm_location(bpy.types.Operator):
         lat = scene.get("lat", scene.get("latitude"))
         lon = scene.get("lon", scene.get("longitude"))
         if lat is None or lon is None:
-            geo = scene.get("crs") or None
             i18n.report(self, {'ERROR'}, "场景里没有 lat/lon 属性 (先用 Blosm 导入地图)")
             return {'CANCELLED'}
         s = scene.lfsim_sky
